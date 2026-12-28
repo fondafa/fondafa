@@ -26,7 +26,7 @@ $('jmOk').onclick=potvrdJmeno;$('jmI').onkeydown=e=>{if(e.key==='Enter'){e.preve
 async function srovnejJmeno(){try{const m=await jmDb.doc('jmena/'+jmId).get();if(m.exists&&m.data().n){const n=upravJmeno(m.data().n);zebZap=+m.data().r||-1;if(!S.jm||S.name!==n)mojeJmeno(n);zapisVyhry()}
   else if(!m.metadata?.fromCache&&S.jm){const n=S.name,r=await zaberJmeno(n);if(r.obs){S.jm=0;save();$('jmI').value='';if(mode==='menu')chciJmeno(r.t)}else if(r.n&&r.n!==n)mojeJmeno(r.n)}}catch(e){}}
 /* Začít od začátku: level, peníze, skiny, tanečky a výhry na nulu. Jméno patří k účtu a ovládání k zařízení, ty zůstanou. */
-function odZacatku(){S={...novyPostup(),rev:S.rev,name:S.name,jm:S.jm,kam:S.kam,kamNe:S.kamNe,set:S.set,vyhryM:{m:mesic(),n:0}};lvlNove=0;save();clearTimeout(cloudT);push();zapisVyhry();sel=null;newChar();$('znovu').classList.remove('on');show('menu');SFX.pick()}
+function odZacatku(){S={...novyPostup(),rev:S.rev,name:S.name,jm:S.jm,kam:S.kam,kamNe:S.kamNe,web:S.web,set:S.set,vyhryM:{m:mesic(),n:0}};lvlNove=0;save();clearTimeout(cloudT);push();zapisVyhry();sel=null;newChar();$('znovu').classList.remove('on');show('menu');SFX.pick()}
 $('odZ').onclick=()=>$('znovu').classList.add('on');$('znNe').onclick=()=>$('znovu').classList.remove('on');$('znAno').onclick=odZacatku;
 const jmPripraveno=()=>{jmHotovo=1;bootP.then(()=>{if(S.jm&&mode==='menu'&&roomStav==='nic')pripoj()});if($('jmeno').classList.contains('on'))chciJmeno()};
 ucetP.then(async u=>{await bootP;if(u){jmDb=u.db;jmId=u.id;await Promise.race([srovnejJmeno(),new Promise(r=>setTimeout(r,8000))])}jmPripraveno();kamSleduj()});

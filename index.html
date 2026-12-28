@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Fondafa – česká 3D střílečka zdarma v prohlížeči</title>
-<meta name="description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům.">
-<meta property="og:title" content="Fondafa"><meta property="og:description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům."><meta property="og:type" content="website"><meta property="og:url" content="https://fondafa.github.io/fondafa/"><meta property="og:image" content="https://fondafa.github.io/fondafa/ikona-512.png"><link rel="canonical" href="https://fondafa.github.io/fondafa/">
+<meta name="description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, s parťákem nebo s kamarády.">
+<meta property="og:title" content="Fondafa"><meta property="og:description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, s parťákem nebo s kamarády."><meta property="og:type" content="website"><meta property="og:url" content="https://fondafa.github.io/fondafa/"><meta property="og:image" content="https://fondafa.github.io/fondafa/ikona-512.png"><link rel="canonical" href="https://fondafa.github.io/fondafa/">
 <meta name="application-name" content="Fondafa"><meta name="theme-color" content="#241610">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/hra.css">
-</head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
+</head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, s parťákem nebo s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
 
@@ -69,7 +69,7 @@
 <label class="row">Strany<select id="sDSt"><option value="0">Chůze vlevo, útok vpravo</option><option value="1">Chůze vpravo, útok vlevo</option></select></label>
 <button class="btn" id="uprav">Rozmístit tlačítka</button><p class="hlp">Levý palec chodí, pravý míří. Když páčku vytlačíš úplně dopředu, sprintuješ. Zbraně, jablko a lékárničku použiješ klepnutím dole.</p></div></div></section>
 
-<section class="scr mid" id="znovu" role="alertdialog" aria-labelledby="znH"><div class="box"><h2 class="big" id="znH">Začít od začátku?</h2><p>Smaže se level, peníze, koupené skiny a tanečky i počet výher. Vrátit se to nedá. Jméno a nastavení ti zůstanou.</p><button class="btn red" id="znAno">Smazat a začít znovu</button><button class="btn" id="znNe">Nechat, jak to je</button></div></section>
+<section class="scr mid" id="znovu" role="alertdialog" aria-labelledby="znH"><div class="box"><h2 class="big" id="znH">Začít od začátku?</h2><p>Smaže se level, peníze, koupené skiny a tanečky i počet výher. Vrátit se to nedá. Jméno, kamarádi a nastavení ti zůstanou.</p><button class="btn red" id="znAno">Smazat a začít znovu</button><button class="btn" id="znNe">Nechat, jak to je</button></div></section>
 
 <section class="scr mid" id="dva" role="dialog" aria-labelledby="dvaH"><div class="box"><h2 class="big" id="dvaH">Parťák</h2><p id="dvaT" aria-live="polite"></p><ul id="dvaL"></ul><button class="btn" id="dvaB">Vzít si bota</button><button class="btn" id="dvaS">Hrát bez parťáka</button><button class="btn red" id="dvaX">Zpět</button></div></section>
 
@@ -81,9 +81,9 @@
 
 <section class="scr mid" id="zeb" role="dialog" aria-labelledby="zebH"><div class="box"><h2 class="big" id="zebH">Žebříček</h2><p id="zebP" aria-live="polite"></p><ol id="zebL"></ol><button class="btn red x" id="zebX">Zpět</button></div></section>
 
-<section class="scr mid" id="kam" role="dialog" aria-labelledby="kamH"><div class="box"><div class="tabs"><h2 class="big" id="kamH">Kamarádi</h2><button class="btn red x" id="kamX">Zpět</button></div><p id="kamP" aria-live="polite"></p><ul id="kamL"></ul><button class="btn" id="kamA">Přidat podle jména</button></div></section>
+<section class="scr mid" id="kam" role="dialog" aria-labelledby="kamH"><div class="box"><div class="tabs"><h2 class="big" id="kamH">Kamarádi</h2><button class="btn red x" id="kamX">Zpět</button></div><p id="kamP" aria-live="polite"></p><div id="kodR"><span>Tvůj kód<b id="kodT"></b></span><button class="btn" id="kodS">Poslat odkaz</button></div><ul id="kamL"></ul><button class="btn" id="kodZ">Zapnout kamarády</button><div id="kodD"><button class="btn" id="kamA">Přidat podle kódu</button><button class="btn dark" id="kodN">Nový kód</button><button class="btn dark" id="kodV">Vypnout</button></div></div></section>
 
-<section class="scr mid" id="kamN" role="dialog" aria-labelledby="kamNH"><div class="box"><h2 class="big" id="kamNH">Přidat kamaráda</h2><p>Napiš jméno, které má kamarád ve hře nad postavou.</p><input id="kamI" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Jméno kamaráda"><p id="kamS" aria-live="polite"></p><button class="btn red" id="kamO">Přidat</button><button class="btn x" id="kamZ">Zpět</button></div></section>
+<section class="scr mid" id="kamN" role="dialog" aria-labelledby="kamNH"><div class="box"><h2 class="big" id="kamNH">Přidat kamaráda</h2><p>Napiš kód, který má kamarád ve svém okně Kamarádi.</p><input id="kamI" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Kód kamaráda"><p id="kamS" aria-live="polite"></p><button class="btn red" id="kamO">Přidat</button><button class="btn x" id="kamZ">Zpět</button></div></section>
 
 <section class="scr mid" id="vyb" role="dialog" aria-labelledby="vybH"><div class="box"><h2 class="big" id="vybH"></h2><div id="vybL"></div></div></section>
 
@@ -107,7 +107,7 @@
 <script src="js/parta.js"></script>
 <script src="js/zachrana.js"></script>
 <script src="js/cesta.js"></script>
-<script src="js/kamaradi.js"></script>
+<script src="js/kamaradi.js"></script><script src="js/sit.js"></script>
 <script src="js/ovladani.js"></script>
 <script src="js/hra.js"></script>
 </body></html>

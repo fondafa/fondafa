@@ -11,15 +11,15 @@ const cis=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 const cistJmeno=s=>(typeof s==='string'?s:'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,14)||'Host';
 
 const pockej=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-async function pripoj(){roomStav='nejde';if(!window.claude){stavOnline();return}if(room||roomStav==='ceka')return;roomStav='ceka';stavOnline();
- try{const r=await pockej(window.claude?.use?.('room')??null,75000);if(!r)throw 0;const konec=()=>{room=null;roomStav='nejde';stavOnline()};
+async function pripoj(){if(!sitZap()){roomStav='nejde';stavOnline();return}if(room||roomStav==='ceka')return;roomStav='ceka';stavOnline();
+ try{const r=await pockej(sitSpust(),75000);if(!r)throw 0;const konec=()=>{room=null;roomStav='nejde';stavOnline()};
   let hotovo;const spojeno=new Promise(q=>hotovo=q);r.onPeers(z=>{if(room||roomStav==='ceka')prijmi(z.peers)},()=>{hotovo(false);konec()});r.onConnection(ok=>{if(ok){hotovo(true);minuly={};menKl=''}});
   if(!await pockej(spojeno,15000))throw 0;room=r;roomStav='ok';prijmi(r.peers())}catch(e){room=null;roomStav='nejde'}stavOnline()}
 
 /* ---------- PŘÍJEM ---------- */
 function prijmi(peers){const ted=performance.now(),videl=new Set();for(const p of peers||[]){if(p.sameTab||!p.presence||typeof p.presence!=='object')continue;const q=p.presence;if(q.v!==PROT||typeof q.i!=='string'||!/^[a-z0-9]{6}$/.test(q.i)||q.i===MOJE_ID)continue;if(videl.has(q.i))continue;videl.add(q.i);
   let c=lide.get(q.i);if(!c){c={i:q.i,prvni:ted,seq:-1,tep:-1,zivy:ted};lide.set(q.i,c)}
-  if(q.c!==c.tep){c.tep=q.c;c.zivy=ted}c.t=cis(q.t,0,9e15,9e15);c.n=cistJmeno(q.n);c.sk=typeof q.sk==='string'&&/^[a-z0-9]{8}$/.test(q.sk)?q.sk:'';c.l=cis(q.l,1,MAX_LVL,1)|0;c.k=cis(q.k,0,SKINS.length-1)|0;c.a=Array.isArray(q.a)?q.a:null;c.z=cis(q.z,0,9999)|0;c.H=cis(q.H,0,9e15);c.d=typeof q.d==='string'&&/^[a-z0-9]{6}$/.test(q.d)?q.d:'';c.w=!!q.w;c.q=typeof q.q==='string'&&/^[a-z0-9,]{2,260}$/.test(q.q)?q.q.split(','):null;c.m=cis(q.m,0,2)|0;c.p=typeof q.p==='string'&&/^[a-z0-9]{6}$/.test(q.p)?q.p:'';c.x=typeof q.x==='string'?q.x.slice(0,6):'';c.j=cis(q.j,0,DANCES.length-1)|0;c.f=!!q.f;c.N=typeof q.N==='string'&&/^[a-z0-9]{2,6}$/.test(q.N)?q.N:'';c.r=cis(q.r,-1,MAX_HRACU,-1)|0;c.b=typeof q.b==='string'?q.b.slice(0,1100):'';c.T=typeof q.T==='string'?q.T.slice(0,60):'';c.o=Array.isArray(q.o)?q.o:null;
+  c.P=p.peer||'';if(q.c!==c.tep){c.tep=q.c;c.zivy=ted}c.t=cis(q.t,0,9e15,9e15);c.n=cistJmeno(q.n);c.sk=typeof q.sk==='string'&&/^[a-z0-9]{8}$/.test(q.sk)?q.sk:'';c.l=cis(q.l,1,MAX_LVL,1)|0;c.k=cis(q.k,0,SKINS.length-1)|0;c.a=Array.isArray(q.a)?q.a:null;c.z=cis(q.z,0,9999)|0;c.H=cis(q.H,0,9e15);c.d=typeof q.d==='string'&&/^[a-z0-9]{6}$/.test(q.d)?q.d:'';c.w=!!q.w;c.q=typeof q.q==='string'&&/^[a-z0-9,]{2,260}$/.test(q.q)?q.q.split(','):null;c.m=cis(q.m,0,2)|0;c.p=typeof q.p==='string'&&/^[a-z0-9]{6}$/.test(q.p)?q.p:'';c.x=typeof q.x==='string'?q.x.slice(0,6):'';c.j=cis(q.j,0,DANCES.length-1)|0;c.f=!!q.f;c.N=typeof q.N==='string'&&/^[a-z0-9]{2,6}$/.test(q.N)?q.N:'';c.r=cis(q.r,-1,MAX_HRACU,-1)|0;c.b=typeof q.b==='string'?q.b.slice(0,1100):'';c.T=typeof q.T==='string'?q.T.slice(0,60):'';c.o=Array.isArray(q.o)?q.o:null;
   if(G.online&&mode==='play'&&vMe(c))udalosti(c,q.e);else if(Array.isArray(q.e))for(const u of q.e)if(Array.isArray(u))c.seq=Math.max(c.seq,cis(u[0],0,1e12))}
  for(const i of lide.keys())if(!videl.has(i))lide.delete(i);if(mode!=='play'){stavOnline();srT=0}else if(G.online)srovnej()}
 const zije=c=>performance.now()-c.zivy<4500&&!c.w&&c.a,vMe=c=>sk!==''&&c.sk===sk&&zije(c);

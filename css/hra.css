@@ -150,5 +150,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .uprava #kroky{display:none!important}
 #kam{z-index:7;background:rgba(20,12,8,.6)}#kamN{z-index:8;background:rgba(20,12,8,.75)}#kam .box{max-width:520px;text-align:left}#kamL{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:48cqh;overflow-y:auto;touch-action:pan-y}#kamL:empty{display:none}#kamL li{display:flex;gap:7px;align-items:center;background:rgba(255,255,255,.08);border-radius:9px;padding:6px 7px 6px 12px;min-height:56px}#kamL span{flex:1}#kamL b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kamL small{display:block;font-weight:400;font-size:13px;line-height:1.3;color:#e2cdb0}#kamL .tu small{color:#8fe6b4}#kamL .zad{box-shadow:inset 0 0 0 2px var(--sun)}#kamL .nad{background:none;min-height:0;padding:6px 2px 0;font-size:14px;color:#e2cdb0}#kamL .btn{font-size:16px;padding:6px 13px;min-height:44px;flex:none}#kamL .kr{width:44px;padding:0;font-size:22px}
 
-/* veřejný web: jen hra proti botům */
-.web #goZeb,.web #goKam,.web #volba .seg:has(#vOn){display:none}#menu:is(.web *) .two{grid-template-columns:1fr 1fr}
+/* veřejný web: online jen s kamarády, a to až když si je hráč zapne */
+.web:not(.sit) #volba .seg:has(#vOn){display:none}
+#kodR{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:9px;padding:6px 7px 6px 12px}#kodR[hidden],#kodD[hidden],#kodZ[hidden]{display:none}#kodR span{flex:1;font-size:14px;line-height:1.25;color:#e2cdb0}#kodT{display:block;font-size:22px;letter-spacing:1px;color:#fff;user-select:all;-webkit-user-select:all;white-space:nowrap}#kodR .btn{font-size:17px;padding:6px 14px;min-height:46px}
+#kodD{display:grid;grid-template-columns:1.6fr 1fr .85fr;gap:8px}#kodD .btn{font-size:16px;padding:6px 6px;min-height:46px}
+@container hra (max-height:500px){#kam .box{gap:8px;padding-top:10px;padding-bottom:10px}#kamL{max-height:calc(100cqh - 262px);min-height:56px}#kamL:empty{min-height:0}#kamP{font-size:15px;line-height:1.35;margin:0}}
