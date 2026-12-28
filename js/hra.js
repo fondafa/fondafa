@@ -37,7 +37,8 @@ const _fr=new T.Frustum(),_fm=new T.Matrix4(),_fs=new T.Sphere(new T.Vector3(),1
 function kresliHrace(dt){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);const c=cam.position,scope=mirim&&W[me.cur].zoom;
  for(const e of ents){const r=e.ch;if(!r)continue;const d=Math.hypot(e.x-c.x,e.z-c.z);_fs.center.set(e.x,e.y+1,e.z);const vZ=_fr.intersectsSphere(_fs),v=(e.me?!scope&&cam.vlastni>.75:d<210&&(vZ||d<24))&&!(e.dead&&e.deadT>3.4)&&!e.ceka&&!(e.nesen===me&&cam.vlastni<1.9);r.root.visible=v;
   if(v){r.root.position.set(e.x,e.me&&!e.dead&&e.ky!==undefined&&Math.abs(e.ky-e.y)<.6?e.ky:e.y,e.z);r.root.rotation.y=e.yaw;r.detail(!e.me&&d>30);r.root.castShadow=d<50;const kr=d<40?1:d<90?2:3;if(kr===1||(krokC+(e.i||0))%kr===0)pose(e,time,dt*kr);if(e.dead&&e.deadT>3.2&&!e.zmiz){e.zmiz=1;prach(e.x,e.y+.2,e.z,8,.9,.5)}else if(!e.dead)e.zmiz=0}
-  if(e.tag){const u=(!e.dead||e.lez&&!e.nesen&&spolu(me,e))&&d<(spolu(me,e)?200:e.rem?50:e===G.hledany?60:24)&&vZ;e.tag.s.visible=u;if(u){drawTag(e);const k=clamp(d/11,.75,6);e.tag.s.position.set(e.x,e.y+(e.dead?.75:2.07)-niz(e)+.14*k,e.z);e.tag.s.scale.set(1.5*k,.375*k,1)}}}}
+  const pa=!e.me&&spolu(me,e)&&(!e.dead||e.lez&&!e.nesen)&&!e.ceka&&vZ;if(pa||r.obrys)obrys(e,r,pa&&v);
+  if(e.tag){const u=!e.dead&&!spolu(me,e)&&d<(e.rem?50:e===G.hledany?60:24)&&vZ;e.tag.s.visible=u;if(pa)jmenoParty(e);if(u){drawTag(e);const k=clamp(d/11,.75,6);e.tag.s.position.set(e.x,e.y+(e.dead?.75:2.07)-niz(e)+.14*k,e.z);e.tag.s.scale.set(1.5*k,.375*k,1)}}}jmenaHotova()}
 
 /* ---------- UKAZATELE ---------- */
 let listaK='',mapT=0,misJ='',casJ='';
@@ -75,11 +76,11 @@ function mapkaHud(){const S0=divany(),n=236,m=62,k=n/2/m,X=x=>(x-S0.x)*k+n/2,Z=z
  if(mimo(S0.x,S0.z,K0.cil)&&K0.cil.r>0){mg.strokeStyle='rgba(255,255,255,.85)';mg.lineWidth=2;mg.beginPath();mg.moveTo(n/2,n/2);mg.lineTo(X(K0.cil.x),Z(K0.cil.z));mg.stroke()}
  for(const q of truhly)if(!q.ot&&q.i>=POCET_TRUHEL)hvezda(mg,clamp(X(q.x),9,n-9),clamp(Z(q.z),9,n-9),10,'#ffb52e');
  for(const e of ents){if(e===S0||e.dead&&!(e.lez&&spolu(me,e))||!videtNaMapce(e))continue;const o=e===G.hledany||spolu(me,e),x=o?clamp(X(e.x),8,n-8):X(e.x),y=o?clamp(Z(e.z),8,n-8):Z(e.z);if(e===G.hledany){hvezda(mg,x,y,9,'#ff5a3c');continue}mg.fillStyle=e.dead?'#ff6a4d':spolu(me,e)?'#5fe0cf':'#e03a22';mg.strokeStyle='#fff';mg.lineWidth=1.5;mg.beginPath();mg.arc(x,y,5,0,7);mg.fill();mg.stroke()}
- if(znacka){const x=clamp(X(znacka.x),8,n-8),y=clamp(Z(znacka.z),8,n-8);mg.fillStyle='#59e0cf';mg.strokeStyle='#123';mg.lineWidth=2;mg.beginPath();mg.arc(x,y,6,0,7);mg.fill();mg.stroke()}
+ znMapa(mg,X,Z,6,8,n-8);
  sipka(mg,n/2,n/2,S0.me&&!me.dead?yaw:S0.yaw);const g=MISTA.reduce((p,q)=>Math.hypot(q.x-S0.x,q.z-S0.z)-q.r<Math.hypot(p.x-S0.x,p.z-S0.z)-p.r?q:p),j=Math.hypot(g.x-S0.x,g.z-S0.z)<g.r+8?g.n:MAPY[mapaI].n;if(j!==misJ)$('misto').textContent=misJ=j}
 const _nap=[];// malý náhled má větší písmo a názvy, které se nevejdou, vynechá
 function popisy(g,n,q,maly){const vel=n/(maly?19:38);g.font='600 '+Math.round(vel)+'px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';_nap.length=0;for(const m of MISTA){const w=g.measureText(m.n).width,x=clamp(q(m.x),w/2+5,n-w/2-5),v=vel*1.06;let y=clamp(q(m.z),vel*.7,n-vel*.7);if(maly&&_nap.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+8&&Math.abs(p[1]-y)<v*1.1))continue;for(let i=0;i<5&&_nap.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+4&&Math.abs(p[1]-y)<v*1.05);i++)y+=v*(i%2?-1:1)*(i+1);_nap.push([x,y,w]);g.lineWidth=vel*.3;g.strokeStyle='rgba(28,17,11,.85)';g.strokeText(m.n,x,y);g.fillStyle='#fff4dc';g.fillText(m.n,x,y)}}
-function velkaMapa(){const c=$('vmapa'),n=640,g=c.getContext('2d'),k=n/2/H,q=v=>(v+H)*k;g.setTransform(1.5,0,0,1.5,0,0);g.drawImage(mapka,0,0,n,n);kruhNa(g,n,q,q,k);popisy(g,n,q);for(const t of truhly)if(t.i>=POCET_TRUHEL&&!t.ot)hvezda(g,q(t.x),q(t.z),13,'#ffb52e');for(const e of ents)if(!e.me&&(!e.dead||e.lez&&spolu(me,e))&&videtNaMapce(e)){if(e===G.hledany)hvezda(g,q(e.x),q(e.z),12,'#ff5a3c');else{g.fillStyle=spolu(me,e)?'#5fe0cf':'#e03a22';g.beginPath();g.arc(q(e.x),q(e.z),6,0,7);g.fill()}}if(znacka){g.fillStyle='#59e0cf';g.strokeStyle='#123';g.lineWidth=2.5;g.beginPath();g.arc(q(znacka.x),q(znacka.z),8,0,7);g.fill();g.stroke()}sipka(g,q(me.x),q(me.z),yaw,1.25)}
+function velkaMapa(){const c=$('vmapa'),n=640,g=c.getContext('2d'),k=n/2/H,q=v=>(v+H)*k;g.setTransform(1.5,0,0,1.5,0,0);g.drawImage(mapka,0,0,n,n);kruhNa(g,n,q,q,k);popisy(g,n,q);for(const t of truhly)if(t.i>=POCET_TRUHEL&&!t.ot)hvezda(g,q(t.x),q(t.z),13,'#ffb52e');for(const e of ents)if(!e.me&&(!e.dead||e.lez&&spolu(me,e))&&videtNaMapce(e)){if(e===G.hledany)hvezda(g,q(e.x),q(e.z),12,'#ff5a3c');else{g.fillStyle=spolu(me,e)?'#5fe0cf':'#e03a22';g.beginPath();g.arc(q(e.x),q(e.z),6,0,7);g.fill()}}znMapa(g,q,q,8);sipka(g,q(me.x),q(me.z),yaw,1.25)}
 
 /* ---------- BATOH ---------- */
 let batK='',batT=0;
@@ -99,7 +100,7 @@ $('inv').addEventListener('pointerdown',e=>{const q=e.target.closest('.zbr .dl')
 const konecTahu=()=>{tahV?.o?.remove();for(const q of $('inv').querySelectorAll('.cil'))q.classList.remove('cil');tahV=null},podPrstem=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.zbr .dl');
 addEventListener('pointermove',e=>{if(tahV?.id!==e.pointerId)return;if(!vBatohu||me?.dead||!me.bat.z[tahV.i]){konecTahu();return}if(!tahV.o){if(Math.hypot(PX(e)-tahV.x,PY(e)-tahV.y)<9)return;const o=tahV.o=document.createElement('div');o.id='tazena';o.innerHTML=`<img src="${thumbs['w_'+me.bat.z[tahV.i].k]}" alt="">`;$('batoh').append(o)}tahV.o.style.left=PX(e)+'px';tahV.o.style.top=PY(e)+'px';const c=podPrstem(e);for(const q of $('inv').querySelectorAll('.zbr .dl'))q.classList.toggle('cil',q===c&&+q.dataset.v!==tahV.i)});
 addEventListener('pointerup',e=>{if(tahV?.id!==e.pointerId)return;const c=tahV.o&&vBatohu?podPrstem(e):null,i=tahV.i;konecTahu();if(c){prohod(me,i,+c.dataset.v);batV=c.dataset.v;batoh()}});addEventListener('pointercancel',e=>{if(tahV?.id===e.pointerId)konecTahu()});
-$('vmapa').onclick=e=>{const r=obd(e.target),d=Math.min(r.width,r.height),x=((PX(e)-r.left-(r.width-d)/2)/d*2-1)*H,z=((PY(e)-r.top-(r.height-d)/2)/d*2-1)*H;znacka=znacka&&Math.hypot(znacka.x-x,znacka.z-z)<18?null:{x:clamp(x,-H,H),z:clamp(z,-H,H)};SFX.klik();velkaMapa()};
+$('vmapa').onclick=e=>{const r=obd(e.target),d=Math.min(r.width,r.height),x=((PX(e)-r.left-(r.width-d)/2)/d*2-1)*H,z=((PY(e)-r.top-(r.height-d)/2)/d*2-1)*H;if(znacka&&Math.hypot(znacka.x-x,znacka.z-z)<18)zrusZnacku();else dejZnacku(x,hAt(clamp(x,-H,H),clamp(z,-H,H)),z);SFX.klik();velkaMapa()};
 $('batX').onclick=zavriBatoh;$('mbox').onclick=()=>{if(muze())otevriBatoh()};
 
 /* ---------- VÝSLEDEK ---------- */
@@ -115,8 +116,8 @@ let dalT=0;
 function step(dt){time+=dt;ctiPad(dt);if((dalT-=dt)<=0){dalT=.25;omezDalku()}dymy(dt);
  if(mode==='play'){const bezi=!paused&&!nastZ||G.online;if(bezi){const n=dt>.05?2:1;for(let i=0;i<n;i++)svet(dt/n);if(G.online){posli(dt);if((srT-=dt)<0){srT=.3;srovnejPartu()}}else posliMenu(dt,2)}
   if(mode!=='play')return;camera(dt);kresliHrace(bezi?dt:0);kresliVeci(dt);kresliBouri(dt);const c=divany();stinNa(c.x+Math.sin(yaw)*14,c.y,c.z+Math.cos(yaw)*14);if(!R.shadowMap.autoUpdate)R.shadowMap.needsUpdate=krokC%2===0;beat(dt,me.dance>0&&!paused);hud(dt);
-  if(znacka){paprsek.visible=true;paprsek.position.set(znacka.x,hAt(znacka.x,znacka.z)-1,znacka.z);const d=daleko(znacka.x,znacka.z);paprsek.scale.set(.6+d*.008,70,.6+d*.008);if(Math.hypot(znacka.x-me.x,znacka.z-me.z)<5)znacka=null}else paprsek.visible=false;if(vBatohu&&(batT-=dt)<0){batT=.25;if(me.dead)zavriBatoh();else batoh()}}
- else{if(!menuCh){menuCh=person(SKINS.find(k=>k.id===S.skin)||SKINS[0]);menuCh.root.rotation.y=.12;scene.add(menuCh.root);if(!parCh)postavyMenu(0)}posliMenu(dt,1);if(mode==='play')return;postavyMenu(dt);dance(menuCh,S.dance,time);menuCam();kresliBouri(dt);paprsek.visible=false;R.shadowMap.autoUpdate=true;stinNa(0,menuY,-6);beat(dt,false)}
+  kresliZnacky();if(vBatohu&&(batT-=dt)<0){batT=.25;if(me.dead)zavriBatoh();else batoh()}}
+ else{if(!menuCh){menuCh=person(SKINS.find(k=>k.id===S.skin)||SKINS[0]);menuCh.root.rotation.y=.12;scene.add(menuCh.root);if(!parCh)postavyMenu(0)}posliMenu(dt,1);if(mode==='play')return;postavyMenu(dt);dance(menuCh,S.dance,time);menuCam();kresliBouri(dt);if(znSloupy.some(s=>s.visible))kresliZnacky();R.shadowMap.autoUpdate=true;stinNa(0,menuY,-6);beat(dt,false)}
  fx(dt)}
 let last=0;function loop(t){requestAnimationFrame(loop);const d=(t-last)/1000||.016;last=t;const a=performance.now();step(Math.min(.1,d));hlidej(d,performance.now()-a);R.render(scene,cam)}
 let pauzaOd=0;

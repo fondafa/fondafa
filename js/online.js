@@ -40,6 +40,7 @@ function udalosti(c,L){if(!Array.isArray(L))return;const nove=[];for(const u of 
   else if(u[1]===2){const q=kdo,k=podleId(u[3]);if(!q||mojeRizeni(q))continue;padne(q,k,{lvl:cis(u[4],1,MAX_LVL,1)|0,coins:cis(u[5],0,500)|0,L:zLootu(u[6]),k:zb(u[7]),c:cis(u[8],0,2e5)|0})}
   else if(u[1]===3){const i=cis(u[3],0,PRVNI_BEDNA+POCET_BEDEN,-1)|0,t=(i<PRVNI_BEDNA?truhly:bedny).find(t=>t.i===i);if(t)otevri(t,kdo,cis(u[4],0,63)|0)}
   else if(u[1]===4){const v=veci.get(u[3]),n=cis(u[4],0,300)|0;if(v){if(n&&n<v.n)v.n=n;else zmiz(v)}}
+  else if(u[1]===7){if(kdo&&u[2]===c.i)znackaOd(kdo,u[3])}
   else if(u[1]===6){const q=podleId(u[3]);if(q&&mojeRizeni(q)&&q.dead&&q.lez&&kdo&&spolu(kdo,q)&&Math.hypot(q.x-kdo.x,q.z-kdo.z)<9)zvedni(q,kdo)}
   else if(u[1]===5&&u[4]!==VSE.indexOf('bomba')&&typeof u[3]==='string'&&/^[a-z0-9_-]{3,24}$/.test(u[3])){const k=VSE[cis(u[4],1,VSE.length-1,1)|0],x=cis(u[6],-H*10,H*10)/10,y=cis(u[7],-200,900)/10,z=cis(u[8],-H*10,H*10)/10;poloz(u[3],{k,n:clamp(cis(u[5],1,300,1)|0,1,LEKY[k]?.max||NAB[k]?.max||(HAZ[k]?MAX_GRANATU:1)),m:W[k]?.zas&&cis(u[9],-1,99,-1)>=0?cis(u[9],0,W[k].zas)|0:undefined},x,y+.2,z,kdo?{x:kdo.x,y:kdo.y+.5,z:kdo.z}:null)}}}
 

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/hra.css?v=5b21b335">
+<link rel="stylesheet" href="css/hra.css?v=c45c8d81">
 </head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a zóna, která se zmenšuje. Hraje se na mobilu i na počítači, sám, ve dvou, ve třech nebo ve čtyřech s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
@@ -28,7 +28,7 @@
 <button class="btn red" id="vStart">Do boje</button></div></section>
 
 
-<section class="scr" id="hud"><div id="boure"></div><div id="scope"></div><div id="hurt"></div><div id="smer"></div><div id="cross"></div><div id="slep"></div>
+<section class="scr" id="hud"><div id="boure"></div><div id="znacky" aria-hidden="true"></div><div id="scope"></div><div id="hurt"></div><div id="smer"></div><div id="cross"></div><div id="slep"></div>
 <div id="parta" hidden></div>
 <div id="feed"></div>
 <div id="side"><button class="btn dark" id="pau">Pauza</button><button id="mbox" aria-label="Otevřít batoh a mapu"><canvas id="mapa" width="354" height="354"></canvas><span id="misto"></span></button><div id="rbox"><div id="pocty"><span><b id="zbyva">0</b> živých</span><span><b id="zabito">0</b> zabití</span></div><div id="casK"></div><div id="hled"></div></div></div>
@@ -38,7 +38,7 @@
 <div id="nab"><i id="nabK"></i><span id="nabT"></span><u id="nabP"></u></div>
 <button id="zas" hidden><img id="zasI" alt=""><span><b id="zasM"></b> / <span id="zasR"></span></span><small id="zasT"></small><i id="zasP"></i></button>
 <div id="stick"><i></i></div>
-<button class="tb" id="bDance">Tanec</button><button class="tb" id="bBag">Batoh</button><button class="tb" id="bAim">Mířit</button><button class="tb" id="bJump">Skok</button><button class="tb" id="bDrep">Skrčit</button><button class="tb" id="bUse"></button><button class="tb" id="bZad">Na záda</button><button class="tb" id="bNab">Přebít</button><button class="tb sil" id="bSil0"></button><button class="tb sil" id="bSil1"></button><button class="tb big" id="bFire">Útok</button>
+<button class="tb" id="bDance">Tanec</button><button class="tb" id="bBag">Batoh</button><button class="tb" id="bOzn" aria-label="Označit místo">Označit</button><button class="tb" id="bAim">Mířit</button><button class="tb" id="bJump">Skok</button><button class="tb" id="bDrep">Skrčit</button><button class="tb" id="bUse"></button><button class="tb" id="bZad">Na záda</button><button class="tb" id="bNab">Přebít</button><button class="tb sil" id="bSil0"></button><button class="tb sil" id="bSil1"></button><button class="tb big" id="bFire">Útok</button>
 <div id="bot"><div id="wN"></div><div class="pruh" id="letB" hidden><i></i><span></span></div><div class="pruh" id="st"><i></i><span></span></div><div class="pruh" id="hp"><i></i><span></span></div><div id="sloty"></div></div>
 <div id="divak"><span id="divT"></span><button class="btn" id="divD">Další hráč</button><button class="btn red" id="divV">Výsledek</button></div>
 <div id="upr"><p>Přetáhni tlačítka, kam chceš.</p><button class="btn" id="uprV">Výchozí</button><button class="btn red" id="uprH">Hotovo</button></div></section>
@@ -97,7 +97,7 @@
 <section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
 
 <script src="js/three.min.js?v=170c6789"></script>
-<script src="js/data.js?v=d9b03086"></script>
+<script src="js/data.js?v=6c376768"></script>
 <script src="js/zvuk.js?v=9f3a1413"></script>
 <script src="js/textury.js?v=3f21724c"></script>
 <script src="js/mapa.js?v=49a23e97"></script>
@@ -107,16 +107,17 @@
 <script src="js/mesto.js?v=8223b9e5"></script>
 <script src="js/efekty.js?v=a7532483"></script>
 <script src="js/veci.js?v=83a8b7e6"></script>
-<script src="js/kolo.js?v=df482feb"></script>
-<script src="js/boje.js?v=0f88c2a9"></script>
-<script src="js/online.js?v=13b7fca9"></script>
+<script src="js/kolo.js?v=731db70e"></script>
+<script src="js/boje.js?v=127c0de5"></script>
+<script src="js/online.js?v=bb8ff366"></script>
 <script src="js/jmena.js?v=6f15006a"></script>
 <script src="js/parta.js?v=d510c9dc"></script>
 <script src="js/zachrana.js?v=e8d4a42f"></script>
 <script src="js/cesta.js?v=f5b35bdf"></script>
 <script src="js/sily.js?v=a0537dc5"></script>
 <script src="js/kamaradi.js?v=1fd58ad4"></script><script src="js/sit.js?v=4c221a00"></script>
-<script src="js/ovladani.js?v=ccedbe14"></script>
-<script src="js/vykon.js?v=f6b2513a"></script>
-<script src="js/hra.js?v=8ac8b419"></script>
+<script src="js/ovladani.js?v=4007e43f"></script>
+<script src="js/oznac.js?v=f33203e3"></script>
+<script src="js/vykon.js?v=47fe728c"></script>
+<script src="js/hra.js?v=a4c27069"></script>
 </body></html>

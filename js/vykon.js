@@ -19,7 +19,7 @@ function nastavUroven(){const u=uroven();kvalita=u[0];dohled=u[3];bezStinu=0;for
 let vzorky=null;
 function udelejVzorky(){const g=vzorky=new T.Group(),p=o=>{g.add(o);return o};for(const s of SKINS)for(const lo of[0,1]){const r=person(s);r.detail(lo);if(!lo)kridla(r,true,0,0);p(r.root)}
  for(const k of[...WK,'jablko','lekarna',...AK,...NK]){p(weapon(k));p(modelVeci({k,n:1,t:0}))}for(const o of[0,1]){p(truhlaM(o));p(truhlaM(o,1))}p(svetSloup(0xffc23a,.5));
- const e={name:'x'};tag(e);scene.remove(e.tag.s);e.tag.t.needsUpdate=true;p(e.tag.s)}
+ obrysNa(person(SKINS[0])).forEach((o,i)=>{if(!i)p(o.parent)});const e={name:'x'};tag(e);scene.remove(e.tag.s);e.tag.t.needsUpdate=true;p(e.tag.s)}
 const klicVykonu=()=>[mapaI,druh(),uroven()[1]?1:0,uroven()[2]].join();
 // kdyby příprava na nějakém zařízení selhala, hra se spustí i bez ní
 function zahrej(){const k=klicVykonu();if(k===zahrato||!mapaG)return;zahrato=k;try{zahrejVse()}catch(e){console.warn(e)}size();omezDalku()}

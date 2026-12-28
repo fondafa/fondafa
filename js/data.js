@@ -73,7 +73,7 @@ const dnesniMapa=(o=0)=>((den()+o)%MAPY.length+MAPY.length)%MAPY.length;
 const AKCE=[['vpred','Dopředu','KeyW'],['vzad','Dozadu','KeyS'],['vlevo','Doleva','KeyA'],['vpravo','Doprava','KeyD'],['utok','Útok','Mouse0',7],['mirit','Zamířit','Mouse2',6],['drep','Skrčit se, vstát','KeyC',11],
  ['skok','Skok','Space',0],['sprint','Sprint','ShiftLeft',10],['akce','Otevřít, vzít, zvednout parťáka','KeyE',2],['zada','Parťáka na záda, položit','KeyF',1],['z1','Zbraň 1','Digit1'],['z2','Zbraň 2','Digit2'],['z3','Zbraň 3','Digit3'],
  ['dalsi','Další zbraň','WheelDown',5],['predchozi','Předchozí zbraň','WheelUp',4],['jablko','Sníst jablko','Digit4',14],['lekarna','Použít lékárničku','Digit5',15],['ruce','Schovat zbraň','KeyQ',3],
- ['zahodit','Zahodit zbraň','KeyG',13],['nabit','Přebít zbraň','KeyR'],['batoh','Batoh a mapa','Tab',8],['sila1','Odměna za zabití 1','KeyX'],['sila2','Odměna za zabití 2','KeyV'],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
+ ['zahodit','Zahodit zbraň','KeyG',13],['nabit','Přebít zbraň','KeyR'],['batoh','Batoh a mapa','Tab',8],['sila1','Odměna za zabití 1','KeyX'],['sila2','Odměna za zabití 2','KeyV'],['oznac','Označit místo','KeyT'],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
 const PAD_VZORY={Klasické:{},Střelec:{skok:4,akce:2,dalsi:3,predchozi:null,sprint:10,ruce:5},Levák:{utok:6,mirit:7,dalsi:4,predchozi:5}};
 // výchozí klávesa neplatí, když si ji hráč už dřív dal na něco jiného
 const volna=(p,a,d)=>{for(const k in p)if(k!==a&&p[k]===d)return false;return true},vych=(a,i)=>AKCE.find(q=>q[0]===a)[i];
