@@ -3,7 +3,7 @@
    a když odejde, převezme je další. O zásahu rozhoduje střelec, zdraví si odečítá zasažený.
    Mapa, kruh a obsah truhel vyjdou všem ze stejného čísla hry, posílá se jen to, co se změnilo.
    Každý zápas má svou skupinu (sk). Přidat se jde jen na začátku, kdo přijde později, začne vlastní hru od nuly. */
-const PROT=11,SVEZI=45,MOJE_ID=Math.random().toString(36).slice(2,8).padEnd(6,'0');
+const PROT=12,SVEZI=45,MOJE_ID=Math.random().toString(36).slice(2,8).padEnd(6,'0');
 let room=null,roomStav='nic',lide=new Map(),udal=[],udSeq=0,odesT=0,tep=0,spravce=null,spravuji=0,vstup=0,minuly={},sk='';
 const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',C6=n=>B64[clamp(n|0,0,63)],D6=c=>Math.max(0,B64.indexOf(c));
 const C12=n=>{n=clamp(Math.round(n),0,4095);return B64[n>>6]+B64[n&63]},D12=(s,i)=>D6(s[i])*64+D6(s[i+1]);

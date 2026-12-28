@@ -1,14 +1,15 @@
 'use strict';
-/* Jedno kolo: kruh, který se každé 2 minuty zmenší, bouře za ním, zlatá truhla, hledaný a konec hry. */
+/* Jedno kolo: čtvercová zóna, která se každé 2 minuty zmenší, bouře za ní, zlatá truhla, hledaný a konec hry. */
 let kruhy=[],zlataF=0,bourT=0,vBouri=0,koloStart=0,statT=0,statD=0,statB=0,poradi=0,koloC=0;
-// kruhy vyjdou ze stejného čísla všem stejně: každý další leží uvnitř předchozího
-function spocitejKruhy(){const r=nahoda(G.seed*7+3);kruhy=[{x:0,z:0,r:H*1.46}];for(const R of KRUH_R){const p=kruhy[kruhy.length-1],a=r()*PI*2,m=kruhy.length===1?H-R*.42:Math.max(0,p.r-R)*.92,d=Math.sqrt(r())*m;let x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;const o=H-Math.min(R*.6,60)-8;x=clamp(x,-o,o);z=clamp(z,-o,o);kruhy.push({x,z,r:R})}
- // poslední kruhy ať nekončí ve vodě nebo uvnitř domu
- const k=kruhy[4],s=spots.reduce((b,q)=>{const d=Math.hypot(q[0]-k.x,q[1]-k.z);return d<b[0]?[d,q]:b},[1e9,spots[0]])[1];let p=k;kruhy.slice(5).forEach((q,i)=>{const dx=q.x-s[0],dz=q.z-s[1],l=Math.hypot(dx,dz)||1,m=clamp(p.r-q.r-Math.hypot(s[0]-p.x,s[1]-p.z),0,[13,4][i]||0),w=Math.min(1,m/l);q.x=s[0]+dx*w;q.z=s[1]+dz*w;p=q})}
+// zóny jsou čtverce a vyjdou ze stejného čísla všem stejně: každá další leží celá uvnitř předchozí
+function spocitejKruhy(){const r=nahoda(G.seed*7+3);kruhy=[{x:0,z:0,r:H*1.2}];for(const R of KRUH_R){const p=kruhy[kruhy.length-1],m=kruhy.length===1?H-R*.7:(p.r-R)*.92,o=H-Math.min(R*.6,60)-8;kruhy.push({x:clamp(p.x+(r()*2-1)*m,-o,o),z:clamp(p.z+(r()*2-1)*m,-o,o),r:R})}
+ // poslední tři ať nekončí ve vodě nebo uvnitř domu: stáhnou se k nejbližšímu volnému místu
+ const od=KRUH_R.length-3,k=kruhy[od],s=spots.reduce((b,q)=>{const d=Math.hypot(q[0]-k.x,q[1]-k.z);return d<b[0]?[d,q]:b},[1e9,spots[0]])[1];for(let i=od+1;i<kruhy.length;i++){const q=kruhy[i],p=kruhy[i-1],m=q.r*.4,v=p.r-q.r;q.x=clamp(clamp(q.x,s[0]-m,s[0]+m),p.x-v,p.x+v);q.z=clamp(clamp(q.z,s[1]-m,s[1]+m),p.z-v,p.z+v)}}
 function kruh(t=G.t){const n=Math.min(KRUH_R.length,t/KRUH_PO|0),u=t-n*KRUH_PO,a=kruhy[n],p=kruhy[Math.max(0,n-1)],s=n>0&&u<KRUH_TRVA,k=s?u/KRUH_TRVA:1,d=n<KRUH_R.length?kruhy[n+1]:a;
  return{x:lerp(p.x,a.x,k),z:lerp(p.z,a.z,k),r:lerp(p.r,a.r,k),zuzuje:s,n,cil:s?a:d,zbyva:s?KRUH_TRVA-u:n<KRUH_R.length?KRUH_PO-u:0}}
-let K0=null; // kruh právě teď
-const mimo=(x,z,k=K0)=>Math.hypot(x-k.x,z-k.z)>k.r;
+let K0=null; // zóna právě teď
+const odKraje=(x,z,k=K0)=>Math.max(Math.abs(x-k.x),Math.abs(z-k.z))-k.r; // metry od hrany zóny, venku kladné
+const mimo=(x,z,k=K0)=>odKraje(x,z,k)>0;
 const zive=()=>ents.filter(e=>!e.dead);
 const jeClovek=e=>e.me||e.rem;
 
@@ -19,9 +20,9 @@ function hledany(){let b=null;for(const e of ents)if(!e.dead&&e.kills>=3&&(!b||e
 let hledT=0;
 function krokKola(dt){if(G.stav===0){G.t+=dt;const b=K0;K0=kruh();const n=K0.n;
   if(n>zlataF){for(let i=zlataF+1;i<=n;i++)if(i<KRUH_R.length)zlatouTruhlu(i);if(n>0&&G.t-n*KRUH_PO<6){SFX.gong();toast(MAPY[G.mapa].b+' se stahuje!','lvl2');if(n<KRUH_R.length)toast('Na mapě se objevila zlatá truhla.')}zlataF=n}
-  if(b&&!b.zuzuje&&K0.zbyva<30&&b.zbyva>=30&&n<KRUH_R.length)toast('Za 30 sekund se kruh zmenší.')}
+  if(b&&!b.zuzuje&&K0.zbyva<30&&b.zbyva>=30&&n<KRUH_R.length)toast('Za 30 sekund se zóna zmenší.')}
  if((hledT-=dt)<=0){hledT=.5;hledany()}
- if((bourT-=dt)<=0){bourT+=1;if(bourT<0)bourT=1;for(const e of[...ents]){if(e.dead||!mojeRizeni(e)||e.inv>1.5||G.stav)continue;if(mimo(e.x,e.z))damage(e,maArte(e,'maska')?2:KRUH_DMG,null,'boure')}}
+ if((bourT-=dt)<=0){bourT+=1;if(bourT<0)bourT=1;for(const e of[...ents]){if(e.dead||!mojeRizeni(e)||e.inv>1.5||G.stav)continue;if(mimo(e.x,e.z))damage(e,KRUH_DMG[Math.max(0,K0.n-1)]*(maArte(e,'maska')?.5:1),null,'boure')}}
  if(!G.online||spravuji)hlidejKonec(dt)}
 function hlidejKonec(dt){const Z=zive();if(G.stav===0){const lidi=ents.filter(e=>jeClovek(e)&&(!e.dead||e.lez));
   if(G.t>3&&ents.length>1&&(Z.length<=1||G.tym&&Z.every(e=>e.tm&&e.tm===Z[0].tm))){G.stav=1;G.konecT=14;vyhlas(Z)}

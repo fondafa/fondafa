@@ -24,13 +24,13 @@ let paryT=0;function dymy(dt){if((paryT-=dt)>0)return;paryT=S.set.gfx?.07:.14;fo
   else if(p.kour){if(Math.random()<.6)castice(p.x+rnd(-.3,.3),p.y,p.z+rnd(-.3,.3),rnd(.1,.6),rnd(1,1.8),rnd(-.2,.2),rnd(2.5,4),.5,.9,-.2,.2,[.2,.19,.18],.42,0)}
   else if(p.sila){castice(p.x+rnd(-.8,.8),p.y,p.z+rnd(-.8,.8),rnd(-.2,.2),rnd(6,9),rnd(-.2,.2),rnd(.4,.7),.22,.7,0,.6,[.9,.9,.92],.28,0)}
   else if(Math.random()<.7)castice(p.x+rnd(-.12,.12),p.y,p.z+rnd(-.12,.12),rnd(-.1,.4),rnd(1.1,2),rnd(-.2,.2),rnd(1.6,2.8),.3,.8,-.1,.4,[.88,.88,.9],.3,0)}}
-/* bouře: stěna kolem kruhu */
+/* bouře: čtyři stěny kolem zóny */
 const bourM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},a:{value:new T.Color()},b:{value:new T.Color()},r:{value:100}},vertexShader:'varying vec3 p;varying vec2 u;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`varying vec3 p;varying vec2 u;uniform float t,r;uniform vec3 a,b;
 float h(vec2 q){q=fract(q*vec2(123.34,456.21));q+=dot(q,q+45.32);return fract(q.x*q.y);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){float k=max(6.,floor(r*.35)),x=u.x*k;vec2 q=vec2(x,p.y*.09);q.x=mod(q.x+t*.05,k);float s=n(vec2(q.x,q.y-t*.7))*.6+n(vec2(q.x*2.7,q.y*2.4-t*1.3))*.4,d=distance(p,cameraPosition),v=1.-smoothstep(8.,75.,p.y);float o=(.24+.5*smoothstep(.35,.8,s))*v+exp(-max(0.,p.y)*.35)*.3;o*=smoothstep(.5,5.,d)*(1.-smoothstep(420.,720.,d)*.6);gl_FragColor=vec4(mix(a,b,smoothstep(.45,.85,s)),clamp(o,0.,.86));
+void main(){float k=max(6.,floor(r*.45)),x=u.x*k;vec2 q=vec2(x,p.y*.09);q.x=mod(q.x+t*.05,k);float s=n(vec2(q.x,q.y-t*.7))*.6+n(vec2(q.x*2.7,q.y*2.4-t*1.3))*.4,d=distance(p,cameraPosition),v=1.-smoothstep(8.,75.,p.y);float o=(.24+.5*smoothstep(.35,.8,s))*v+exp(-max(0.,p.y)*.35)*.3;o*=smoothstep(.5,5.,d)*(1.-smoothstep(420.,720.,d)*.6);gl_FragColor=vec4(mix(a,b,smoothstep(.45,.85,s)),clamp(o,0.,.86));
 #include <colorspace_fragment>
 }`});
-const boure=new T.Mesh(new T.CylinderGeometry(1,1,95,120,1,true),bourM);boure.visible=false;boure.renderOrder=4;boure.frustumCulled=false;scene.add(boure);
+const boure=new T.Mesh(new T.CylinderGeometry(Math.SQRT2,Math.SQRT2,95,4,1,true).rotateY(PI/4),bourM);boure.visible=false;boure.renderOrder=4;boure.frustumCulled=false;scene.add(boure);
 // svislý paprsek nad místem na mapě: značka hráče a zlatá truhla
 const sloupG=(()=>{const g=new T.CylinderGeometry(.5,.5,1,12,1,true);g.translate(0,.5,0);return g})(),svetSloup=(c,o)=>{const m=new T.Mesh(sloupG,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color(c)},o:{value:o}},vertexShader:'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float y;uniform vec3 c;uniform float o;void main(){gl_FragColor=vec4(c,o*pow(1.-y,1.4));}'}));m.visible=false;m.renderOrder=4;scene.add(m);return m};
 const paprsek=svetSloup(0x59e0cf,.55);

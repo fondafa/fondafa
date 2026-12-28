@@ -74,7 +74,7 @@ function zasah(q,d,by,head,k){if(q.dead||q.inv>0)return;if(by.bot)d*=q.bot?BOT_B
  if(by.me&&q!==by){SFX.hit();statD+=d;if(head)ukol('hlavy');{const s=(cisloS=-cisloS)*.32;float(q.x-Math.cos(yaw)*s,q.y+1.15+(cisloN=(cisloN+1)%4)*.22-niz(q),q.z+Math.sin(yaw)*s,(head?'Hlava! ':'')+d,head?'#ffd35a':q.stit>0?'#8ff3e6':'#fff',q)};$('cross').classList.add('hit');clearTimeout(crossT);crossT=setTimeout(()=>$('cross').classList.remove('hit'),110)}
  if(mojeRizeni(q))damage(q,d,by,k);else{q.hurtT=0;hlasZasah(by,q,d,k)}}
 let crossT=0,hurt=0,kick=0,shake=0,BOT_BOT=.45;
-function damage(q,d,by,k){if(q.dead||q.inv>0||G.stav&&G.t>3&&q.vyhra)return;if(by&&by!==q&&maArte(q,'hvezda'))d*=.8;const s=Math.min(q.stit,d);q.stit-=s;d-=s;if(s&&q.stit<=.01){q.stit=0;if(vzdal(q.x,q.z)<45)jiskry(q.x,q.y+1.2-niz(q),q.z,10,3.4,[.4,.95,.9])}q.hp-=d;if(k!=='boure'){q.hurtT=0;q.zle=by}
+function damage(q,d,by,k){if(q.dead||q.inv>0||G.stav&&G.t>3&&q.vyhra)return;if(by&&by!==q&&maArte(q,'hvezda'))d*=.8;const s=k==='boure'?0:Math.min(q.stit,d);q.stit-=s;d-=s;if(s&&q.stit<=.01){q.stit=0;if(vzdal(q.x,q.z)<45)jiskry(q.x,q.y+1.2-niz(q),q.z,10,3.4,[.4,.95,.9])}q.hp-=d;if(k!=='boure'){q.hurtT=0;q.zle=by}
  if(q.bot&&k!=='boure'){q.dance=0;if(by&&by!==q&&q.ai&&(!q.ai.tg||rnd()<.5)){q.ai.tg=by;q.ai.see=Math.max(q.ai.see,.25);q.ai.t=Math.min(q.ai.t,.3)}}
  if(q.me){if(k==='boure')SFX.boure(.6);else SFX.hurt();hurt=k==='boure'?Math.max(hurt,.45):.8;vibruj(.8,140);if(by&&by!==q)odkud={a:Math.atan2(by.x-q.x,by.z-q.z),t:1}}
  if(q.hp<=0&&maArte(q,'pero')){q.bat.a=null;q.hp=50;q.stit=25;q.inv=1.6;jiskry(q.x,q.y+1,q.z,40,6,OHEN);if(q.me){SFX.pero();toast('Fénixovo pero tě zachránilo!','lvl2');listaK=''}return}
@@ -106,7 +106,7 @@ const DOSTREL={ruce:1.4,nuz:1.5,mec:2,brokovnice:7,revolver:14,aerko:18,ak47:17,
 const hodiSe=(v,d)=>{const k=v.k,w=W[k];if(w.melee)return d<3.5?70:d<7?20:4;if(k==='brokovnice')return d<13?120:d<24?55:12;if(k==='granat')return d>8&&d<22&&rnd()<.12?160:3;if(k==='oslep')return d>6&&d<18&&rnd()<.09?155:2;if(k==='raketomet')return d>11&&d<48&&rnd()<.16?150:d>9?40:2;if(k==='snipa')return d>26?105:d>12?55:22;return(w.auto?93:70)*(d>70?.6:1)};
 const vyberBot=(e,d)=>{let b=-1,bs=0;e.bat.z.forEach((v,i)=>{if(!v)return;const c=hodiSe(v,d)*(i===e.bat.s?1.15:1);if(c>bs){bs=c;b=i}});if(b!==e.bat.s){e.bat.s=b;srovnejRuku(e);e.cd=Math.max(e.cd,.25)}};
 const ozbrojen=e=>e.bat.z.some(v=>v&&!W[v.k].melee&&!HAZ[v.k]);
-function rozhodni(e){const a=e.ai,b=e.bat,k=K0,oz=ozbrojen(e),C=k.cil,dC=Math.hypot(e.x-C.x,e.z-C.z)-C.r,tady=mimo(e.x,e.z);
+function rozhodni(e){const a=e.ai,b=e.bat,k=K0,oz=ozbrojen(e),C=k.cil,dC=odKraje(e.x,e.z,C),tady=mimo(e.x,e.z);
  const ven=a.ven=tady||dC>0&&(k.zuzuje||k.zbyva<14+dC/4.6+a.odv*14);
  const L=[],sx=Math.sin(e.yaw),sz=Math.cos(e.yaw),vid=tady?14:oz?DOHLED:9;const pan=partaci(e),pz=blizsi(e,pan.filter(q=>!q.dead&&!q.bot))||blizsi(e,pan.filter(q=>!q.dead)),om=blizsi(e,pan.filter(q=>q.dead&&q.lez&&!q.nesen)),dP=pz?Math.hypot(pz.x-e.x,pz.z-e.z):0,nepr=pz&&pz.zle&&pz.hurtT<4&&!pz.zle.dead?pz.zle:null;
  for(const q of ents){if(q===e||q.dead||q.inv>.5||spolu(e,q))continue;const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz);if(d>(q===a.tg?vid*1.35:e.hurtT<1?vid*1.2:q.drp>.5&&time-q.posl>2.5?vid*.5:vid)||(q!==a.tg&&q!==nepr&&d>12&&(dx*sx+dz*sz)/d<.1))continue;L.push([d*(q===nepr?.3:q===a.tg?.6:q===e.zle&&e.hurtT<3?.3:1)*(q.bot?1:1.1),q,d])}

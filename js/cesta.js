@@ -13,7 +13,7 @@ const UVOD=[
  {t:()=>'Dojdi k truhle a otevři ji',cil:uvTruhla,ok:()=>statT>0||maZbran()},
  {t:()=>uvZbran()?'Seber zbraň, stačí přes ni přejít':'Tady zbraň nebyla. Otevři další truhlu',cil:()=>uvZbran()||uvTruhla(),ok:maZbran},
  {t:()=>ovlada('Namiř na soupeře a drž Útok','Namiř na soupeře a útoč: '+nazevKl(klavesa('utok')),'Namiř na soupeře a drž '+popisek('utok')),ok:()=>me.kills>0},
- {t:()=>'Zůstaň v kruhu. Cestu ti ukáže bílá čára na mapce',ok:()=>uvT>8}];
+ {t:()=>'Zůstaň v zóně. Cestu ti ukáže bílá čára na mapce',ok:()=>uvT>8}];
 function krokUvodu(dt){const on=vPrvnich()&&!me.dead&&!G.stav,e=$('kroky');if(uvKolo!==koloC){uvKolo=koloC;uvI=uvT=uvRoz=uvUsel=0;uvPos=null;uvTxt=''}
  if(e.hidden===on)e.hidden=!on;if(!on){uvodSloup.visible=false;return}
  uvT+=dt;if(uvPos){uvRoz+=Math.abs(uhel(yaw-uvPos.r));const d=Math.hypot(me.x-uvPos.x,me.z-uvPos.z);if(d<3)uvUsel+=d}uvPos={x:me.x,z:me.z,r:yaw};
