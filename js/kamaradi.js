@@ -1,45 +1,48 @@
 'use strict';
-/* Kamarádi na webu: poznají se podle kódu, ne podle jména (S.kam: k = kód, n = jméno, o = potvrzeno oběma, v/y/l = výhry, měsíc a level).
+/* Kamarádi na webu: hledají se podle jména, ale poznají se podle kódu (S.kam: k = kód, n = jméno, o = potvrzeno oběma, v/y/l = výhry, měsíc a level).
+   Koho jsem ještě nenašel, má k = 'j:' a jméno.
    Spojení řeší sit.js. Zvaní do menu jde stejnou cestou jako tlačítko + Parťák. */
 const KAM_MAX=30,KAM_CEKA=600000;
 let kamT='',kamK='',kamPoz=null,kamSm='',kamVi=new Set();
-const kamary=()=>Array.isArray(S.kam)?S.kam:S.kam=[],mamKam=k=>kamary().find(f=>f.k===k),kamJm=f=>f.n||'Kód '+kodHezky(f.k);
+const kamary=()=>Array.isArray(S.kam)?S.kam:S.kam=[],mamKam=k=>kamary().find(f=>f.k===k),kamJm=f=>f.n||'Kamarád';
 const kamC=k=>[...lide.values()].find(c=>c.P===k&&(c.m||c.a)&&!paPryc(c))||null;
 // kdo má v seznamu mě: kód → jméno
-const kamOni=()=>new Map([...spoje.values()].filter(s=>s.m===1).map(s=>[s.k,s.n]));
+const kamOni=()=>new Map([...oni].map(([k,u])=>[k,u.n]));
 const kamZadosti=o=>[...o].filter(([k])=>!mamKam(k)&&!sitNe(k)).slice(0,20);
-function kamPotvrd(k,n){if(!KOD.test(k)||mamKam(k))return;if(kamary().length>=KAM_MAX){kamT='Víc než '+KAM_MAX+' kamarádů se sem nevejde.';return}const z=kamOni().has(k);kamary().push({k,n:upravJmeno(n||''),o:z?1:0});S.kamNe=(S.kamNe||[]).filter(q=>q!==k);save();menT=0;SFX.pick();kdyZas.delete(k);const s=spoje.get(k);if(s){sitUdaj(s);sitPosli(s)}else sitTik();kamT=z?`${n} a ty jste teď kamarádi.`:'Žádost je odeslaná. Kamarád ji uvidí, až budete mít oba hru otevřenou.'}
-function kamPridej(t){const k=kodZ(t);if(!KOD.test(k))return'Kód má 8 písmen a číslic. Najdeš ho v okně Kamarádi u toho, koho chceš přidat.';if(k===mujKod())return'To je tvůj vlastní kód. Napiš kód kamaráda.';const f=mamKam(k);if(f)return kamJm(f)+' už mezi kamarády je.';kamPotvrd(k,kamOni().get(k)||'');return''}
-function kamOdeber(k){S.kam=kamary().filter(f=>f.k!==k);S.kamNe=[...(S.kamNe||[]).filter(q=>q!==k),k].slice(-60);if(kamPoz?.k===k)kamPoz=null;if(PA.s&&lide.get(PA.s)?.P===k)rozejdi('');save();menT=0;kamT='';sitTik()}
+function kamPotvrd(k,n){if(mamKam(k))return;if(kamary().length>=KAM_MAX){kamT='Víc než '+KAM_MAX+' kamarádů se sem nevejde.';return}const u=oni.get(k),j=k.startsWith('j:');if(j){const z=[...oni].find(([q,u])=>'j:'+klicJmena(u.n)===k&&!mamKam(q));if(z){kamPotvrd(z[0],z[1].n);return}}
+ kamary().push({k,n:upravJmeno(n||''),o:u?1:0,...(u||{})});S.kamNe=(S.kamNe||[]).filter(q=>q!==k);save();menT=0;SFX.pick();kdyZas.delete(k);kdyVol.delete(k);if(!j)sitPozdrav(k,1);sitTik();kamT=u?`${u.n} a ty jste teď kamarádi.`:j?`Hledám hráče ${n}…`:'Žádost je odeslaná.'}
+function kamKod(o){if(o===mujKod())return'To je tvůj vlastní odkaz.';const f=mamKam(o);if(f)return kamJm(f)+' už mezi kamarády je.';kamPotvrd(o,oni.get(o)?.n||'');return''}
+function kamPridej(t){const o=kodZ(t);if(o)return kamKod(o);
+ const n=upravJmeno(t),j=klicJmena(n);if(!JMK.test(j))return'Napiš jméno, které má kamarád ve hře.';if(j===klicJmena(S.name))return'Tak se jmenuješ ty. Napiš jméno kamaráda.';if(kamary().some(f=>f.k==='j:'+j||klicJmena(f.n)===j))return n+' už mezi kamarády je.';kamPotvrd('j:'+j,n);return''}
+function kamOdeber(k){S.kam=kamary().filter(f=>f.k!==k);if(k.startsWith('j:'))hledam.delete(k.slice(2));else{sitPozdrav(k,0);S.kamNe=[...(S.kamNe||[]).filter(q=>q!==k),k].slice(-60);oni.delete(k)}if(kamPoz?.k===k)kamPoz=null;if(PA.s&&lide.get(PA.s)?.P===k)rozejdi('');save();menT=0;kamT='';sitTik()}
 function kamPozvi(f){const c=kamC(f.k);PA.text=kamT='';if(PA.s)rozejdi('');if(c&&c.m===1&&(!c.p||c.p===MOJE_ID)){kamPoz=null;pozvi(c.i)}else{kamPoz={k:f.k,t:Date.now()};kdyZas.delete(f.k)}if(roomStav==='nejde')roomStav='nic';pripoj();kresliKam()}
 
 /* ---------- OKNO ---------- */
 function kamRadek(n,t,tl,tr){const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');if(tr)li.className=tr;b.textContent=n;m.textContent=t;s.append(b,m);li.append(s);for(const[x,f,c,a]of tl){const q=document.createElement('button');q.className='btn '+(c||'');q.textContent=x;if(a)q.setAttribute('aria-label',a);q.onclick=()=>{SFX.klik();f();kamK='';kresliKam()};li.append(q)}return li}
-const KAM_UVOD='Přidej si kamaráda a hrajte spolu, i když každý sedí jinde. Hry propojí bezplatná služba PeerJS. Kdo má tvůj kód, může zjistit internetovou adresu tvého připojení, tak ho dávej jen lidem, které opravdu znáš.';
-function kresliKam(){const zap=sitZap(),O=kamOni(),Z=kamZadosti(O);let zm=0;for(const f of kamary())if(!f.o&&O.has(f.k)){f.o=1;f.n=O.get(f.k);zm=1;kamT=`${f.n} a ty jste teď kamarádi.`;SFX.pick()}if(zm)save();
+const KAM_UVOD='Přidej si kamaráda podle jména a hrajte spolu, i když každý sedí jinde. Hry propojí bezplatná služba PeerJS a žádost ti přes ni může poslat kdokoli. Potvrzuj jen lidi, které opravdu znáš: kamarád může zjistit internetovou adresu tvého připojení.';
+function kresliKam(){const zap=sitZap(),O=kamOni(),Z=kamZadosti(O);let zm=0;for(const f of kamary())if(!f.o&&O.has(f.k)){f.o=1;Object.assign(f,oni.get(f.k));zm=1;kamT=`${f.n} a ty jste teď kamarádi.`;SFX.pick()}if(zm)save();
  for(const[k]of Z)if(!kamVi.has(k)){kamVi.add(k);if(mode==='menu')SFX.pick()}
  // pozvaný, který hru teprve otevře nebo dohraje, dostane pozvánku, jakmile bude v menu
  if(kamPoz){if(Date.now()-kamPoz.t>KAM_CEKA)kamPoz=null;else if(mode==='menu'&&!PA.s){const c=kamC(kamPoz.k);if(c&&c.m===1&&!c.p){const i=c.i;kamPoz=null;pozvi(i);return}}}
  const F=kamary().map(f=>{const c=kamC(f.k),moje=!!c&&c.i===PA.s,s=moje?PA.ok?0:1:c?c.m===1?2:3:f.o?4:5;return{f,c,moje,s}}).sort((a,b)=>a.s-b.s||kamJm(a.f).localeCompare(kamJm(b.f),'cs')),tu=F.filter(q=>q.s<4).length,B=$('kamB'),bt=Z.length||tu||'';
  if(B.textContent!==String(bt))B.textContent=bt;B.className=Z.length?'zad':'';if(!$('kam').classList.contains('on')){kamK='';return}
- const kl=JSON.stringify([zap,mujKod(),sitChyba,sitOdkaz,roomStav,PA.s,PA.ok,PA.text,kamT,kamPoz?.k,kamSm,Z,F.map(q=>[q.f.k,q.f.n,q.s,q.f.o,spoje.has(q.f.k),q.c?.p,q.c?.l])]);if(kl===kamK)return;kamK=kl;
- $('kodR').hidden=$('kodD').hidden=!zap;$('kodZ').hidden=zap;$('kodZ').textContent=sitOdkaz?'Zapnout a přidat kamaráda':'Zapnout kamarády';$('kodT').textContent=KOD.test(mujKod())?kodHezky(mujKod()):'…';$('kodN').textContent=kamSm==='kod'?'Opravdu nový?':'Nový kód';
- $('kamP').textContent=!zap?(sitOdkaz?'Kamarád ti poslal svůj kód. ':'')+KAM_UVOD:PA.text||kamT||(sitOdkaz?'Kamarád ti poslal svůj kód.':sitChyba?sitChyba:roomStav==='nejde'?'Připojení se nepovedlo. Zkontroluj internet, zkouším to dál.':roomStav!=='ok'?'Připojuji se…':Z.length?'Máš novou žádost.':F.length?'Pozvi někoho k sobě do menu a do boje půjdete spolu.':'Pošli kamarádovi odkaz. Až ho otevře a přidá si tě, uvidíš tu jeho žádost.');
- const L=[];if(zap){if(sitOdkaz){const k=sitOdkaz;L.push(kamRadek('Kód '+kodHezky(k),'přidat mezi kamarády?',[['Přidat',()=>{sitOdkaz='';kamT=kamPridej(k)||kamT}],['Ne',()=>{sitOdkaz=''},'dark']],'zad'))}
+ const kde=f=>{const j=f.k.startsWith('j:');return j?hledam.get(f.k.slice(2))===''?'nemá hru otevřenou, nebo nemá zapnuté kamarády':'hledám…':!f.o?jeTady(f.k)?'má hru otevřenou, ještě tě nepotvrdil(a)':'potvrdí tě, až otevře hru':!jeTady(f.k)?'nemá hru otevřenou':(nejde.get(f.k)||0)>1?'hry se nespojily, zkuste stejnou Wi-Fi':'má hru otevřenou, spojuji vás…'},kl=JSON.stringify([zap,S.name,majObs,sitChyba,sitOdkaz,roomStav,PA.s,PA.ok,PA.text,kamT,kamPoz?.k,kamSm,Z,F.map(q=>[q.f.k,q.f.n,q.s,q.f.o,kde(q.f),q.c?.p,q.c?.l])]);if(kl===kamK)return;kamK=kl;
+ $('kodR').hidden=$('kodD').hidden=!zap;$('kodZ').hidden=zap;$('kodZ').textContent=sitOdkaz?'Zapnout a přidat kamaráda':'Zapnout kamarády';$('kodT').textContent=S.name;$('kodP').textContent=majObs?'Tohle jméno teď používá i někdo jiný. Pošli kamarádovi radši odkaz.':'Kamarádi tě najdou pod jménem';
+ $('kamP').textContent=!zap?(sitOdkaz?'Kamarád si tě chce přidat. ':'')+KAM_UVOD:PA.text||kamT||(sitOdkaz?'Otevřel(a) jsi odkaz od kamaráda.':sitChyba?sitChyba:roomStav==='nejde'?'Připojení se nepovedlo. Zkontroluj internet, zkouším to dál.':roomStav!=='ok'?'Připojuji se…':Z.length?'Máš novou žádost.':F.length?'Pozvi někoho k sobě do menu a do boje půjdete spolu.':'Zatím tu nikoho nemáš. Přidej si kamaráda podle jména, nebo mu pošli odkaz. Oba musíte mít kamarády zapnuté.');
+ const L=[];if(zap){if(sitOdkaz){const k=sitOdkaz;L.push(kamRadek(oni.get(k)?.n||'Kamarád z odkazu','přidat mezi kamarády?',[['Přidat',()=>{sitOdkaz='';kamT=kamKod(k)||kamT}],['Ne',()=>{sitOdkaz=''},'dark']],'zad'))}
  for(const[k,n]of Z)L.push(kamRadek(n,'chce být mezi tvými kamarády',[['Přidat',()=>kamPotvrd(k,n)],['Ne',()=>{S.kamNe=[...(S.kamNe||[]),k].slice(-60);save();sitTik()},'dark']],'zad'));
  for(const{f,c,moje,s}of F){const p=kamPoz?.k===f.k,T=[],volny=c&&c.m===1&&!(c.p&&c.p!==MOJE_ID);if(!PA.ok)if(moje||p)T.push(['Zrušit',()=>{if(p)kamPoz=null;else rozejdi('')},'dark']);else if(f.o||c)T.push(['Pozvat',()=>kamPozvi(f)]);
   T.push(kamSm===f.k?['Odebrat?',()=>{kamSm='';kamOdeber(f.k)},'red']:['×',()=>kamJiste(f.k),'dark kr','Odebrat: '+kamJm(f)]);
-  L.push(kamRadek(kamJm(f),p?'pozvu, jakmile bude v menu':moje?PA.ok?'stojí vedle tebe':'čekám na odpověď':volny?'je v menu, level '+c.l:c?c.m===1?'v menu s někým jiným':'právě hraje':f.o?'nemá hru otevřenou':spoje.has(f.k)?'ještě tě nepotvrdil(a)':'čeká, až bude mít hru otevřenou',T,s<3?'tu':''))}}
+  L.push(kamRadek(kamJm(f),p?'pozvu, jakmile bude v menu':moje?PA.ok?'stojí vedle tebe':'čekám na odpověď':volny?'je v menu, level '+c.l:c?c.m===1?'v menu s někým jiným':'právě hraje':kde(f),T,s<3?'tu':''))}}
  $('kamL').replaceChildren(...L)}
-// mazání a nový kód chtějí druhé klepnutí
+// mazání chce druhé klepnutí
 function kamJiste(k){kamSm=k;setTimeout(()=>{if(kamSm===k){kamSm='';kresliKam()}},4000)}
 function otevriKam(){PA.text=kamT=kamSm=kamK='';$('kam').classList.add('on');if(sitZap()&&roomStav==='nejde')roomStav='nic';pripoj();kresliKam()}
 const zavriKam=()=>{$('kam').classList.remove('on');sitOdkaz=''};
 $('goKam').onclick=otevriKam;$('kamX').onclick=zavriKam;
-$('kodZ').onclick=()=>{SFX.klik();const k=sitOdkaz;sitOdkaz='';sitZapni();if(k)kamT=kamPridej(k)||kamT;kamK='';kresliKam()};
+$('kodZ').onclick=()=>{SFX.klik();const k=sitOdkaz;sitOdkaz='';sitZapni();if(k)kamT=kamKod(k)||kamT;kamK='';kresliKam()};
 $('kodS').onclick=()=>{SFX.klik();sitSdil()};$('kodV').onclick=()=>{SFX.klik();sitVypni();kamT='';kamK='';kresliKam()};
-$('kodN').onclick=()=>{SFX.klik();if(kamSm==='kod'){kamSm='';sitNovy();kamT='Máš nový kód. Starý už neplatí a kamarádi tě musí potvrdit znovu.'}else kamJiste('kod');kamK='';kresliKam()};
-// psaní kódu je zvlášť: telefon kvůli klávesnici ukáže okno na výšku
+// psaní jména je zvlášť: telefon kvůli klávesnici ukáže okno na výšku
 function zavriPsani(){$('kamN').classList.remove('on');$('kamI').blur();size()}
 $('kamA').onclick=()=>{$('kamI').value='';$('kamS').textContent='';$('kamN').classList.add('on');size();if(!touch)$('kamI').focus()};$('kamZ').onclick=zavriPsani;
 $('kamO').onclick=()=>{const t=kamPridej($('kamI').value);$('kamS').textContent=t;if(!t){zavriPsani();kamK='';kresliKam()}};

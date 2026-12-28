@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/hra.css">
+<link rel="stylesheet" href="css/hra.css?v=bdbbafe4">
 </head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, s parťákem nebo s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
@@ -81,33 +81,33 @@
 
 <section class="scr mid" id="zeb" role="dialog" aria-labelledby="zebH"><div class="box"><h2 class="big" id="zebH">Žebříček</h2><p id="zebP" aria-live="polite"></p><ol id="zebL"></ol><button class="btn red x" id="zebX">Zpět</button></div></section>
 
-<section class="scr mid" id="kam" role="dialog" aria-labelledby="kamH"><div class="box"><div class="tabs"><h2 class="big" id="kamH">Kamarádi</h2><button class="btn red x" id="kamX">Zpět</button></div><p id="kamP" aria-live="polite"></p><div id="kodR"><span>Tvůj kód<b id="kodT"></b></span><button class="btn" id="kodS">Poslat odkaz</button></div><ul id="kamL"></ul><button class="btn" id="kodZ">Zapnout kamarády</button><div id="kodD"><button class="btn" id="kamA">Přidat podle kódu</button><button class="btn dark" id="kodN">Nový kód</button><button class="btn dark" id="kodV">Vypnout</button></div></div></section>
+<section class="scr mid" id="kam" role="dialog" aria-labelledby="kamH"><div class="box"><div class="tabs"><h2 class="big" id="kamH">Kamarádi</h2><button class="btn red x" id="kamX">Zpět</button></div><p id="kamP" aria-live="polite"></p><div id="kodR"><span><i id="kodP"></i><b id="kodT"></b></span><button class="btn" id="kodS">Poslat odkaz</button></div><ul id="kamL"></ul><button class="btn" id="kodZ">Zapnout kamarády</button><div id="kodD"><button class="btn" id="kamA">Přidat podle jména</button><button class="btn dark" id="kodV">Vypnout</button></div></div></section>
 
-<section class="scr mid" id="kamN" role="dialog" aria-labelledby="kamNH"><div class="box"><h2 class="big" id="kamNH">Přidat kamaráda</h2><p>Napiš kód, který má kamarád ve svém okně Kamarádi.</p><input id="kamI" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Kód kamaráda"><p id="kamS" aria-live="polite"></p><button class="btn red" id="kamO">Přidat</button><button class="btn x" id="kamZ">Zpět</button></div></section>
+<section class="scr mid" id="kamN" role="dialog" aria-labelledby="kamNH"><div class="box"><h2 class="big" id="kamNH">Přidat kamaráda</h2><p>Napiš jméno, které má kamarád ve hře nad postavou.</p><input id="kamI" maxlength="120" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Jméno kamaráda"><p id="kamS" aria-live="polite"></p><button class="btn red" id="kamO">Přidat</button><button class="btn x" id="kamZ">Zpět</button></div></section>
 
 <section class="scr mid" id="vyb" role="dialog" aria-labelledby="vybH"><div class="box"><h2 class="big" id="vybH"></h2><div id="vybL"></div></div></section>
 
 <section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
 
-<script src="js/three.min.js"></script>
-<script src="js/data.js"></script>
-<script src="js/zvuk.js"></script>
-<script src="js/textury.js"></script>
-<script src="js/mapa.js"></script>
-<script src="js/postavy.js"></script>
-<script src="js/zapad.js"></script>
-<script src="js/dzungle.js"></script>
-<script src="js/mesto.js"></script>
-<script src="js/efekty.js"></script>
-<script src="js/veci.js"></script>
-<script src="js/kolo.js"></script>
-<script src="js/boje.js"></script>
-<script src="js/online.js"></script>
-<script src="js/jmena.js"></script>
-<script src="js/parta.js"></script>
-<script src="js/zachrana.js"></script>
-<script src="js/cesta.js"></script>
-<script src="js/kamaradi.js"></script><script src="js/sit.js"></script>
-<script src="js/ovladani.js"></script>
-<script src="js/hra.js"></script>
+<script src="js/three.min.js?v=170c6789"></script>
+<script src="js/data.js?v=31425b43"></script>
+<script src="js/zvuk.js?v=07e5ff0b"></script>
+<script src="js/textury.js?v=d6a3fd1b"></script>
+<script src="js/mapa.js?v=e5a5e0b4"></script>
+<script src="js/postavy.js?v=83e29f12"></script>
+<script src="js/zapad.js?v=6afb678d"></script>
+<script src="js/dzungle.js?v=a75676eb"></script>
+<script src="js/mesto.js?v=8223b9e5"></script>
+<script src="js/efekty.js?v=65f98304"></script>
+<script src="js/veci.js?v=af6b86b9"></script>
+<script src="js/kolo.js?v=b30caa3a"></script>
+<script src="js/boje.js?v=60b9132b"></script>
+<script src="js/online.js?v=95eef17a"></script>
+<script src="js/jmena.js?v=7c604078"></script>
+<script src="js/parta.js?v=a880de5b"></script>
+<script src="js/zachrana.js?v=4f6a656f"></script>
+<script src="js/cesta.js?v=fd15f646"></script>
+<script src="js/kamaradi.js?v=266dde02"></script><script src="js/sit.js?v=fad06a22"></script>
+<script src="js/ovladani.js?v=37d10562"></script>
+<script src="js/hra.js?v=230f445e"></script>
 </body></html>
