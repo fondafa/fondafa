@@ -36,11 +36,13 @@ function umisten(){const n=G.hraci,p=poradi=zive().length+1,x=Math.round((n-p)/n
 const cas=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};
 
 /* ---------- BOUŘE NA OBRAZOVCE ---------- */
-let bourK=0;const _mlh=new T.Color(),_mlb=new T.Color();
+let bourK=0,bleT=3,bleS=0;const _mlh=new T.Color(),_mlb=new T.Color();
 // kratší dohled schová mlha, ať domy nevyskakují z ničeho
 const mlhaDo=L=>dohled<1?Math.min(L[2],Math.min(420,L[2]+40)*dohled+25):L[2];
-function kresliBouri(dt){const k=K0,L=MP.svetlo.mlha,o=mode==='play'&&k;boure.visible=!!o&&k.r>.5;if(!o){bourK=0;scene.fog.color.set(L[0]);scene.fog.near=L[1]*dohled;scene.fog.far=mlhaDo(L);$('boure').style.opacity=0;return}
- bourM.uniforms.t.value=time;bourM.uniforms.r.value=k.r;bourM.uniforms.a.value.set(MP.bourka.a);bourM.uniforms.b.value.set(MP.bourka.b);boure.position.set(k.x,34,k.z);boure.scale.set(k.r,1,k.r);
- const ven=mimo(cam.position.x,cam.position.z);bourK=lerp(bourK,ven?1:0,Math.min(1,dt*2.6));scene.fog.color.copy(_mlh.set(L[0])).lerp(_mlb.set(MP.bourka.mlha),bourK);scene.fog.near=lerp(L[1]*dohled,4,bourK);scene.fog.far=lerp(mlhaDo(L),85,bourK);$('boure').style.opacity=bourK*.75;
- if(bourK>.3&&(vBouri-=dt)<=0){vBouri=.4;SFX.boure(.22*bourK);}if(bourK>.3&&S.set.gfx)for(let i=0;i<3;i++)castice(cam.position.x+rnd(-9,9),cam.position.y+rnd(-1.5,3),cam.position.z+rnd(-9,9),rnd(5,10),rnd(-.4,.6),rnd(2,5),rnd(.5,1),rnd(.03,.07),0,0,0,[.9,.85,.7],.5,0)}
+function kresliBouri(dt){const k=K0,L=MP.svetlo.mlha,o=mode==='play'&&k;boure.visible=!!o&&k.r>.5;if(!o){bourK=0;scene.fog.color.set(L[0]);scene.fog.near=L[1]*dohled;scene.fog.far=mlhaDo(L);nebeM.uniforms.bo.value.w=0;$('boure').style.opacity=0;return}
+ bourM.uniforms.t.value=time;bourM.uniforms.r.value=k.r;bourM.uniforms.a.value.set(MP.bourka.a);bourM.uniforms.b.value.set(MP.bourka.b);boure.position.set(k.x,51,k.z);boure.scale.set(k.r,1,k.r);
+ const ven=mimo(cam.position.x,cam.position.z);bourK=lerp(bourK,ven?1:0,Math.min(1,dt*2.6));scene.fog.color.copy(_mlh.set(L[0])).lerp(_mlb.set(MP.bourka.mlha),bourK);scene.fog.near=lerp(L[1]*dohled,4,bourK);scene.fog.far=lerp(mlhaDo(L),62,bourK);{const m=_mlb.set(MP.bourka.mlha);nebeM.uniforms.bo.value.set(m.r,m.g,m.b,bourK*.93)}$('boure').style.opacity=bourK*(.86+.14*Math.sin(time*3.2));
+ // blesky a hřmění, když je stěna blízko nebo jsi v bouři
+ const kr=Math.abs(odKraje(cam.position.x,cam.position.z)),bli=ven?1:clamp(1-kr/130,0,1),B=bourM.uniforms.bl.value;if((bleT-=dt)<=0){bleT=rnd(3.5,8);if(bli>0){bleS=1;B.x=rnd(1,90)|0;SFX.hrom(.12+.4*bli)}}bleS=Math.max(0,bleS-dt*1.7);B.y=bleS>.72||bleS<.5?bleS:.3;
+ const hu=Math.max(bourK,(1-kr/26)*.55);if(hu>.05&&(vBouri-=dt)<=0){vBouri=.4;SFX.boure(.26*hu)}if(bourK>.3)for(let i=0;i<(S.set.gfx?4:2);i++)castice(cam.position.x+rnd(-9,9),cam.position.y+rnd(-1.5,3),cam.position.z+rnd(-9,9),rnd(5,10),rnd(-.4,.6),rnd(2,5),rnd(.5,1),rnd(.03,.07),0,0,0,i&1?MP.bourka.jis:[.9,.85,.7],.75,i&1)}
 

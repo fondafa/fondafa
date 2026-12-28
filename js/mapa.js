@@ -151,7 +151,9 @@ function slozMapu(){trojuh=0;dilky=[];
 function omezDalku(){const x=cam.position.x,z=cam.position.z,k=dohled,M0=Math.min(420,MP.svetlo.mlha[2]+40);for(const d of dilky){const l=Math.hypot(d.x-x,d.z-z);d.q.visible=d.okraj&&d.m!=='trava'||l<(d.m==='trava'?125:d.m==='sklo'||d.m==='kov'||d.m==='list'?300:M0)*k}}
 
 /* ---------- MAPKA ---------- */
-let mapka=null;const MR=2; // body na metr
+let mapka=null,mapkaT=0;const MR=2; // body na metr
+// podrobná mapa je hotový obrázek světa shora (vyrábí ho t2/mapy_gen.js); než se stáhne, je vidět jednoduchá kreslená
+function nactiMapku(i){const o=new Image(),n=++mapkaT;o.src=`img/mapy/${MAPY[i].id}.webp`;o.decode().then(()=>{if(n!==mapkaT)return;const c=document.createElement('canvas');c.width=c.height=o.naturalWidth;c.getContext('2d').drawImage(o,0,0);mapka=c;if(mode==='volba')nahled()}).catch(()=>{})}
 // jen cesty, voda, domy a zdi; skály, bedny, kaktusy a auta by na mapce byly samé tečky
 function kresliMapku(){const n=H*2*MR,c=mapka=document.createElement('canvas'),b=MP.mapka;c.width=c.height=n;const g=c.getContext('2d'),q=x=>(x+H)*MR;g.fillStyle=b.zem;g.fillRect(0,0,n,n);
  for(let j=0;j<H/2;j++)for(let i=0;i<H/2;i++){const h=hAt(i*4-H+2,j*4-H+2);g.fillStyle=h<(MP.voda??-1e9)?b.voda:h>0?`rgba(${b.svetla},${Math.min(.5,h*.07)})`:`rgba(${b.tma},${Math.min(.4,-h*.09)})`;g.fillRect(i*4*MR,j*4*MR,4*MR,4*MR)}
@@ -164,4 +166,4 @@ let mapaI=-1;
 function postavMapu(i){if(i===mapaI)return;if(mapaG){scene.remove(mapaG);const nech=new Set(Object.values(MT).concat(Object.values(napisy)));mapaG.traverse(q=>{if(q.isMesh){q.geometry.dispose();if(!nech.has(q.material))q.material.dispose()}})}
  mapaG=new T.Group();scene.add(mapaG);for(const b of bunky)b.length=0;solids=[];spots=[];mistaTruhel=[];skokani=[];pary=[];for(const k in davky)delete davky[k];
  mapaI=i;MP=DEF[MAPY[i].id];seed=MP.seed;MISTA=MP.mista;CESTY=MP.cesty;for(let j=0;j<NG;j++)for(let q=0;q<NG;q++)VY[j*NG+q]=MP.vyska(q*KROK-DOSAH,j*KROK-DOSAH);
- obloha(MP.svetlo);MP.stav();teren();slozMapu();mapaG.updateMatrixWorld(true);kresliMapku()}
+ obloha(MP.svetlo);MP.stav();teren();slozMapu();mapaG.updateMatrixWorld(true);kresliMapku();nactiMapku(i);const bk='#'+MP.bourka.b.toString(16).padStart(6,'0'),st=$('boure').style;st.setProperty('--bz',bk);st.setProperty('--bt','#'+MP.bourka.a.toString(16).padStart(6,'0'))}

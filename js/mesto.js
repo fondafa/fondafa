@@ -146,7 +146,7 @@ DEF.mesto={seed:1889,strop:4,voda:-1.6,jezera:[{x:0,z:150,a:26,b:33,y:.16}],voda
  vyska(x,z){if(Math.abs(x)<52.6&&Math.abs(z-150)<82.6){const q=Math.hypot(x/26,(z-150)/33);return q<1?lerp(-3,.1,hladce(.48,1,q)):.1}return -6*hladce(H+.5,H+4,Math.max(Math.abs(x),Math.abs(z)))},
  zem:{tex:'asfalt',dil:6,hrub:.92,okoli:0x6a7064,okoliY:-9,barva(q,x,z,h){q.set(h<-.5?0x3a4448:0xa39a92);q.multiplyScalar(.86+.2*(mriz(x/13,z/13)+1)/2)}},
  svetlo:{smer:[.46,.6,.62],obzor:[1.0,.78,.72],stred:[.32,.58,.96],zenit:[.07,.25,.64],zare:[1,.76,.5],mrakT:[.60,.54,.82],mrakS:[1.25,1.12,1.08],zem:[.26,.27,.34],mraky:[.6,.74,.94],slunce:[0xffe0b4,3.1],hemi:[0xf0ecff,0xd0b8a0,1.25],mlha:[0xd2d0ea,105,550],exp:1.04},
- bourka:{a:0x6a5a78,b:0xd8a8c0,mlha:0x7a6a80},
+ bourka:{a:0x17131d,b:0xff4434,mlha:0x3b2229,jis:[1,.3,.2]},
  mapka:{zem:'#8b9298',svetla:'255,255,255',tma:'20,30,40',voda:'#4a7488',cesta:'#4d5258',sire:22,dum:'#33302f',mala:'#5a5650',navic(g,q,n){g.fillStyle='#79b257';g.fillRect(q(-53),q(67),212,332);g.fillStyle='#4a7488';g.beginPath();g.ellipse(q(0),q(150),52,66,0,0,7);g.fill();g.strokeStyle='#d8a02a';g.lineWidth=4;g.setLineDash([10,5]);g.beginPath();g.moveTo(q(-60),0);g.lineTo(q(-60),n);g.stroke();g.setLineDash([]);g.fillStyle='#6f9152';g.fillRect(q(268),q(278),128,88)}},
  // ventilační šachta: proud vzduchu tě vynese na střechu
  skokan(x,z,y){const M=mist(x,y,z);K(M,'lak',0,-.05,0,2.5,.16,2.5,0xd8a02a,{ao:0});K(M,'plain',0,.0,0,2.1,.13,2.1,0x15171a,{ao:0});for(let i=0;i<8;i++)K(M,'kov',-.93+i*.266,.1,0,.07,.06,2.1,0x8a9094,{ao:0});pary.push({x,y:y+.2,z,sila:1})},

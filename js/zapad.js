@@ -128,7 +128,7 @@ DEF.zapad={seed:77,strop:45,jezera:[{x:300,z:115,a:11,b:8,y:.27}],
  vyska(x,z){let h=mriz(x/44+9,z/44+3)*3.6+mriz(x/19,z/19+7)*1.2+mriz(x/7,z/7)*.16;h=srovnejMista(x,z,h);{const q=Math.hypot((x-300)/11,(z-115)/8);if(q<1)h=lerp(-3,h,hladce(.42,1,q))}const dt=Math.abs(z-TRAT);if(dt<15)h=lerp(.6,h,hladce(4,15,dt));const q=Math.max(Math.abs(x),Math.abs(z));return h+hladce(H+1,H+24,q)*(15+mriz(x/12,z/12)*7)},
  zem:{tex:'pisek',dil:5,okoli:0xe0a870,barva(q,x,z,h,sk){const m=vMiste(x,z,.9);q.copy(pis).lerp(tm,clamp(.5+mriz(x/17,z/17)*.8,0,1)*.6);q.lerp(ces,(1-hladce(1.6,4.6,odCesty(x,z)))*.85);if(m)q.lerp(ces,(1-hladce(m.r*.5,m.r*.95,Math.hypot(x-m.x,z-m.z)))*.6);q.lerp(ska,hladce(.35,.8,sk))}},
  svetlo:{smer:[.52,.56,.42],obzor:[1.0,.74,.52],stred:[.22,.60,.92],zenit:[.03,.24,.70],zare:[1,.8,.5],mrakT:[.62,.56,.80],mrakS:[1.25,1.16,1.05],zem:[.52,.30,.18],mraky:[.62,.74,.96],slunce:[0xffe6bd,3.1],hemi:[0xc6dcff,0xe0a070,1.15],mlha:[0xf3cdaa,120,540],exp:1},
- bourka:{a:0xb98a55,b:0xe6c791,mlha:0xb48d5e},
+ bourka:{a:0x3a150b,b:0xff8a2a,mlha:0x7a3514,jis:[1,.5,.15]},
  mapka:{voda:'#3f9aa4',zem:'#e2b67c',svetla:'255,236,200',tma:'90,50,20',cesta:'#e8cfa4',dum:'#5a2a22',mala:'#7a5238',navic(g,q,n){g.strokeStyle='#4a3a2e';g.lineWidth=4;g.beginPath();g.moveTo(0,q(TRAT));g.lineTo(n,q(TRAT));g.stroke()}},
  // gejzír: vyhodí tě do vzduchu
  skokan(x,z,y){const M=mist(x,y,z);for(let i=0;i<9;i++){const a=i/9*PI*2;vloz('skala',KAM[i%4],lok(M,Math.sin(a)*1.25,.02,Math.cos(a)*1.25,{ry:a}),0xc9ae92,{s:[.42,.2,.36]})}V(M,'plain',0,.03,0,1,1.05,.08,0x5aa6a4,{n:20});V(M,'plain',0,.045,0,.55,.6,.08,0xb8e6df,{n:16});pary.push({x,y:y+.1,z,sila:1})},

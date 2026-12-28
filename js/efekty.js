@@ -25,12 +25,22 @@ let paryT=0;function dymy(dt){if((paryT-=dt)>0)return;paryT=S.set.gfx?.07:.14;fo
   else if(p.sila){castice(p.x+rnd(-.8,.8),p.y,p.z+rnd(-.8,.8),rnd(-.2,.2),rnd(6,9),rnd(-.2,.2),rnd(.4,.7),.22,.7,0,.6,[.9,.9,.92],.28,0)}
   else if(Math.random()<.7)castice(p.x+rnd(-.12,.12),p.y,p.z+rnd(-.12,.12),rnd(-.1,.4),rnd(1.1,2),rnd(-.2,.2),rnd(1.6,2.8),.3,.8,-.1,.4,[.88,.88,.9],.3,0)}}
 /* bouře: čtyři stěny kolem zóny */
-const bourM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},a:{value:new T.Color()},b:{value:new T.Color()},r:{value:100}},vertexShader:'varying vec3 p;varying vec2 u;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`varying vec3 p;varying vec2 u;uniform float t,r;uniform vec3 a,b;
+const bourM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},a:{value:new T.Color()},b:{value:new T.Color()},r:{value:100},bl:{value:new T.Vector2()}},vertexShader:'varying vec3 p;varying vec2 u;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`varying vec3 p;varying vec2 u;uniform float t,r;uniform vec3 a,b;uniform vec2 bl;
 float h(vec2 q){q=fract(q*vec2(123.34,456.21));q+=dot(q,q+45.32);return fract(q.x*q.y);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){float k=max(6.,floor(r*.45)),x=u.x*k;vec2 q=vec2(x,p.y*.09);q.x=mod(q.x+t*.05,k);float s=n(vec2(q.x,q.y-t*.7))*.6+n(vec2(q.x*2.7,q.y*2.4-t*1.3))*.4,d=distance(p,cameraPosition),v=1.-smoothstep(8.,75.,p.y);float o=(.24+.5*smoothstep(.35,.8,s))*v+exp(-max(0.,p.y)*.35)*.3;o*=smoothstep(.5,5.,d)*(1.-smoothstep(420.,720.,d)*.6);gl_FragColor=vec4(mix(a,b,smoothstep(.45,.85,s)),clamp(o,0.,.86));
+float z(float y,float s){float i=floor(y);return mix(h(vec2(i,s)),h(vec2(i+1.,s)),y-i)-.5;}
+void main(){float k=max(6.,floor(r*.45)),x=u.x*k,d=distance(p,cameraPosition);vec2 q=vec2(mod(x+t*.07,k)*1.6,p.y*.085);
+// valící se mraky: velké chuchvalce zkroucené jemnějšími proudy nahoru
+vec2 w=vec2(n(q*1.7+vec2(0.,-t*.35)),n(q*1.7+vec2(31.,-t*.25)));q+=(w-.5)*.7;q=mat2(.82,.57,-.57,.82)*q;
+float s=n(q-vec2(0.,t*.3))*.46+n(q*2.3-vec2(3.,t*.7))*.28+n(q*5.1-vec2(9.,t*1.3))*.16+n(q*11.-vec2(5.,t*2.))*.1,hrb=p.y+(s-.5)*70.,v=1.-smoothstep(44.,98.,hrb);
+float zem=exp(-max(0.,p.y-.5)/(1.6+7.*w.x*w.x)),zar=smoothstep(.46,.86,s);
+float o=max((.74+.24*smoothstep(.3,.6,s))*v,zem*.9);
+vec3 c=mix(a*(.45+1.3*s),b,zar*.62);c=mix(c,b*1.2,zem*(.62+.22*sin(t*3.+x*2.)));
+// blesk: občas v některém poli, klikatá dráha s jemnou září kolem
+if(bl.y>.01){float e=floor(x),f=fract(x),j=step(.84,h(vec2(e,bl.x))),g=abs(f-.5-z(p.y*.11,bl.x+e)*.7-z(p.y*.37,bl.x-e)*.2);float l=(smoothstep(.02,.004,g)+smoothstep(.22,0.,g)*.35)*j*bl.y;c+=b*bl.y*.14*s;c=mix(c,vec3(1.,.97,.88),clamp(l,0.,1.));o=max(o,l*v);}
+o*=smoothstep(.5,4.,d)*(1.-smoothstep(480.,760.,d)*.45);gl_FragColor=vec4(c,clamp(o,0.,.95));
 #include <colorspace_fragment>
 }`});
-const boure=new T.Mesh(new T.CylinderGeometry(Math.SQRT2,Math.SQRT2,95,4,1,true).rotateY(PI/4),bourM);boure.visible=false;boure.renderOrder=4;boure.frustumCulled=false;scene.add(boure);
+const boure=new T.Mesh(new T.CylinderGeometry(Math.SQRT2,Math.SQRT2,130,4,1,true).rotateY(PI/4),bourM);boure.visible=false;boure.renderOrder=4;boure.frustumCulled=false;scene.add(boure);
 // svislý paprsek nad místem na mapě: značka hráče a zlatá truhla
 const sloupG=(()=>{const g=new T.CylinderGeometry(.5,.5,1,12,1,true);g.translate(0,.5,0);return g})(),svetSloup=(c,o)=>{const m=new T.Mesh(sloupG,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color(c)},o:{value:o}},vertexShader:'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float y;uniform vec3 c;uniform float o;void main(){gl_FragColor=vec4(c,o*pow(1.-y,1.4));}'}));m.visible=false;m.renderOrder=4;scene.add(m);return m};
 const paprsek=svetSloup(0x59e0cf,.55);
