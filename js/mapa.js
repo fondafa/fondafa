@@ -113,10 +113,12 @@ const GRAV=21;
 // skrčení: e.dr = chce být skrčený, e.drp = jak moc už je (0 až 1)
 const SNIZ=.5,niz=e=>SNIZ*(e.drp||0);
 function vstane(e){for(const b of bunka(e.x,e.z)){if(b.y0<=e.y+.6||b.y0>=e.y+1.8)continue;const dx=e.x-clamp(e.x,b.x0,b.x1),dz=e.z-clamp(e.z,b.z0,b.z1);if(dx*dx+dz*dz<.36*.36)return false}return true}
+// výška hladiny v daném místě: jezírka mají vlastní, jinak platí hladina celé mapy
+function vodaV(x,z){for(const j of MP.jezera||PRAZDNO){const a=(x-j.x)/j.a,b=(z-j.z)/j.b;if(a*a+b*b<1)return j.y}return MP.voda??-1e9}
 function floorAt(x,z,y){let g=hAt(x,z);for(const b of bunka(x,z))if(x>b.x0-.22&&x<b.x1+.22&&z>b.z0-.22&&z<b.z1+.22&&b.y1<=y+.45&&b.y1>g)g=b.y1;return g}
 function move(e,dt){const ox=e.x,oz=e.z,r=.36,vy=1.8-niz(e);e.x=clamp(e.x+e.vx*dt,-H,H);e.z=clamp(e.z+e.vz*dt,-H,H);
  const B=bunka(e.x,e.z);for(const b of B){if(e.y>=b.y1-.44||e.y+vy<=b.y0)continue;const cx=clamp(e.x,b.x0,b.x1),cz=clamp(e.z,b.z0,b.z1),dx=e.x-cx,dz=e.z-cz,q=dx*dx+dz*dz;if(q>=r*r)continue;if(q>1e-6){const l=Math.sqrt(q);e.x=cx+dx/l*r;e.z=cz+dz/l*r}else{const p=[[e.x-b.x0,-1,0],[b.x1-e.x,1,0],[e.z-b.z0,0,-1],[b.z1-e.z,0,1]].sort((m,n)=>m[0]-n[0])[0];e.x+=p[1]*(p[0]+r);e.z+=p[2]*(p[0]+r)}}
- e.x=clamp(e.x,-H,H);e.z=clamp(e.z,-H,H);const g=floorAt(e.x,e.z,e.y),byl=e.gr&&e.vy<=0;e.vy-=GRAV*dt;e.y+=e.vy*dt;
+ e.x=clamp(e.x,-H,H);e.z=clamp(e.z,-H,H);const g=floorAt(e.x,e.z,e.y),byl=e.gr&&e.vy<=0;if(vodaNese(e,dt,g))return Math.hypot(e.x-ox,e.z-oz);e.vy-=GRAV*dt;e.y+=e.vy*dt;
  if(e.vy>0)for(const b of B)if(e.x>b.x0&&e.x<b.x1&&e.z>b.z0&&e.z<b.z1&&e.y+vy+.05>b.y0&&e.y+vy+.05<b.y0+.5)e.vy=0;
  if(e.y<=g||(byl&&e.y-g<.34)){e.y=e.y<g-.02&&byl?Math.min(g,e.y+Math.max(5*dt,(g-e.y)*Math.min(1,dt*18))):g;e.vy=0;e.gr=1}else e.gr=0;return Math.hypot(e.x-ox,e.z-oz)}
 // hory za okrajem mapy: v kruhu kolem čtverce, a metrů od kraje
@@ -144,7 +146,7 @@ function teren(){const n=NG*NG,p=new Float32Array(n*3),u=new Float32Array(n*2),c
 let trojuh=0,dilky=[];
 function slozMapu(){trojuh=0;dilky=[];
  for(const k in davky){const D=davky[k],g=new T.BufferGeometry(),[m,ix,iz]=k.split('|');g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(D.u,2));{const n=D.p.length/3,N=new Int8Array(n*4),C=new Uint16Array(n*4);for(let i=0;i<n;i++){for(let j=0;j<3;j++){N[i*4+j]=Math.round(D.n[i*3+j]*127);C[i*4+j]=Math.round(clamp(D.c[i*3+j],0,1)*65535)}C[i*4+3]=65535}g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('color',new T.BufferAttribute(C,4,true))}g.setIndex(D.i);const q=new T.Mesh(g,mat(m));q.castShadow=!['trava','sklo','svit','pad'].includes(m);q.receiveShadow=true;q.matrixAutoUpdate=false;trojuh+=D.i.length/3;mapaG.add(q);dilky.push({q,x:(+ix-.5)*CH-H,z:(+iz-.5)*CH-H,m,okraj:+ix<1||+iz<1||+ix>NC-2||+iz>NC-2});delete davky[k]}
- for(let x=-H+4;x<H-3;x+=5)for(let z=-H+4;z<H-3;z+=5)if(free(x,z)&&!(MP.voda!==undefined&&hAt(x,z)<MP.voda-.3))spots.push([x,z])}
+ for(let x=-H+4;x<H-3;x+=5)for(let z=-H+4;z<H-3;z+=5)if(free(x,z)&&!(hAt(x,z)<vodaV(x,z)-.3))spots.push([x,z])}
 // drobnosti v dálce se nekreslí
 function omezDalku(){const x=cam.position.x,z=cam.position.z,k=dohled,M0=Math.min(420,MP.svetlo.mlha[2]+40);for(const d of dilky){const l=Math.hypot(d.x-x,d.z-z);d.q.visible=d.okraj&&d.m!=='trava'||l<(d.m==='trava'?125:d.m==='sklo'||d.m==='kov'||d.m==='list'?300:M0)*k}}
 
@@ -152,7 +154,8 @@ function omezDalku(){const x=cam.position.x,z=cam.position.z,k=dohled,M0=Math.mi
 let mapka=null;const MR=2; // body na metr
 // jen cesty, voda, domy a zdi; skály, bedny, kaktusy a auta by na mapce byly samé tečky
 function kresliMapku(){const n=H*2*MR,c=mapka=document.createElement('canvas'),b=MP.mapka;c.width=c.height=n;const g=c.getContext('2d'),q=x=>(x+H)*MR;g.fillStyle=b.zem;g.fillRect(0,0,n,n);
- for(let j=0;j<H/2;j++)for(let i=0;i<H/2;i++){const h=hAt(i*4-H+2,j*4-H+2);g.fillStyle=MP.voda!==undefined&&h<MP.voda?b.voda:h>0?`rgba(${b.svetla},${Math.min(.5,h*.07)})`:`rgba(${b.tma},${Math.min(.4,-h*.09)})`;g.fillRect(i*4*MR,j*4*MR,4*MR,4*MR)}
+ for(let j=0;j<H/2;j++)for(let i=0;i<H/2;i++){const h=hAt(i*4-H+2,j*4-H+2);g.fillStyle=h<(MP.voda??-1e9)?b.voda:h>0?`rgba(${b.svetla},${Math.min(.5,h*.07)})`:`rgba(${b.tma},${Math.min(.4,-h*.09)})`;g.fillRect(i*4*MR,j*4*MR,4*MR,4*MR)}
+ for(const j of MP.jezera||PRAZDNO){g.fillStyle=b.voda;g.beginPath();g.ellipse(q(j.x),q(j.z),j.a*MR,j.b*MR,0,0,7);g.fill()}
  g.strokeStyle=b.cesta;g.lineWidth=b.sire||8;g.lineCap='round';for(const p of CESTY){g.beginPath();g.moveTo(q(p[0]),q(p[1]));g.lineTo(q(p[2]),q(p[3]));g.stroke()}b.navic?.(g,q,n);
  for(const s of solids){if(s.pr)continue;const w=s.x1-s.x0,d=s.z1-s.z0;if(s.y1-hAt(clamp((s.x0+s.x1)/2,-H,H),clamp((s.z0+s.z1)/2,-H,H))<.9||w*d<=20&&(Math.max(w,d)<4.9||Math.min(w,d)>1.2))continue;g.fillStyle=w*d>20?b.dum:b.mala;g.fillRect(q(s.x0),q(s.z0),Math.max(2,w*MR),Math.max(2,d*MR))}}
 

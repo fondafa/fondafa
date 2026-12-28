@@ -168,7 +168,7 @@ function drepNohy(r,c,sp,p,t){const k=hladce(.15,1.5,sp),u=p/(2*PI)-.25,d=Math.s
  n(r.legL,r.knL,u,[-1.62,1.62]);n(r.legR,r.knR,u+.5,[.34,1.13]);r.hip.position.y=lerp(r.hip.position.y,h+.03,c);r.legL.rotation.z=lerp(r.legL.rotation.z,.1,c);r.legR.rotation.z=lerp(r.legR.rotation.z,-.12,c);
  // boky a ramena jdou proti sobě a váha se přelévá z nohy na nohu
  const q=Math.sin(u*2*PI+1.1)*k*c;r.hip.rotation.y+=q*.1;r.tor.rotation.y-=q*.17;r.hip.rotation.z=lerp(r.hip.rotation.z,q*.045,c);r.tor.rotation.z=lerp(r.tor.rotation.z,-q*.06,c);r.hip.position.x=-q*.025}
-function pose(e,t,dt){const r=e.ch;
+function poseZem(e,t,dt){const r=e.ch;
  kridla(r,e.leti>0&&!e.dead,t,Math.hypot(e.vx,e.vz));
  if(e.nesen){poseNesen(r,t);return}
  if(e.dead){rest(r);r.hold(null);const k=hladce(0,.55,e.deadT),b=e.pad||1;r.hip.rotation.x=-1.5*k*b;r.hip.position.y=lerp(.95,.135,k*k);r.legL.rotation.x=-.5*k;r.knL.rotation.x=.9*k;r.legR.rotation.x=-.1*k;r.knR.rotation.x=.3*k;r.armL.rotation.z=1.1*k;r.armR.rotation.z=-1.4*k;r.armL.rotation.x=-.4*k;r.elbL.rotation.x=-.5*k;r.elbR.rotation.x=-.3*k;r.head.rotation.y=.5*k;return}
@@ -176,7 +176,7 @@ function pose(e,t,dt){const r=e.ch;
  const sp=Math.hypot(e.vx,e.vz),q=sp>.4?uhel(Math.atan2(e.vx,e.vz)-e.yaw):0,vzad=Math.abs(q)>1.75;let ny=vzad?uhel(q-PI):q;ny=clamp(ny,-1.05,1.05);e.hy=lerp(e.hy||0,sp>.4?ny:0,Math.min(1,dt*9));e.wk=lerp(e.wk||0,clamp(sp/5.6,0,1.1),Math.min(1,dt*10));e.wp=(e.wp??e.ph)+(vzad?-1:1)*Math.min(sp,9)*dt*2*PI/lerp(krokDelka(sp),DREP_KROK,e.drp||0);
  e.nb=lerp(e.nb||0,e.nabT>.18||e.nabiji?1:0,Math.min(1,dt*11));const p=e.wp,w=e.wk,A=.82*w,sL=Math.sin(p),dy=Math.sin(t*1.9+e.ph)*.006*(1-w);
  r.hip.position.y+=dy-.03;r.legL.rotation.x=r.legR.rotation.x=-.1;r.knL.rotation.x=r.knR.rotation.x=.2;r.legL.rotation.z=.06;r.legR.rotation.z=-.06;
- r.hip.rotation.y=e.hy;r.tor.rotation.y=-e.hy;const cs=hladce(0,1,e.drp||0),ch=hladce(.05,.26,w);if(ch>0&&cs<1)behNohy(r,ch,w*5.6,p,vzad);if(cs>0)drepNohy(r,cs,sp,p,t+e.ph);e.bh=lerp(e.bh||0,(e.me?e.bezi:sp>7.3)&&!vzad&&!(e.strilel>0)?1:0,Math.min(1,dt*(e.strilel>0?26:9)));const nak=(vzad?-.03:lerp(.1,.24,hladce(.5,1.3,w)))*w*(1-.6*cs)+.26*cs;r.tor.rotation.x=nak;
+ r.hip.rotation.y=e.hy;r.tor.rotation.y=-e.hy;const cs=e.slape?0:hladce(0,1,e.drp||0),ch=hladce(.05,.26,w);if(e.slape)slapNohy(r,e,dt,sp,vzad);else{if(ch>0&&cs<1)behNohy(r,ch,w*5.6,p,vzad);if(cs>0)drepNohy(r,cs,sp,p,t+e.ph)}e.bh=lerp(e.bh||0,(e.me?e.bezi:sp>7.3)&&!vzad&&!(e.strilel>0)?1:0,Math.min(1,dt*(e.strilel>0?26:9)));const nak=(vzad?-.03:lerp(.1,.24,hladce(.5,1.3,w)))*w*(1-.6*cs)+.26*cs;r.tor.rotation.x=nak;
  // ve vzduchu: nohy se přikrčí plynule a krátké poskočení na nerovnosti je vůbec nezmění
  e.vzd=e.gr?0:(e.vzd||0)+dt;e.let=lerp(e.let||0,e.vzd>.07?1:0,Math.min(1,dt*(e.gr?16:11)));if(e.let>.01){const v=e.let,o=(k,x)=>{r[k].rotation.x=lerp(r[k].rotation.x,x,v)},n=clamp((e.vy||0)*.05,-.25,.25);o('legL',-.75-n);o('knL',1.1+n);o('legR',.05+n);o('knR',.75);if(e.leti>0){const q=Math.sin(t*3+e.ph)*.07;o('legL',.12+w*.3+q);o('knL',.45);o('legR',.3+w*.3-q);o('knR',.7)}}
  if(e.nese){poseNese(r,w,sL);return}

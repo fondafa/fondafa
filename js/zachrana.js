@@ -22,7 +22,7 @@ function krokZachrany(dt){for(const e of ents){e.bylN=e.nesen;e.nesen=null}
  for(const e of ents){if(!e.nese)continue;const q=podleId(e.nese);if(!q||e.dead||!q.dead||!q.lez||!spolu(e,q)){if(e.me)e.nese='';continue}q.nesen=e;q.x=e.x;q.y=e.y;q.z=e.z;q.yaw=e.yaw}
  for(const e of ents){if(!e.dead||!e.lez)continue;
   if(!e.nesen){if(e.bylN){const x=e.x-Math.sin(e.yaw)*.8,z=e.z-Math.cos(e.yaw)*.8;if(naMiste(x,z,e.y+.1)){e.x=x;e.z=z}}else if(!mojeRizeni(e)&&e.cx!==undefined&&Math.hypot(e.cx-e.x,e.cz-e.z)<9){const k=Math.min(1,dt*4);e.x+=(e.cx-e.x)*k;e.z+=(e.cz-e.z)*k}
-   const f=Math.max(floorAt(e.x,e.z,e.y+.5),MP.voda!==undefined?MP.voda-.14:-1e9);e.y=e.y>f?Math.max(f,e.y-dt*10):f}
+   const f=Math.max(floorAt(e.x,e.z,e.y+.5),vodaV(e.x,e.z)-.14);e.y=e.y>f?Math.max(f,e.y-dt*10):f}
   if(mojeRizeni(e)&&!parSila(e)){if(e.me)konecMuj(1);else e.lez=0}}
  if(!zvedam)return;const q=zvedam.q;if(me.dead||me.nese||!q.dead||!q.lez||!spolu(me,q)||q.nesen||!me.bat.l||Math.hypot(me.x-zvedam.x,me.z-zvedam.z)>1.1){prestanZvedat();return}
  zvedam.t+=dt;if(zvedam.t<ZV_CAS)return;me.bat.l--;listaK='';prestanZvedat();zvedniKoho(me,q)}

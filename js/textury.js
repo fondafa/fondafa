@@ -3,7 +3,7 @@
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.CustomToneMapping;
 // vlastní podání barev: syté, světlé, s měkkým koncem ve světlech a stíny do modra
-T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*{[^}]*}/,`vec3 CustomToneMapping(vec3 color){vec3 c=color*toneMappingExposure;float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.24),0.);c=mix(c*vec3(.96,.99,1.07),c,smoothstep(0.,.3,l));c=c*(1.+c*.18)/(.64+c*.74);return clamp(c*c*(3.-2.*c)*.3+c*.7,0.,1.);}`);
+T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*{[^}]*}/,`vec3 CustomToneMapping(vec3 color){vec3 c=color*toneMappingExposure;float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.24),0.);c=mix(c*vec3(.96,.99,1.07),c,smoothstep(0.,.3,l));c=min(c*(1.+c*.18)/(.64+c*.74),1.);return clamp(c*c*(3.-2.*c)*.3+c*.7,0.,1.);}`);
 R.toneMappingExposure=1.02;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.08,1400);
 scene.fog=new T.Fog(0xd9c3a3,70,560);

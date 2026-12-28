@@ -13,7 +13,7 @@ const mimo=(x,z,k=K0)=>odKraje(x,z,k)>0;
 const zive=()=>ents.filter(e=>!e.dead);
 const jeClovek=e=>e.me||e.rem;
 
-function zlatouTruhlu(n){const i=POCET_TRUHEL+n-1;if(truhly.some(c=>c.i===i))return;const k=kruhy[Math.min(n+1,kruhy.length-1)],r=nahoda(G.seed*53+n*17),L=spots.filter(s=>Math.hypot(s[0]-k.x,s[1]-k.z)<Math.max(9,k.r*.75)&&sucho(hAt(s[0],s[1]))&&naMiste(s[0],s[1],hAt(s[0],s[1])));const s=L.length?L[r()*L.length|0]:spots[r()*spots.length|0];
+function zlatouTruhlu(n){const i=POCET_TRUHEL+n-1;if(truhly.some(c=>c.i===i))return;const k=kruhy[Math.min(n+1,kruhy.length-1)],r=nahoda(G.seed*53+n*17),L=spots.filter(s=>Math.hypot(s[0]-k.x,s[1]-k.z)<Math.max(9,k.r*.75)&&sucho(hAt(s[0],s[1]),s[0],s[1])&&naMiste(s[0],s[1],hAt(s[0],s[1])));const s=L.length?L[r()*L.length|0]:spots[r()*spots.length|0];
  truhly.push({i,x:s[0],z:s[1],y:floorAt(s[0],s[1],hAt(s[0],s[1])+.2),ry:r()*6.28,ot:0,zem:1,t0:n*KRUH_PO})}
 function noveKolo(o){Object.assign(G,{stav:0,t:0,konecT:0,hledany:null,...o});postavMapu(G.mapa);uklidVeci();spocitejKruhy();rozdejTruhly(G.seed);K0=kruh();zlataF=0;vBouri=0;statT=statD=statB=0;poradi=0;killsM=0;silyZnovu();koloC++;projs.forEach(p=>scene.remove(p.o));projs=[];mapkaK='';znackyPryc();G.T=[];znamTym=new Set();tymPresun=0;tymT=0}
 function hledany(){let b=null;for(const e of ents)if(!e.dead&&e.kills>=3&&(!b||e.kills>b.kills||e.kills===b.kills&&e===G.hledany))b=e;if(b!==G.hledany){G.hledany=b;if(b?.me){toast(jz`Hledají tě! Všichni tě vidí na mapce.`,'lvl2');SFX.gong()}else if(b)toast(jz`Hledá se: `+b.name+jz`. Odměna `+ODMENA_HLEDANY+jz` peněz.`)}}

@@ -13,14 +13,14 @@ const turn=(dx,dy)=>{yaw-=dx;pitch=clamp(pitch-dy,-1.25,1.25)};
 const toc=(d,dx,dy)=>{const w=W[me.cur],m=mirim?cit(d,w.zoom?3:2)/100*1.15/(w.zam||1.2):1;turn(dx*cit(d,0)/100*m,dy*cit(d,1)/100*m)};
 
 /* ---------- AKCE ---------- */
-const hluboko=e=>MP.voda!==undefined&&e.y<MP.voda-.35;
+const hluboko=e=>e.y<vodaV(e.x,e.z)-.35;
 function vstan(){if(!me.dr)return true;if(!vstane(me)){toast(jz`Tady se nejde narovnat.`);return false}me.dr=0;return true}
 function skrc(){if(me.leti>0)return; // při letu drží skrčení dolů a skok nahoru
  if(S.set.drDrz&&!hluboko(me)){me.dr=1;me.dance=0;return}if(me.dr){vstan();return}if(hluboko(me))return;me.dr=1;me.dance=0}
-const jump=()=>{if(!(me.leti>0)&&me.gr&&vstan()){me.vy=maArte(me,'podkovy')?8.9:7.6;me.gr=0;me.dance=0}};
+const jump=()=>{if(me.plave&&!(me.leti>0)){skokZVody(me);return}if(!(me.leti>0)&&me.gr&&vstan()){me.vy=maArte(me,'podkovy')?8.9:7.6;me.gr=0;me.dance=0}};
 function zamir(v){if(v&&(W[me.cur].melee||HAZ[me.cur]||me.uziva))v=0;if(mirim!==v){mirim=v;me.dance=0}}
 function dalsiZbran(o){const L=[0,1,2].filter(i=>me.bat.z[i]);if(!L.length)return;const i=L.indexOf(me.bat.s);vyber(me,L[i<0?0:(i+o+L.length)%L.length])}
-function tanec(){if(me.nese||!vstan())return;me.dance=me.dance>0?0:999;me.danceId=S.dance;me.yaw=yaw+PI;mirim=0;prerus(me)}
+function tanec(){if(me.nese||me.plave||!vstan())return;me.dance=me.dance>0?0:999;me.danceId=S.dance;me.yaw=yaw+PI;mirim=0;prerus(me)}
 function start1(a){if(a==='pauza'){if(mode!=='play')return;if(vBatohu)zavriBatoh();else if(nastZ)zavriNast();else paused?resume():pause();return}if(a==='batoh'&&mode==='play'&&!paused&&!nastZ&&!me?.dead){vBatohu?zavriBatoh():otevriBatoh();return}
  if(mode==='play'&&me?.dead&&!paused&&(a==='utok'||a==='skok'||a==='dalsi')&&!$('konec').classList.contains('on')){$('divD').click();return}
  if(!muze())return;if(zarizeni==='pad'){const i=['tanec','zahodit'].indexOf(a);if(i>=0&&sily[i]&&silAkce(i)===a)a='sila'+(i+1)}drz[a]=1;
