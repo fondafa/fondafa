@@ -21,7 +21,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 
 /* horní lišta a menu */
 #top{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px;pointer-events:none;z-index:3}
-#top.on{display:flex}#top:has(~#hud.on) .lv{display:none}
+#top.on{display:flex}#top:has(~#hud.on) .lv{display:none}@container hra (max-height:500px){#top:has(~#shop.on) .lv{display:none}}
 .lv{display:flex;align-items:center;gap:8px;background:var(--ink2);border-radius:10px;padding:6px 12px 6px 6px}
 .lv b{display:grid;place-items:center;min-width:42px;height:42px;padding:0 6px;border-radius:7px;background:var(--red);color:#fff;font-size:23px}
 .lv div{width:min(38cqw,190px)}.lv small{font-size:13px;white-space:nowrap}
@@ -43,11 +43,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 
 /* panely: výběr hry, obchod, nastavení */
 .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(36,22,16,.94);border-radius:16px 16px 0 0;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
-#volba{z-index:2;pointer-events:none}#settings{z-index:7;pointer-events:none}
+#shop,#volba{z-index:2;pointer-events:none}#shop .sheet{height:68%}#settings{z-index:7;pointer-events:none}
 .tabs{display:flex;gap:8px;align-items:center}.tabs .btn{font-size:18px;padding:6px 14px}.tabs .btn[aria-selected=false],.seg .btn[aria-pressed=false]{background:rgba(255,255,255,.12);box-shadow:none}.tabs .x{margin-left:auto}
 #vStart{width:100%;min-height:54px;font-size:23px;flex:none}
 #settings .sheet,#volba .sheet{max-height:calc(100% - 74px);overflow-y:auto;touch-action:pan-y}
-@container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#settings .sheet,#volba .sheet{left:auto;top:0;width:min(46%,520px);height:auto;max-height:none;border-radius:16px 0 0 16px;padding:76px 20px 20px}}
+@container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#shop .sheet,#settings .sheet,#volba .sheet{left:auto;top:0;width:min(46%,520px);height:auto;max-height:none;border-radius:16px 0 0 16px;padding:76px 20px 20px}}
 #vStart{position:sticky;bottom:0}
 @container hra (max-height:500px){#settings .sheet,#volba .sheet{padding:10px 14px;gap:8px}}
 @container hra (max-height:500px) and (min-width:500px){#volba .sheet{left:auto;top:0;width:min(70%,660px);max-height:none;border-radius:16px 0 0 16px}#vNast{grid-template-columns:1fr 1fr;gap:4px 16px}#volba .seg .btn{min-height:44px;font-size:17px}#vMapR{grid-template-columns:130px 1fr}#top:has(~#volba.on){display:none}}
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 
 #vyb{z-index:9;background:rgba(20,12,8,.6)}#vybL{display:grid;gap:8px}
 /* telefon na ležato: peníze hned vedle levelu, aby nic neleželo přes jména a tlačítka */
-@container hra (max-height:500px) and (min-width:500px){#top{justify-content:flex-start;padding:10px 12px}.lv div{width:96px}#lvT{display:block;overflow:hidden;text-overflow:ellipsis}#jmN,.pLab b{font-size:18px}#vyhN{font-size:16px}#vyhry,.pLab{padding:4px 12px 5px}#menu .low{max-width:min(400px,54cqw)}#settings .sheet{width:min(54%,520px);padding:10px 14px}#settings .seg4 .btn{font-size:14px;padding:8px 2px}}
+@container hra (max-height:500px) and (min-width:500px){#top{justify-content:flex-start;padding:10px 12px}.lv div{width:96px}#lvT{display:block;overflow:hidden;text-overflow:ellipsis}#jmN,.pLab b{font-size:18px}#vyhN{font-size:16px}#vyhry,.pLab{padding:4px 12px 5px}#menu .low{max-width:min(400px,54cqw)}#shop .sheet,#settings .sheet{width:min(54%,520px);padding:10px 14px}#settings .seg4 .btn{font-size:14px;padding:8px 2px}}
 @container hra (max-height:500px) and (min-width:500px) and (max-width:759px){#lvT{display:none}.lv div{width:44px}#settings .seg4 .btn{font-size:12.5px}}
 @container hra (max-height:375px) and (min-width:500px){#bDance,#bBag,#bOzn{--s:42px;bottom:203px}#bOzn{--s:47px;bottom:200px;left:122px;font-size:calc(11px*var(--dv))}.levak #bOzn{right:226px}#menu h1{font-size:36px;margin:0 0 4px}#menu{padding-top:58px}}
 @container hra (max-height:500px) and (min-width:500px) and (max-width:600px){#menu h1{display:none}}
@@ -136,7 +136,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 @container hra (max-height:375px) and (min-width:500px){#bUse{--s:62px;bottom:168px}}
 /* první kroky, cíl po hře a žebříček */
 #kroky{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(430px,100cqw - 420px);background:var(--ink2);border:2px solid var(--sun);border-radius:10px;padding:7px 12px;font-size:16px;line-height:1.25;pointer-events:none}#krN{color:var(--sun);font-size:14px}#krS{font-style:normal;color:var(--sun);font-size:19px;line-height:1}
-#menu .two{grid-template-columns:1fr 54px 1fr;gap:8px}#goKam{position:relative;display:grid;place-items:center}#kamB{position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;border-radius:11px;padding:0 5px;background:#2ea86a;font:600 14px/22px Rubik,sans-serif;text-align:center}#kamB:empty{display:none}#kamB.zad{background:var(--red)}#menu .two .btn{font-size:17px;padding:8px 4px}
+#menu .two{grid-template-columns:auto auto 54px auto;gap:8px}#goKam{position:relative;display:grid;place-items:center}#kamB{position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;border-radius:11px;padding:0 5px;background:#2ea86a;font:600 14px/22px Rubik,sans-serif;text-align:center}#kamB:empty{display:none}#kamB.zad{background:var(--red)}#menu .two .btn{font-size:17px;padding:8px 4px}
 #zeb{z-index:7;background:rgba(20,12,8,.6)}#zeb .box{max-width:460px}#zebL{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:46cqh;overflow-y:auto;touch-action:pan-y}#zebL:empty{display:none}#zebL li{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;text-align:left;background:rgba(255,255,255,.08);border-radius:8px;padding:7px 12px}#zebL li:nth-child(1) b{color:#ffd05e}#zebL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zebL small{font-weight:400;font-size:13px;color:#e2cdb0}#zebL .ja{background:var(--teald);box-shadow:inset 0 0 0 2px #5ff0a8}
 @container hra (max-width:760px) and (min-height:501px){#kroky{left:12px;top:124px;transform:none;max-width:200px;font-size:14px}}
 @container hra (max-height:500px) and (min-width:500px){#kroky{top:8px;left:172px;right:276px;transform:none;max-width:none;width:fit-content;margin:0 auto;font-size:14px;padding:5px 9px;gap:7px}#menu .two .btn{font-size:min(17px,2.15cqw)}#konec .box{gap:7px}}
@@ -210,6 +210,18 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 /* značky míst */
 #znacky{position:absolute;inset:0;overflow:hidden;pointer-events:none}.znk{position:absolute;left:0;top:0;display:none;align-items:center;gap:7px;will-change:transform}.znk i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--b);border:3px solid #fff;border-radius:4px;transform:rotate(45deg);box-shadow:0 0 0 2px rgba(24,15,10,.7)}.znk span{position:absolute;left:0;bottom:17px;transform:translateX(-50%);white-space:nowrap;font-weight:600;font-size:13px;line-height:1.25;color:#fff;background:rgba(24,15,10,.72);border-radius:6px;padding:1px 7px}.jmp{position:absolute;left:0;top:0;display:none;will-change:transform}.jmp b{position:absolute;left:0;bottom:7px;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:14px;line-height:1.25;color:#fff;background:rgba(24,15,10,.82);border:2px solid #5fe0cf;border-radius:8px;padding:2px 9px}.jmp b::after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#5fe0cf;border-bottom:0}.jmp.lezi b{border-color:#ff8a70}.jmp.lezi b::after{border-top-color:#ff8a70}
 @container hra (max-height:500px){.jmp b{font-size:12.5px;padding:1px 7px}.znk span{font-size:12px}}
+
+/* obchod se skiny */
+@container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#shop .sheet{width:min(66%,980px)}}
+#zbozi{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;padding:4px}
+#zbozi button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border:0;border-radius:13px;padding:8px 6px 10px;background:rgba(255,255,255,.1);color:#fff;font:600 18px/1.15 Rubik,sans-serif;text-align:center;cursor:pointer}
+#zbozi img{width:100%;height:190px;object-fit:contain;pointer-events:none}#zbozi b{flex:1;display:grid;place-items:center;font-weight:600}
+#zbozi span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;background:var(--sun);color:var(--ink);font-weight:800;font-size:20px;line-height:1;white-space:nowrap}
+#zbozi span i{width:19px;height:19px;border-radius:50%;background:#fff3c4;border:3px solid #a8701a;flex:none}
+#zbozi .ma span{background:#2f7a6e;color:#fff}#zbozi button[aria-pressed=true]{box-shadow:0 0 0 4px var(--sun);background:rgba(255,255,255,.22)}
+#koupit{flex:none;min-height:60px;font-size:25px}#koupit:disabled{background:rgba(255,255,255,.14);box-shadow:none;color:#e2cdb0;opacity:1}
+@container hra (max-width:759px) and (min-height:501px){#zbozi{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#zbozi img{height:140px}#zbozi button{font-size:15px;padding:6px 4px 8px}#zbozi span{font-size:17px;padding:0 9px;min-height:32px}}
+@container hra (max-height:500px){#shop .sheet{width:66%;gap:8px}#zbozi{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}#zbozi img{height:min(140px,33cqh)}#zbozi button{font-size:16px;gap:3px;padding:6px 4px 7px}#zbozi span{font-size:18px;padding:0 10px;min-height:31px}#koupit{min-height:48px;font-size:21px}}
 
 /* veřejný web: online jen s kamarády, a to až když si je hráč zapne */
 .web:not(.sit) #volba .seg:has(#vOn){display:none}

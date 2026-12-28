@@ -17,9 +17,18 @@ function nastavUroven(){const u=uroven();kvalita=u[0];dohled=u[3];bezStinu=0;for
 /* ---------- PŘÍPRAVA DOPŘEDU ---------- */
 // po jednom kusu od všeho, co se jinak poprvé nakreslí až uprostřed hry; zůstanou schované, ať je karta nezapomene
 let vzorky=null;
-function udelejVzorky(){const g=vzorky=new T.Group(),p=o=>{g.add(o);return o};for(const s of SKINS)for(const lo of[0,1]){const r=person(s);r.detail(lo);if(!lo)kridla(r,true,0,0);p(r.root)}
+function udelejVzorky(){const g=vzorky=new T.Group(),p=o=>{g.add(o);return o};for(const s of SKINS.slice(0,BOTU_SKINU))for(const lo of[0,1]){const r=person(s);r.detail(lo);if(!lo)kridla(r,true,0,0);p(r.root)}
  for(const k of[...WK,'jablko','lekarna',...AK,...NK]){p(weapon(k));p(modelVeci({k,n:1,t:0}))}for(const o of[0,1]){p(truhlaM(o));p(truhlaM(o,1))}p(svetSloup(0xffc23a,.5));
  obrysNa(person(SKINS[0])).forEach((o,i)=>{if(!i)p(o.parent)});const e={name:'x'};tag(e);scene.remove(e.tag.s);e.tag.t.needsUpdate=true;p(e.tag.s)}
+// skin z obchodu se chystá, až když ho nějaký hráč opravdu má: po kouscích, jeden za pár snímků, ať se hra necukne
+const nachystano=new Set(SKINS.slice(0,BOTU_SKINU)),chysta=[];let chKrok=0,chCeka=0,chR=null;
+function chystej(s){if(s&&!nachystano.has(s)&&!chysta.includes(s))chysta.push(s)}
+const skinHrace=k=>{const s=SKINS[k]||SKINS[0];if(nachystano.has(s))return s;chystej(s);return SKINS[0]};
+function chystejSkiny(){if(chCeka-->0)return;chCeka=5;const s=chysta[0];if(!s){chCeka=40;for(const c of lide.values())chystej(SKINS[c.k]);return}
+ if(!chKrok){chR=person(s);chR.root.scale.setScalar(1e-4);chR.root.frustumCulled=false;chR.root.castShadow=false}
+ else if(chKrok===1)chR.tela.b;else if(chKrok===2)scene.add(chR.root);else if(chKrok===3)chR.detail(1);
+ else{uklid(chR);chR=null;chysta.shift();nachystano.add(s);chKrok=0;return}
+ if(chR)chR.root.position.copy(cam.position);chKrok++}
 const klicVykonu=()=>[mapaI,druh(),uroven()[1]?1:0,uroven()[2]].join();
 // kdyby příprava na nějakém zařízení selhala, hra se spustí i bez ní
 function zahrej(){const k=klicVykonu();if(k===zahrato||!mapaG)return;zahrato=k;try{zahrejVse()}catch(e){console.warn(e)}size();omezDalku()}

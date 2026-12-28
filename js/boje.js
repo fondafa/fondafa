@@ -19,7 +19,7 @@ function postav(e,x,z){e.x=x;e.z=z;e.y=floorAt(x,z,hAt(x,z)+.1);e.vx=e.vy=e.vz=0
 function place(e,u){let b=null,bs=1e9;for(let i=0;i<(u?spots.length:18);i++){const s=u?spots[i]:pick(spots);let o=60;const du=u?Math.hypot(u[0]-s[0],u[1]-s[1]):0;if(u&&du>=bs)continue;for(const q of ents)if(q!==e&&!q.dead)o=Math.min(o,Math.hypot(q.x-s[0],q.z-s[1]));const c=u?(o<9?999:0)+du:-o;if(c<bs){bs=c;b=s;if(!u&&o>=38)break}}b??=pick(spots);postav(e,b[0],b[1])}
 // v každé hře je míchanina úrovní 1 až 50; s úrovní bot líp míří, rychleji běhá a dá víc peněz a XP
 const botLevel=()=>1+(Math.pow(rnd(),1.2)*MAX_LVL|0),sila=e=>Math.min(e.lvl/6,8);
-const skinBota=(i,l)=>SKINS[(l-1+(i%3?0:1+i%4)+(i%5===4?3:0))%SKINS.length];
+const skinBota=(i,l)=>SKINS[(l-1+(i%3?0:1+i%4)+(i%5===4?3:0))%BOTU_SKINU];
 const novaHlava=()=>({t:rnd(.6),wp:null,typ:'',co:null,tg:null,see:0,str:rnd()<.5?1:-1,side:0,d:0,zak:new Set(),odv:rnd(),stN:0});
 function vybava(e){e.coins=e.lvl===1&&rnd()<.6?0:Math.round(rnd(8,20)+e.lvl*rnd(1.2,2.1));e.ai=novaHlava()}
 function spawnBot(e){e.lvl=jeDvoj()&&e.i<MAX_PART?PAR_LVL[e.i]||20+(rnd(31)|0):botLevel();vybava(e);e.hp=100;e.stit=0;e.dead=0;e.deadT=0;e.inv=2;obleceni(e,skinBota(e.i,e.lvl));place(e);e.danceId=DANCES[e.i%DANCES.length].id}

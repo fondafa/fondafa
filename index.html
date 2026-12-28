@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/hra.css?v=89d92b0a">
+<link rel="stylesheet" href="css/hra.css?v=24ccafbf">
 </head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a zóna, která se zmenšuje. Hraje se na mobilu i na počítači, sám, ve dvou, ve třech nebo ve čtyřech s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
@@ -16,7 +16,9 @@
 <section class="scr" id="menu" aria-label="Hlavní menu"><h1 class="big">Fondafa</h1><p id="vyhry"><b class="big" id="jmN"></b><b class="big" id="vyhN"></b><span id="vyhM"></span></p><button class="btn dark" id="plus">+ Parťák</button><button class="pLab" id="pLab" aria-label="Parťák" hidden><b class="big" id="pLn"></b><span id="pLs"></span></button><button class="pLab" id="pLab1" aria-label="Parťák" hidden><b class="big"></b><span></span></button><button class="pLab" id="pLab2" aria-label="Parťák" hidden><b class="big"></b><span></span></button><div class="low">
 <div id="dnes"><div id="dnesM"></div><button id="odmM" aria-label="Odměny za zabití, otevřít popis"></button></div>
 <button class="btn red" id="play">Hrát</button>
-<div class="two"><button class="btn" id="goZeb">Žebříček</button><button class="btn" id="goKam" aria-label="Kamarádi"><svg viewBox="0 0 32 24" width="30" height="23" fill="currentColor" aria-hidden="true"><circle cx="11.5" cy="7" r="5"/><path d="M1.5 23c0-6 4-9.500 10-9.500s10 3.500 10 9.500z"/><path d="M19 11.600a4.600 4.600 0 1 0-1-8.900 7.200 7.200 0 0 1 1 8.900zM20.600 13.400c2.300 1.700 3.700 4.700 3.700 8.600h6.200c0-5.300-3.600-8.700-9.900-8.600z"/></svg><i id="kamB"></i></button><button class="btn" id="goSet">Nastavení</button></div></div></section>
+<div class="two"><button class="btn" id="goZeb">Žebříček</button><button class="btn" id="goShop">Obchod</button><button class="btn" id="goKam" aria-label="Kamarádi"><svg viewBox="0 0 32 24" width="30" height="23" fill="currentColor" aria-hidden="true"><circle cx="11.5" cy="7" r="5"/><path d="M1.5 23c0-6 4-9.500 10-9.500s10 3.500 10 9.500z"/><path d="M19 11.600a4.600 4.600 0 1 0-1-8.900 7.200 7.200 0 0 1 1 8.900zM20.600 13.400c2.300 1.700 3.700 4.700 3.700 8.600h6.200c0-5.300-3.600-8.700-9.900-8.600z"/></svg><i id="kamB"></i></button><button class="btn" id="goSet">Nastavení</button></div></div></section>
+
+<section class="scr" id="shop"><div class="sheet"><div class="tabs"><h2 class="big">Obchod</h2><button class="btn red x" id="shopX">Zpět</button></div><div id="zbozi"></div><button class="btn red" id="koupit"></button></div></section>
 
 <section class="scr" id="volba"><div class="sheet"><div class="tabs"><h2 class="big">Nová hra</h2><button class="btn red x" id="volX">Zpět</button></div>
 <div class="seg" role="group" aria-label="Jak chceš hrát"><button class="btn" id="vOff">Offline</button><button class="btn" id="vOn">Online</button></div>
@@ -98,27 +100,29 @@
 <section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
 
 <script src="js/three.min.js?v=170c6789"></script>
-<script src="js/data.js?v=6c376768"></script>
+<script src="js/data.js?v=cbee6ca2"></script>
 <script src="js/zvuk.js?v=9f3a1413"></script>
 <script src="js/textury.js?v=3f21724c"></script>
 <script src="js/mapa.js?v=49a23e97"></script>
-<script src="js/postavy.js?v=7864f929"></script>
+<script src="js/skiny.js?v=34f7fa0d"></script>
+<script src="js/postavy.js?v=eb1ef883"></script>
 <script src="js/zapad.js?v=6afb678d"></script>
 <script src="js/dzungle.js?v=a75676eb"></script>
 <script src="js/mesto.js?v=8223b9e5"></script>
 <script src="js/efekty.js?v=a7532483"></script>
 <script src="js/veci.js?v=83a8b7e6"></script>
 <script src="js/kolo.js?v=731db70e"></script>
-<script src="js/boje.js?v=127c0de5"></script>
-<script src="js/online.js?v=bb8ff366"></script>
+<script src="js/boje.js?v=fab99e82"></script>
+<script src="js/online.js?v=f805ad9f"></script>
 <script src="js/jmena.js?v=6f15006a"></script>
 <script src="js/parta.js?v=d510c9dc"></script>
 <script src="js/zachrana.js?v=e8d4a42f"></script>
 <script src="js/cesta.js?v=b5106792"></script>
 <script src="js/sily.js?v=a0537dc5"></script>
 <script src="js/kamaradi.js?v=1fd58ad4"></script><script src="js/sit.js?v=4c221a00"></script>
-<script src="js/ovladani.js?v=4007e43f"></script>
+<script src="js/ovladani.js?v=f2b75c46"></script>
 <script src="js/oznac.js?v=f33203e3"></script>
-<script src="js/vykon.js?v=47fe728c"></script>
-<script src="js/hra.js?v=a4c27069"></script>
+<script src="js/vykon.js?v=2426f811"></script>
+<script src="js/obchod.js?v=d7ed7cce"></script>
+<script src="js/hra.js?v=95695268"></script>
 </body></html>

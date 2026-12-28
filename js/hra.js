@@ -23,7 +23,7 @@ addEventListener('pointerdown',()=>$('otocit').classList.remove('on'),{capture:t
 let menuY=.36;
 const _vyh=new T.Vector3();let cedMax='';
 function menuCam(){const wide=W0>=760||W0>H0&&W0>=500,panel=mode!=='menu',v=Math.max(0,menuN-1),d=wide?panel?5:5+v*.55:panel?6.6:lerp(5.6,6.9,Math.min(1,menuN))+v*1.5,y=menuY-.36;cam.fov=lerp(cam.fov,wide?40:48,.2);const sw=Math.sin(time*.2)*.4;cam.position.set(sw+(wide?.6:0),y+1.75,d);cam.lookAt(0,y+1.3,0);
- let ox=0,oy=0;if(wide)ox=panel?W0*.22:-W0*.17;else if(panel)oy=H0*.27;else oy=H0*.03;cam.setViewOffset(W0,H0,ox,oy,W0,H0);cam.updateProjectionMatrix();if(!panel){cam.updateMatrixWorld();const X=x=>(_vyh.set(x,menuY,0).project(cam).x+1)/2*W0,na=(e,x,y,a,b)=>{const w=e.offsetWidth/2;if(!w)return;_vyh.set(x,menuY+y,0).project(cam);e.style.left=clamp((_vyh.x+1)/2*W0,a+w,Math.max(a+w,b-w))+'px';e.style.top=(1-_vyh.y)/2*H0+'px'};
+ let ox=0,oy=0;if(wide)ox=panel?W0*(mode==='shop'?.33:.22):-W0*.17;else if(panel)oy=H0*(mode==='shop'?.34:.27);else oy=H0*.03;cam.setViewOffset(W0,H0,ox,oy,W0,H0);cam.updateProjectionMatrix();if(!panel){cam.updateMatrixWorld();const X=x=>(_vyh.set(x,menuY,0).project(cam).x+1)/2*W0,na=(e,x,y,a,b)=>{const w=e.offsetWidth/2;if(!w)return;_vyh.set(x,menuY+y,0).project(cam);e.style.left=clamp((_vyh.x+1)/2*W0,a+w,Math.max(a+w,b-w))+'px';e.style.top=(1-_vyh.y)/2*H0+'px'};
   // každá cedulka drží místo nad svou postavou, aby se dlouhá jména nepřekrývala
   const P=[menuCh,...parCh].map((p,i)=>({e:i?pLaby[i-1]:$('vyhry'),x:p.mx||0})).sort((a,b)=>a.x-b.x),px=P.map(p=>X(p.x)),n=P.length;let mx=1e9;P.forEach((p,i)=>{const a=i?(px[i-1]+px[i])/2+3:6,b=i<n-1?(px[i]+px[i+1])/2-3:W0-6;if(n>1)mx=Math.min(mx,2*Math.min(px[i]-a,b-px[i]));na(p.e,p.x,1.93,a,b)});
   mx=n>1?Math.round(mx-20)+'px':'';if(mx!==cedMax){cedMax=mx;$('menu').style.setProperty('--cm',mx||'44cqw')}na($('plus'),P[n-1].x+(n>1?.92:wide?1.35:1.1),.62,6,W0-6)}}
@@ -113,11 +113,11 @@ $('kDiv').onclick=()=>{$('konec').classList.remove('on');if(me.dead&&!divam)dals
 
 /* ---------- SMYČKA ---------- */
 let dalT=0;
-function step(dt){time+=dt;ctiPad(dt);if((dalT-=dt)<=0){dalT=.25;omezDalku()}dymy(dt);
+function step(dt){time+=dt;ctiPad(dt);chystejSkiny();if((dalT-=dt)<=0){dalT=.25;omezDalku()}dymy(dt);
  if(mode==='play'){const bezi=!paused&&!nastZ||G.online;if(bezi){const n=dt>.05?2:1;for(let i=0;i<n;i++)svet(dt/n);if(G.online){posli(dt);if((srT-=dt)<0){srT=.3;srovnejPartu()}}else posliMenu(dt,2)}
   if(mode!=='play')return;camera(dt);kresliHrace(bezi?dt:0);kresliVeci(dt);kresliBouri(dt);const c=divany();stinNa(c.x+Math.sin(yaw)*14,c.y,c.z+Math.cos(yaw)*14);if(!R.shadowMap.autoUpdate)R.shadowMap.needsUpdate=krokC%2===0;beat(dt,me.dance>0&&!paused);hud(dt);
   kresliZnacky();if(vBatohu&&(batT-=dt)<0){batT=.25;if(me.dead)zavriBatoh();else batoh()}}
- else{if(!menuCh){menuCh=person(SKINS.find(k=>k.id===S.skin)||SKINS[0]);menuCh.root.rotation.y=.12;scene.add(menuCh.root);if(!parCh)postavyMenu(0)}posliMenu(dt,1);if(mode==='play')return;postavyMenu(dt);dance(menuCh,S.dance,time);menuCam();kresliBouri(dt);if(znSloupy.some(s=>s.visible))kresliZnacky();R.shadowMap.autoUpdate=true;stinNa(0,menuY,-6);beat(dt,false)}
+ else{if(!menuCh){menuCh=person(skinVMenu());menuCh.root.rotation.y=.12;scene.add(menuCh.root);if(!parCh)postavyMenu(0)}posliMenu(dt,1);if(mode==='play')return;postavyMenu(dt);for(const p of parCh)p.root.visible=mode!=='shop';dance(menuCh,S.dance,time);if(mode==='shop')menuCh.root.rotation.y=shopY+=dt*.7;menuCam();kresliBouri(dt);if(znSloupy.some(s=>s.visible))kresliZnacky();R.shadowMap.autoUpdate=true;stinNa(0,menuY,-6);beat(dt,false)}
  fx(dt)}
 let last=0;function loop(t){requestAnimationFrame(loop);const d=(t-last)/1000||.016;last=t;const a=performance.now();step(Math.min(.1,d));hlidej(d,performance.now()-a);R.render(scene,cam)}
 let pauzaOd=0;
@@ -134,7 +134,7 @@ function start(on,m){ents.forEach(drop);ents=[];newChar();show('play');pustVse()
  me=ent({me:1,id:MOJE_ID,name:S.name||'Hráč',lvl:S.lvl});obleceni(me,SKINS.find(k=>k.id===S.skin)||SKINS[0]);ents.push(me);
  if(on){me.dead=1;me.deadT=9;me.ceka=1;me.x=me.z=0;me.y=menuY;onlineStart();toast('Připojuji tě do hry…');posli(1)}else{vstupDoHry(1);if(S.her<3)me.inv=OCHRANA;for(let i=0;i<G.hraci-1;i++)spawnBot(novyBot(i));tymy();const P=partaci();for(const p of P)kPartakovi(p,me.x,me.z);uvitani();if(P.length)toast((P.length>1?'Tvoji parťáci: ':'Tvůj parťák: ')+vyjmenuj(P.map(p=>p.name)))}rank();if(!touch)lock()}
 function uvitani(){toast(MAPY[G.mapa].n,'lvl2');toast(me.inv>5?'Na '+OCHRANA+' sekund máš ochranu.':'Zbraně najdeš v truhlách. Zůstaň v zóně!')}
-function show(m){mode=m;paused=0;vBatohu=nastZ=0;for(const i of['menu','volba'])$(i).classList.toggle('on',i===m);$('settings').classList.toggle('on',m==='nast');$('hud').classList.toggle('on',m==='play');for(const i of['pause','konec','batoh','znovu','dva','pozv','zeb','vyb','kam','odm'])$(i).classList.remove('on');if($('kamN').classList.contains('on'))zavriPsani();$('top').classList.add('on');refresh();if(m==='menu'){cedulky();kresliOdmeny();chciJmeno();if(S.jm&&jmHotovo&&roomStav==='nic')pripoj();kresliKam()}}
+function show(m){mode=m;paused=0;vBatohu=nastZ=0;for(const i of['menu','shop','volba'])$(i).classList.toggle('on',i===m);$('settings').classList.toggle('on',m==='nast');$('hud').classList.toggle('on',m==='play');for(const i of['pause','konec','batoh','znovu','dva','pozv','zeb','vyb','kam','odm'])$(i).classList.remove('on');if($('kamN').classList.contains('on'))zavriPsani();$('top').classList.add('on');refresh();if(m==='menu'){cedulky();kresliOdmeny();chciJmeno();if(S.jm&&jmHotovo&&roomStav==='nic')pripoj();kresliKam()}}
 function toMenu(){save();zapisVykon();if(G.online)onlineKonec();G.online=0;ents.forEach(drop);ents=[];me=null;projs.forEach(p=>scene.remove(p.o));projs=[];uklidVeci();K0=null;fls.forEach(f=>f.d.remove());fls.length=0;document.body.classList.remove('mrtvy');unlock();show('menu');if(lvlNove)SFX.lvl();prepniMapu(chtenaMapa(),refresh)}
 function newChar(){if(menuCh){uklid(menuCh);menuCh=null}uklidPar()}
 const VMESICI=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];

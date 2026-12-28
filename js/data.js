@@ -88,6 +88,7 @@ const SKINS=[
  {id:'duch',n:'Duch pouště',p:5500,body:0xcfe6ee,vest:0xa9ccd8,legs:0xb2cfda,skin:0xe2f1f6,hair:0xf0f8fa,hat:'cowboy',hc:0x9cc3d2,glow:1},
  {id:'plechac',n:'Plecháč',p:5800,body:0x8d98a3,vest:0x6b7681,legs:0x5c6670,skin:0xb4bec7,hair:0x8d98a3,hat:'antena',hc:0xc23a2a,metal:1},
  {id:'kralovna',n:'Zlatý vládce',p:6500,body:0x6d1a40,vest:0xc79a2e,legs:0x3a1226,skin:0xd8ab6e,hair:0x3a2415,hat:'koruna',hc:0xe2b32e,star:1,plast:0xa3221f}];
+const BOTU_SKINU=SKINS.length; // tyhle nosí boti; další skiny z obchodu přidává skiny.js
 const DANCES=[{id:'vlna',n:'Vlna',p:0},{id:'krok',n:'Kovbojský krok',p:40},{id:'kure',n:'Kuřátko',p:90},{id:'laso',n:'Laso',p:150},{id:'robot',n:'Plechový robot',p:250},{id:'vrtule',n:'Vrtule',p:400},{id:'dupak',n:'Dupák',p:600},{id:'salto',n:'Salto mánie',p:1000}];
 // jména botů jsou podle pořadí, aby je online viděli všichni stejně
 const NAMES=(()=>{const a=['Rezavý Véna','Babka Bouchačka','Bobr Bill','Knedlík Joe','Tichá Lída','Divoký Oto','Písečná Máňa','Děda Prach','Kudrnatá Bára','Lišák Luboš','Kulhavý Kája','Rychlá Růža','Zubatý Zdeněk','Teta Dynamit','Hladový Hugo','Pepa Podkova'];
