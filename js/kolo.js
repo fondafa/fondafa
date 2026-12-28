@@ -37,8 +37,10 @@ const cas=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStar
 
 /* ---------- BOUŘE NA OBRAZOVCE ---------- */
 let bourK=0;const _mlh=new T.Color(),_mlb=new T.Color();
-function kresliBouri(dt){const k=K0,L=MP.svetlo.mlha,o=mode==='play'&&k;boure.visible=!!o&&k.r>.5;if(!o){bourK=0;scene.fog.color.set(L[0]);scene.fog.near=L[1];scene.fog.far=L[2];$('boure').style.opacity=0;return}
+// kratší dohled schová mlha, ať domy nevyskakují z ničeho
+const mlhaDo=L=>dohled<1?Math.min(L[2],Math.min(420,L[2]+40)*dohled+25):L[2];
+function kresliBouri(dt){const k=K0,L=MP.svetlo.mlha,o=mode==='play'&&k;boure.visible=!!o&&k.r>.5;if(!o){bourK=0;scene.fog.color.set(L[0]);scene.fog.near=L[1]*dohled;scene.fog.far=mlhaDo(L);$('boure').style.opacity=0;return}
  bourM.uniforms.t.value=time;bourM.uniforms.r.value=k.r;bourM.uniforms.a.value.set(MP.bourka.a);bourM.uniforms.b.value.set(MP.bourka.b);boure.position.set(k.x,34,k.z);boure.scale.set(k.r,1,k.r);
- const ven=mimo(cam.position.x,cam.position.z);bourK=lerp(bourK,ven?1:0,Math.min(1,dt*2.6));scene.fog.color.copy(_mlh.set(L[0])).lerp(_mlb.set(MP.bourka.mlha),bourK);scene.fog.near=lerp(L[1],4,bourK);scene.fog.far=lerp(L[2],85,bourK);$('boure').style.opacity=bourK*.75;
+ const ven=mimo(cam.position.x,cam.position.z);bourK=lerp(bourK,ven?1:0,Math.min(1,dt*2.6));scene.fog.color.copy(_mlh.set(L[0])).lerp(_mlb.set(MP.bourka.mlha),bourK);scene.fog.near=lerp(L[1]*dohled,4,bourK);scene.fog.far=lerp(mlhaDo(L),85,bourK);$('boure').style.opacity=bourK*.75;
  if(bourK>.3&&(vBouri-=dt)<=0){vBouri=.4;SFX.boure(.22*bourK);}if(bourK>.3&&S.set.gfx)for(let i=0;i<3;i++)castice(cam.position.x+rnd(-9,9),cam.position.y+rnd(-1.5,3),cam.position.z+rnd(-9,9),rnd(5,10),rnd(-.4,.6),rnd(2,5),rnd(.5,1),rnd(.03,.07),0,0,0,[.9,.85,.7],.5,0)}
 

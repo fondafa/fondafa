@@ -15,13 +15,11 @@ function player(dt){const e=me;let x=0,y=0;if(muze()){x=joy.x+padPohyb.x;y=-joy.
 function assist(dt){if(me.oslep>.4)return;let b=null,ba=.15;const f=fwd(yaw,pitch);for(const q of ents){if(q.me||q.dead||spolu(me,q))continue;const v=new T.Vector3(q.x-cam.position.x,q.y+1.15-niz(q)-cam.position.y,q.z-cam.position.z),d=v.length();if(d>60)continue;const a=v.divideScalar(d).angleTo(f);if(a<ba&&los(me,q)){ba=a;b=v}}if(!b)return;const k=Math.min(1,dt*7);yaw+=uhel(Math.atan2(b.x,b.z)-yaw)*k;pitch+=(Math.asin(b.y)-pitch)*k}
 
 /* ---------- KAMERA A KRESLENÍ ---------- */
-let menuCh=null,kvalita=touch&&devicePixelRatio>2?.8:1,mer={n:0,s:0,k:0},bezStinu=0;
-function size(){const w=innerWidth,h=innerHeight,b=document.body,o=touch&&h>w&&!document.querySelector('#jmeno.on,#kamN.on')?1:0;if(o&&!otoc&&mode==='play')ukazOtoceni();otoc=o;W0=o?h:w;H0=o?w:h;b.classList.toggle('otoc',!!o);b.style.width=W0+'px';b.style.height=H0+'px';b.style.transform=o?`translateX(${w}px) rotate(90deg)`:'';R.setPixelRatio(Math.min(devicePixelRatio||1,S.set.gfx?2:1)*kvalita);R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();sun.castShadow=!!S.set.gfx&&!bezStinu;rozmisti()}
+let menuCh=null,kvalita=1,mer={dl:0,n:0,s:0,j:0,k:0,zbyt:0,dolu:0,p:0,stop:0,nahoru:0},bezStinu=0;
+function size(){const w=innerWidth,h=innerHeight,b=document.body,o=touch&&h>w&&!document.querySelector('#jmeno.on,#kamN.on')?1:0;if(o&&!otoc&&mode==='play')ukazOtoceni();otoc=o;W0=o?h:w;H0=o?w:h;b.classList.toggle('otoc',!!o);b.style.width=W0+'px';b.style.height=H0+'px';b.style.transform=o?`translateX(${w}px) rotate(90deg)`:'';R.setPixelRatio(Math.min(devicePixelRatio||1,S.set.gfx?2:1)*kvalita);R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();sun.castShadow=!!uroven()[1]&&!bezStinu;rozmisti()}
 addEventListener('resize',size);
 let otocT=0;function ukazOtoceni(){const e=$('otocit');e.classList.add('on');clearTimeout(otocT);otocT=setTimeout(()=>e.classList.remove('on'),3500)}
 addEventListener('pointerdown',()=>$('otocit').classList.remove('on'),{capture:true});
-// když telefon nestíhá, ubere ostrost obrazu, a když má rezervu, zase přidá
-function hlidej(dt){if(mode!=='play'||document.hidden)return;mer.n++;mer.s+=dt;if(mer.n<45)return;const p=mer.s/mer.n;mer.n=mer.s=0;if(p>1/24&&kvalita<=.46&&!bezStinu){bezStinu=1;size()}else if(p>1/38&&kvalita>.45){kvalita=Math.max(.45,kvalita*.86);mer.k=0;size()}else if(p<1/57&&kvalita<1&&++mer.k>6){kvalita=Math.min(1,kvalita*1.1);mer.k=0;size()}R.shadowMap.autoUpdate=p<1/50}
 let menuY=.36;
 const _vyh=new T.Vector3();let cedMax='';
 function menuCam(){const wide=W0>=760||W0>H0&&W0>=500,panel=mode!=='menu',v=Math.max(0,menuN-1),d=wide?panel?5:5+v*.55:panel?6.6:lerp(5.6,6.9,Math.min(1,menuN))+v*1.5,y=menuY-.36;cam.fov=lerp(cam.fov,wide?40:48,.2);const sw=Math.sin(time*.2)*.4;cam.position.set(sw+(wide?.6:0),y+1.75,d);cam.lookAt(0,y+1.3,0);
@@ -120,7 +118,7 @@ function step(dt){time+=dt;ctiPad(dt);if((dalT-=dt)<=0){dalT=.25;omezDalku()}dym
   if(znacka){paprsek.visible=true;paprsek.position.set(znacka.x,hAt(znacka.x,znacka.z)-1,znacka.z);const d=daleko(znacka.x,znacka.z);paprsek.scale.set(.6+d*.008,70,.6+d*.008);if(Math.hypot(znacka.x-me.x,znacka.z-me.z)<5)znacka=null}else paprsek.visible=false;if(vBatohu&&(batT-=dt)<0){batT=.25;if(me.dead)zavriBatoh();else batoh()}}
  else{if(!menuCh){menuCh=person(SKINS.find(k=>k.id===S.skin)||SKINS[0]);menuCh.root.rotation.y=.12;scene.add(menuCh.root);if(!parCh)postavyMenu(0)}posliMenu(dt,1);if(mode==='play')return;postavyMenu(dt);dance(menuCh,S.dance,time);menuCam();kresliBouri(dt);paprsek.visible=false;R.shadowMap.autoUpdate=true;stinNa(0,menuY,-6);beat(dt,false)}
  fx(dt)}
-let last=0;function loop(t){requestAnimationFrame(loop);const d=(t-last)/1000||.016;last=t;hlidej(Math.min(.2,d));step(Math.min(.1,d));R.render(scene,cam)}
+let last=0;function loop(t){requestAnimationFrame(loop);const d=(t-last)/1000||.016;last=t;const a=performance.now();step(Math.min(.1,d));hlidej(d,performance.now()-a);R.render(scene,cam)}
 let pauzaOd=0;
 function pause(){if(!me||paused||$('konec').classList.contains('on'))return;paused=1;pauzaOd=performance.now();pustVse();$('pT').textContent=G.online?'Online hra běží dál, ostatní na tebe můžou střílet.':'';$('pZn').hidden=!!G.online;napoveda();$('pause').classList.add('on');unlock();save()}
 function resume(){paused=0;$('pause').classList.remove('on');lock()}
@@ -128,15 +126,15 @@ function resume(){paused=0;$('pause').classList.remove('on');lock()}
 /* ---------- START A KONEC HRY ---------- */
 const chtenaMapa=()=>S.set.rezim==='off'&&S.set.mapa>=0&&S.set.mapa<MAPY.length?S.set.mapa:dnesniMapa(),misteStartu=()=>S.set.misto?.[MAPY[mapaI].id]||null;
 function nacti(text,f){$('loadT').textContent=text;$('load').classList.add('on');setTimeout(()=>{try{f()}finally{$('load').classList.remove('on')}},40)}
-function prepniMapu(i,f){const p=()=>{postavMapu(i);menuY=floorAt(0,0,hAt(0,0)+.7);f?.()};i===mapaI?p():nacti('Stavím mapu '+MAPY[i].n+'…',p)}
-function zacni(){if(!S.jm){show('menu');return}audio();if(S.set.cela)celaObr();const on=S.set.rezim==='on';if(on&&roomStav!=='ok')return;const h=on?svezaHra():null,m=h?clamp(h.o[3]|0,0,MAPY.length-1):chtenaMapa();unlock();m===mapaI?start(on,m):nacti('Stavím mapu '+MAPY[m].n+'…',()=>start(on,m))}
+function prepniMapu(i,f){const p=()=>{postavMapu(i);menuY=floorAt(0,0,hAt(0,0)+.7);zahrej();f?.()};i===mapaI?p():nacti('Stavím mapu '+MAPY[i].n+'…',p)}
+function zacni(){if(!S.jm){show('menu');return}audio();if(S.set.cela)celaObr();const on=S.set.rezim==='on';if(on&&roomStav!=='ok')return;const h=on?svezaHra():null,m=h?clamp(h.o[3]|0,0,MAPY.length-1):chtenaMapa();unlock();zapisVykon();const p=()=>{postavMapu(m);nastavUroven();zahrej();start(on,m)};m===mapaI&&zahrato===klicVykonu()?p():nacti(m===mapaI?'Připravuji hru…':'Stavím mapu '+MAPY[m].n+'…',p)}
 function start(on,m){ents.forEach(drop);ents=[];newChar();show('play');pustVse();divam=null;rankK=listaK=misJ=casJ='';parJ='-';odkud=null;hurt=shake=0;$('feed').textContent='';$('toast').textContent='';document.body.classList.remove('mrtvy');
  noveKolo({online:on?1:0,diff:S.set.diff,hraci:MAX_HRACU,tym:on||S.set.tym>=2?S.set.tym|0:0,mapa:m,seed:1+(Math.random()*2e9|0)});S.her=(S.her||0)+1;
  me=ent({me:1,id:MOJE_ID,name:S.name||'Hráč',lvl:S.lvl});obleceni(me,SKINS.find(k=>k.id===S.skin)||SKINS[0]);ents.push(me);
  if(on){me.dead=1;me.deadT=9;me.ceka=1;me.x=me.z=0;me.y=menuY;onlineStart();toast('Připojuji tě do hry…');posli(1)}else{vstupDoHry(1);if(S.her<3)me.inv=OCHRANA;for(let i=0;i<G.hraci-1;i++)spawnBot(novyBot(i));tymy();const P=partaci();for(const p of P)kPartakovi(p,me.x,me.z);uvitani();if(P.length)toast((P.length>1?'Tvoji parťáci: ':'Tvůj parťák: ')+vyjmenuj(P.map(p=>p.name)))}rank();if(!touch)lock()}
 function uvitani(){toast(MAPY[G.mapa].n,'lvl2');toast(me.inv>5?'Na '+OCHRANA+' sekund máš ochranu.':'Zbraně najdeš v truhlách. Zůstaň v zóně!')}
 function show(m){mode=m;paused=0;vBatohu=nastZ=0;for(const i of['menu','volba'])$(i).classList.toggle('on',i===m);$('settings').classList.toggle('on',m==='nast');$('hud').classList.toggle('on',m==='play');for(const i of['pause','konec','batoh','znovu','dva','pozv','zeb','vyb','kam','odm'])$(i).classList.remove('on');if($('kamN').classList.contains('on'))zavriPsani();$('top').classList.add('on');refresh();if(m==='menu'){cedulky();kresliOdmeny();chciJmeno();if(S.jm&&jmHotovo&&roomStav==='nic')pripoj();kresliKam()}}
-function toMenu(){save();if(G.online)onlineKonec();G.online=0;ents.forEach(drop);ents=[];me=null;projs.forEach(p=>scene.remove(p.o));projs=[];uklidVeci();K0=null;fls.forEach(f=>f.d.remove());fls.length=0;document.body.classList.remove('mrtvy');unlock();show('menu');if(lvlNove)SFX.lvl();prepniMapu(chtenaMapa(),refresh)}
+function toMenu(){save();zapisVykon();if(G.online)onlineKonec();G.online=0;ents.forEach(drop);ents=[];me=null;projs.forEach(p=>scene.remove(p.o));projs=[];uklidVeci();K0=null;fls.forEach(f=>f.d.remove());fls.length=0;document.body.classList.remove('mrtvy');unlock();show('menu');if(lvlNove)SFX.lvl();prepniMapu(chtenaMapa(),refresh)}
 function newChar(){if(menuCh){uklid(menuCh);menuCh=null}uklidPar()}
 const VMESICI=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];
 function refresh(){$('lvN').textContent=S.lvl;$('lvT').textContent=lvlNove?`Nový level! +${25*lvlNove} peněz`:S.lvl>=MAX_LVL?hodnost(S.lvl)+', nejvyšší level':hodnost(S.lvl)+', '+Math.floor(S.xp/need(S.lvl)*100)+' %';$('lvB').style.width=S.xp/need(S.lvl)*100+'%';$('cash').textContent=fmt(S.coins);
@@ -159,5 +157,5 @@ $('play').onclick=()=>{lvlNove=0;refresh();volba()};$('vStart').onclick=()=>{PA.
 
 const boot=async()=>{const dal=t=>{$('loadT').textContent=t;return new Promise(r=>setTimeout(r,20))};
  await dal('Míchám písek, dřevo a kámen…');texPisek();texDrevo();texSkala();texLatka();texTrava();await dal('Stavím mapu '+MAPY[chtenaMapa()].n+'…');postavMapu(chtenaMapa());menuY=floorAt(0,0,hAt(0,0)+.7);
- await dal('Oblékám hráče…');setTouch(touch);size();shots();size();$('load').classList.remove('on');if(otoc)ukazOtoceni();show('menu');hraJede();requestAnimationFrame(loop)};
+ await dal('Oblékám hráče…');setTouch(touch);size();shots();await dal('Zkouším, co tvoje zařízení zvládne…');pripravVykon();$('load').classList.remove('on');if(otoc)ukazOtoceni();show('menu');hraJede();requestAnimationFrame(loop)};
 Promise.race([Promise.all([document.fonts.load('40px "Alfa Slab One"','KOVÁŘ'),document.fonts.load('600 20px Rubik','Růža')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(boot).catch(e=>{$('load').classList.add('on');$('loadT').textContent='Hra se nespustila. Tvůj prohlížeč možná nemá zapnutou 3D grafiku.';console.error(e)});

@@ -146,7 +146,7 @@ function slozMapu(){trojuh=0;dilky=[];
  for(const k in davky){const D=davky[k],g=new T.BufferGeometry(),[m,ix,iz]=k.split('|');g.setAttribute('position',new T.Float32BufferAttribute(D.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(D.u,2));{const n=D.p.length/3,N=new Int8Array(n*4),C=new Uint16Array(n*4);for(let i=0;i<n;i++){for(let j=0;j<3;j++){N[i*4+j]=Math.round(D.n[i*3+j]*127);C[i*4+j]=Math.round(clamp(D.c[i*3+j],0,1)*65535)}C[i*4+3]=65535}g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('color',new T.BufferAttribute(C,4,true))}g.setIndex(D.i);const q=new T.Mesh(g,mat(m));q.castShadow=!['trava','sklo','svit','pad'].includes(m);q.receiveShadow=true;q.matrixAutoUpdate=false;trojuh+=D.i.length/3;mapaG.add(q);dilky.push({q,x:(+ix-.5)*CH-H,z:(+iz-.5)*CH-H,m,okraj:+ix<1||+iz<1||+ix>NC-2||+iz>NC-2});delete davky[k]}
  for(let x=-H+4;x<H-3;x+=5)for(let z=-H+4;z<H-3;z+=5)if(free(x,z)&&!(MP.voda!==undefined&&hAt(x,z)<MP.voda-.3))spots.push([x,z])}
 // drobnosti v dálce se nekreslí
-function omezDalku(){const x=cam.position.x,z=cam.position.z,k=S.set.gfx?1:.62,M0=Math.min(420,MP.svetlo.mlha[2]+40);for(const d of dilky){const l=Math.hypot(d.x-x,d.z-z);d.q.visible=d.okraj&&d.m!=='trava'||l<(d.m==='trava'?125:d.m==='sklo'||d.m==='kov'||d.m==='list'?300:M0)*k}}
+function omezDalku(){const x=cam.position.x,z=cam.position.z,k=dohled,M0=Math.min(420,MP.svetlo.mlha[2]+40);for(const d of dilky){const l=Math.hypot(d.x-x,d.z-z);d.q.visible=d.okraj&&d.m!=='trava'||l<(d.m==='trava'?125:d.m==='sklo'||d.m==='kov'||d.m==='list'?300:M0)*k}}
 
 /* ---------- MAPKA ---------- */
 let mapka=null;const MR=2; // body na metr
@@ -161,4 +161,4 @@ let mapaI=-1;
 function postavMapu(i){if(i===mapaI)return;if(mapaG){scene.remove(mapaG);const nech=new Set(Object.values(MT).concat(Object.values(napisy)));mapaG.traverse(q=>{if(q.isMesh){q.geometry.dispose();if(!nech.has(q.material))q.material.dispose()}})}
  mapaG=new T.Group();scene.add(mapaG);for(const b of bunky)b.length=0;solids=[];spots=[];mistaTruhel=[];skokani=[];pary=[];for(const k in davky)delete davky[k];
  mapaI=i;MP=DEF[MAPY[i].id];seed=MP.seed;MISTA=MP.mista;CESTY=MP.cesty;for(let j=0;j<NG;j++)for(let q=0;q<NG;q++)VY[j*NG+q]=MP.vyska(q*KROK-DOSAH,j*KROK-DOSAH);
- obloha(MP.svetlo);MP.stav();teren();slozMapu();kresliMapku()}
+ obloha(MP.svetlo);MP.stav();teren();slozMapu();mapaG.updateMatrixWorld(true);kresliMapku()}
