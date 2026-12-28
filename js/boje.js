@@ -1,5 +1,5 @@
 'use strict';
-/* Hráči, boti, útoky, smrt a odměny. Náboje nejsou: každá zbraň střílí, dokud ji máš, počítají se jen granáty. */
+/* Hráči, boti, útoky, smrt a odměny. Střelné zbraně mají zásobník a přebíjejí se. */
 let ents=[],me=null,projs=[],mode='menu',time=0,killsM=0,mirim=0,divam=null;
 const G={online:0,diff:0,hraci:MAX_HRACU,mapa:0,seed:1,t:0,stav:0,konecT:0,tym:0,hledany:null}; // pravidla a stav právě běžící hry
 const _a=new T.Vector3(),_b=new T.Vector3(),_d=new T.Vector3(),_e=new T.Vector3(),_f=new T.Vector3(),NAHORU=new T.Vector3(0,1,0);
@@ -39,7 +39,8 @@ const MAX_DVOJ=6; // tolik botů může být parťákem
 // přesune e kousek od toho, ke komu patří
 function kPartakovi(e,x,z){let b=null,bs=1e9;for(const s of spots){const d=Math.abs(Math.hypot(s[0]-x,s[1]-z)-3.5);if(d<bs){bs=d;b=s}}if(!b||bs>14)return false;const y=e.yaw;postav(e,b[0],b[1]);if(e.me){yaw=e.yaw;e.ky=e.y}else e.yaw=y;if(e.ai){e.ai.wp=null;e.ai.typ=''}return true}
 function usti(e,dir,v){const s=Math.sin(e.yaw),c=Math.cos(e.yaw),b=OBOUR[e.cur];return v.set(e.x-c*(b?.12:.2)+dir.x*.95,e.y+(b?1.46:1.44)-niz(e)+dir.y*.95,e.z+s*(b?.12:.2)+dir.z*.95)}
-function attack(e,dir){const w=W[e.cur],k=e.cur;if(e.dead||e.cd>0)return;prerus(e);e.dance=0;e.cd=w.cd*(e.me?1:[1.9,1.5,1.15][G.diff]*(k==='snipa'?1.6:1));e.inv=0;vystrel(e,k,dir,1);if(G.online)hlasUtok(e,k,dir);if(e.me){kick=Math.min(.05,kick+(w.auto?k==='ak47'?.0095:.007:w.melee?0:.024)*(mirim?.6:1)*(e.drp>.5?.65:1));if(!w.melee)vibruj(w.auto?.25:.7,w.auto?50:120)}
+function attack(e,dir){const w=W[e.cur],k=e.cur;if(e.dead||e.cd>0||e.nabT>0)return;const nz=w.zas?zbran(e):null;if(nz){nz.m??=w.zas;if(nz.m<=0){e.cd=.3;nabij(e);return}nz.m--}prerus(e);e.dance=0;e.cd=w.cd*(e.me?1:[1.9,1.5,1.15][G.diff]*(k==='snipa'?1.6:1));e.inv=0;vystrel(e,k,dir,1);if(G.online)hlasUtok(e,k,dir);if(e.me){kick=Math.min(.05,kick+(w.auto?k==='ak47'?.0095:.007:w.melee?0:.024)*(mirim?.6:1)*(e.drp>.5?.65:1));if(!w.melee)vibruj(w.auto?.25:.7,w.auto?50:120)}
+ if(nz&&nz.m<=0&&(e.bot||e.bat.n[w.nab]))nabij(e);
  if(k==='granat'){const z=zbran(e);if(z&&--z.n<=0){e.bat.z[e.bat.s]=null;e.bat.s=nejSlot(e);srovnejRuku(e)}if(e.me)listaK=''}}
 // real = 0 jen obrázek a zvuk (střílí někdo, koho řídí jiný počítač)
 function vystrel(e,k,dir,real){const w=W[k],sila=k==='granat'||w.melee&&k==='ruce'?1:silaKv(k,e.q);e.sw=.28;e.strilel=.2;if(!w.melee)e.posl=time;zvuk(k,e.me?.9:hlasit(e.x,e.z)*.8);
@@ -102,7 +103,7 @@ function rozhodni(e){const a=e.ai,b=e.bat,k=K0,oz=ozbrojen(e),C=k.cil,dC=Math.hy
  if(t!==a.tg){if(!t&&a.tg&&!a.tg.dead&&oz&&!ven){a.wp=[a.tg.x,a.tg.z];a.typ='jdi'}a.tg=t;a.see=0}
  if(t){vyberBot(e,Math.hypot(t.x-e.x,t.z-e.z));if(rnd()<.22)a.str*=-1;a.typ=a.typ==='truhla'?'':a.typ;return}
  if(e.hp>60)a.utikal=0;if(e.uziva)return;if(e.hurtT>2.2&&!tady&&!(a.utek>G.t)){if(b.l>(om?1:0)&&e.hp<62)return pouzij(e,'lekarna');if(b.j&&e.stit<=75&&(e.stit<50||b.j>3))return pouzij(e,'jablko')}
- if(b.s<0||W[e.cur].melee||e.cur==='granat')vyberBot(e,20);
+ if(b.s<0||W[e.cur].melee||e.cur==='granat')vyberBot(e,20);else if(e.hurtT>2&&b.z[b.s]?.m<W[e.cur].zas*.6)nabij(e);
  if(om&&(!ven||e.hp>45)&&zachranBot(e,om))return;
  if(pz&&!tady&&!mimo(pz.x,pz.z)&&(!ven||dP>16)){a.daleko=dP>20?a.daleko||G.t:0;if((dP>58||a.daleko&&G.t-a.daleko>9)&&pz.gr&&kPartakovi(e,pz.x,pz.z)){a.daleko=0;return}if(dP>8){a.wp=krokK(e,pz.x,pz.z);a.typ='parta';return}if(a.typ==='parta'){a.typ='';a.wp=null}}
  if(ven){if(!a.wp||a.typ!=='bour'||Math.hypot(a.wp[0]-e.x,a.wp[1]-e.z)<2.5){const u=Math.atan2(e.x-C.x,e.z-C.z)+rnd(-.6,.6),r=C.r*rnd(.1,.75);a.wp=krokK(e,C.x+Math.sin(u)*r,C.z+Math.cos(u)*r);a.typ='bour'}return}
@@ -125,7 +126,7 @@ function think(e,dt){const a=e.ai,D=G.diff;a.t-=dt;if(a.t<=0){a.t=rnd(.26,.52)*(
  let mx=0,mz=0,sp=4.7+sila(e)*.09;if(a.tg&&spolu(e,a.tg))a.tg=null;const q=a.tg;
  if(q&&!q.dead){a.see+=dt;e.dance=0;if(e.uziva)prerus(e);const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz)||1,w=W[e.cur],dy=uhel(Math.atan2(dx,dz)-e.yaw);e.yaw+=clamp(dy,-dt*7,dt*7);e.pitch=lerp(e.pitch,Math.atan2(q.y+1.1-niz(q)*.8-e.y-OCI,d),Math.min(1,dt*10));
   const chci=DOSTREL[e.cur],f=d>chci+(w.melee?.2:3)?1:d<chci*.6&&!w.melee?-.8:0;mx=dx/d*f-dz/d*a.str*(w.melee?.2:.6);mz=dz/d*f+dx/d*a.str*(w.melee?.2:.6);if(a.ven){const C=K0.cil,l=Math.hypot(C.x-e.x,C.z-e.z)||1;mx=mx*.4+(C.x-e.x)/l;mz=mz*.4+(C.z-e.z)/l}
-  if(a.pauza>0)a.pauza-=dt;else if(a.see>[.95,.62,.36][D]&&Math.abs(dy)<.22&&d<w.range*.92+(w.proj?60:0)&&(!w.melee||d<w.range-.2)){const er=[.085,.055,.03][D]*(1.25-sila(e)*.06)*(e.cur==='snipa'?.75:1)*(Math.hypot(q.vx,q.vz)>3?1.3:1),z=eye(e,_a),v=_f.set(q.x-z.x+rnd(-er,er)*d,q.y+1.1-niz(q)*.8-z.y+rnd(-er,er)*d*.7,q.z-z.z+rnd(-er,er)*d);if(e.cur==='granat')v.y+=d*.05;if(e.cd<=0){const au=W[e.cur].auto;attack(e,v.normalize().clone());if(au&&(a.d=(a.d||5)-1)<=0){a.d=3+rnd(6)|0;a.pauza=rnd(.35,.9)}}}}
+  if(a.pauza>0)a.pauza-=dt;else if(a.see>[.95,.62,.36][D]&&Math.abs(dy)<.22&&d<w.range*.92+(w.proj?60:0)&&(!w.melee||d<w.range-.2)){const er=[.085,.055,.03][D]*(1.25-sila(e)*.06)*(e.cur==='snipa'?.75:1)*(Math.hypot(q.vx,q.vz)>3?1.3:1),z=eye(e,_a),v=_f.set(q.x-z.x+rnd(-er,er)*d,q.y+1.1-niz(q)*.8-z.y+rnd(-er,er)*d*.7,q.z-z.z+rnd(-er,er)*d);if(e.cur==='granat')v.y+=d*.05;if(e.cd<=0&&!(e.nabT>0)){const au=W[e.cur].auto;attack(e,v.normalize().clone());if(au&&(a.d=(a.d||5)-1)<=0){a.d=3+rnd(6)|0;a.pauza=rnd(.35,.9)}}}}
  else if(a.wp&&!(e.dance>0)){const dx=a.wp[0]-e.x,dz=a.wp[1]-e.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d;e.yaw+=clamp(uhel(Math.atan2(mx,mz)-e.yaw),-dt*5,dt*5);e.pitch=lerp(e.pitch,0,Math.min(1,dt*4));if(a.typ==='bour')sp=6.5;else if(a.typ==='parta')sp=dParta(e)>14?8.2:6.4;
   if(a.typ==='truhla'&&Math.hypot(a.co.x-e.x,a.co.z-e.z)<1.7&&Math.abs(a.co.y-e.y)<1.6){mx=mz=0;if((a.ot=(a.ot||0)+dt)>.95){a.ot=0;otevriBot(e,a.co)}}
   else if(a.typ==='vec'&&d<1.3){const v=veci.get(a.co.id);if(v&&libiSe(e,v))vezmiBot(e,v);a.typ='';a.wp=null}}
@@ -144,7 +145,7 @@ function strely(dt){for(let i=projs.length;i--;){const p=projs[i],P=p.o.position
   P.y=Math.max(P.y,hAt(P.x,P.z)+.08);if(p.k==='granat')p.o.rotation.x+=dt*8;else castice(P.x-d.x*.3,P.y-d.y*.3,P.z-d.z*.3,rnd(-.3,.3),rnd(.1,.5),rnd(-.3,.3),.9,.22,.8,-.2,1.5,[.62,.58,.54],.5,0);if(Math.abs(P.x)>H+30||Math.abs(P.z)>H+30)end=1;
   if(end){boom(P.clone(),p.k,p.e,p.real,p.sila);scene.remove(p.o);projs.splice(i,1)}}}
 let krokC=0;
-function svet(dt){if((tymT-=dt)<=0)tymy();krokTempa(dt);krokC++;zvTok=0;krokKola(dt);for(const e of[...ents]){e.cd-=dt;e.sw-=dt;e.inv-=dt;e.hurtT+=dt;if(e.strilel>0)e.strilel-=dt;if(e.dance>0)e.dance-=dt;const dc=e.dr&&!e.dead?1:0;e.drp=dc>e.drp?Math.min(1,e.drp+dt*6):Math.max(0,e.drp-dt*6);
+function svet(dt){if((tymT-=dt)<=0)tymy();krokTempa(dt);krokC++;zvTok=0;krokKola(dt);for(const e of[...ents]){e.cd-=dt;krokNabijeni(e,dt);e.sw-=dt;e.inv-=dt;e.hurtT+=dt;if(e.strilel>0)e.strilel-=dt;if(e.dance>0)e.dance-=dt;const dc=e.dr&&!e.dead?1:0;e.drp=dc>e.drp?Math.min(1,e.drp+dt*6):Math.max(0,e.drp-dt*6);
   if(e.dead){e.deadT=e.lez?Math.min(3,e.deadT+dt):e.deadT+dt;continue}
   if(e.me)player(dt);else if(e.rem||e.pup)dohon(e,dt);else if(vzdal(e.x,e.z)>85){e.sk=(e.sk||0)+dt;if((krokC+e.i)%2)continue;think(e,Math.min(.1,e.sk));e.sk=0}else{think(e,dt);e.sk=0}}
  krokZachrany(dt);strely(dt)}

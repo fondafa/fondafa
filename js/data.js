@@ -17,19 +17,23 @@ const XP_STEP=10000,KILL_XP=500,EMPTY_COINS=10;       // level 1 potřebuje 10 0
 const ODMENA_HLEDANY=100,VYHRA_XP=8000,VYHRA_PENEZ=1000;
 const MAX_LVL=50;                                     // nejvyšší úroveň hráče i botů
 const need=l=>l*XP_STEP;
-// v = jak často je zbraň v truhle. Náboje nedojdou, počítají se jen granáty.
+// šance, že je v truhle léčení, a po kolika kusech padá
+const SANCE_JABLKO=.33,JABLEK_V_TRUHLE=2,SANCE_LEKARNA=.25,LEKAREN_V_TRUHLE=1;
+// v = jak často je zbraň v truhle, zas = kolik ran má zásobník, preb = za kolik sekund se nabije, balik = kolik nábojů je u ní v truhle
 const W={
  ruce:{n:'Ruce',melee:1,dmg:20,range:2.1,cd:.38},
  nuz:{n:'Nůž',v:6,melee:1,dmg:39,range:2.4,cd:.36},
  mec:{n:'Meč',v:8,melee:1,dmg:57,range:3,cd:.62},
- revolver:{n:'Revolver',v:19,gun:1,dmg:32,range:90,cd:.36,zam:1.5},
- brokovnice:{n:'Brokovnice',v:22,gun:1,dmg:13.625,broku:8,rozptyl:.062,range:45,cd:.95,zam:1.25},
- snipa:{n:'Snipa',v:9,gun:1,dmg:100,hlava:205,range:260,cd:1.5,zoom:1,zam:4},
- aerko:{n:'Aerko',v:14,gun:1,auto:1,dmg:20,rozptyl:.014,range:130,cd:.11,zam:1.7},
- ak47:{n:'AK-47',v:16,gun:1,auto:1,dmg:27,rozptyl:.021,range:120,cd:.15,zam:1.55},
- raketomet:{n:'Raketomet',v:4,proj:1,dmg:95,rad:5,speed:36,cd:1.9,zam:1.4},
+ revolver:{n:'Revolver',v:19,gun:1,dmg:32,range:90,cd:.36,zam:1.5,zas:6,nab:'rev',preb:1.5,balik:24},
+ brokovnice:{n:'Brokovnice',v:22,gun:1,dmg:13.625,broku:8,rozptyl:.062,range:45,cd:.95,zam:1.25,zas:5,nab:'broky',preb:2.1,balik:15},
+ snipa:{n:'Snipa',v:9,gun:1,dmg:100,hlava:205,range:260,cd:1.5,zoom:1,zam:4,zas:4,nab:'sni',preb:2.5,balik:12},
+ aerko:{n:'Aerko',v:14,gun:1,auto:1,dmg:20,rozptyl:.014,range:130,cd:.11,zam:1.7,zas:30,nab:'pus',preb:1.9,balik:60},
+ ak47:{n:'AK-47',v:16,gun:1,auto:1,dmg:27,rozptyl:.021,range:120,cd:.15,zam:1.55,zas:30,nab:'pus',preb:2.2,balik:60},
+ raketomet:{n:'Raketomet',v:4,proj:1,dmg:95,rad:5,speed:36,cd:.6,zam:1.4,zas:1,nab:'rakety',preb:2.2,balik:4},
  granat:{n:'Granát',v:13,proj:1,dmg:90,rad:6,speed:16,cd:1}};
 const WK=Object.keys(W);
+// každý druh zbraně má svoje náboje: max = kolik se vejde do batohu, j = po kolika se počítají ve zprávách mezi hráči
+const NAB={pus:{n:'Náboje do pušek',p:'Do aerka a AK-47.',max:300,j:5,c:'#93b85c'},rev:{n:'Náboje do revolveru',p:'Do revolveru.',max:120,j:2,c:'#7db0dc'},broky:{n:'Broky',p:'Do brokovnice.',max:60,j:1,c:'#e0624a'},sni:{n:'Náboje do snipy',p:'Do snipy.',max:40,j:1,c:'#dcb04e'},rakety:{n:'Rakety',p:'Do raketometu.',max:12,j:1,c:'#b98ad6'}},NK=Object.keys(NAB);
 // tři druhy provedení zbraně místo barevných vzácností
 // zásah do hlavy přidá 18 poškození, sniperka dá do hlavy rovnou 205 a jinam aspoň 100 i v nejhorší kvalitě
 const HLAVA_NAVIC=18;
@@ -44,8 +48,8 @@ const ARTE={
  pero:{n:'Fénixovo pero',p:'Jednou tě zachrání před smrtí, pak shoří.'},
  maska:{n:'Bouřková maska',p:'V bouři ztrácíš jen 2 životy za sekundu.'},
  zub:{n:'Zlatý zub',p:'Dvojnásobek peněz a XP za každého soupeře.'}};
-const AK=Object.keys(ARTE),VSE=[...WK,'jablko','lekarna',...AK]; // pořadí věcí pro online zprávy
-const jmenoVeci=v=>W[v.k]?W[v.k].n+(v.k==='granat'?' × '+v.n:' ('+KVALITA[v.q].n+')'):LEKY[v.k]?LEKY[v.k].n+(v.n>1?' × '+v.n:''):ARTE[v.k].n;
+const AK=Object.keys(ARTE),VSE=[...WK,'jablko','lekarna',...AK,...NK]; // pořadí věcí pro online zprávy
+const jmenoVeci=v=>W[v.k]?W[v.k].n+(v.k==='granat'?' × '+v.n:' ('+KVALITA[v.q].n+')'):NAB[v.k]?NAB[v.k].n+' × '+v.n:LEKY[v.k]?LEKY[v.k].n+(v.n>1?' × '+v.n:''):ARTE[v.k].n;
 const OBLIBA=['ak47','aerko','brokovnice','snipa','revolver','raketomet','granat','mec','nuz','ruce'];
 const cenaZbrane=v=>v?({raketomet:75,ak47:103,aerko:100,brokovnice:92,snipa:84,revolver:66,granat:50,mec:42,nuz:30})[v.k]*KVALITA[v.q||0].k:0; // co je lepší, když se rozhodují boti
 // opakovatelná náhoda: ze stejného čísla vyjde všem hráčům totéž
@@ -61,7 +65,7 @@ const dnesniMapa=(o=0)=>((den()+o)%MAPY.length+MAPY.length)%MAPY.length;
 const AKCE=[['vpred','Dopředu','KeyW'],['vzad','Dozadu','KeyS'],['vlevo','Doleva','KeyA'],['vpravo','Doprava','KeyD'],['utok','Útok','Mouse0',7],['mirit','Zamířit','Mouse2',6],['drep','Skrčit se, vstát','KeyC',11],
  ['skok','Skok','Space',0],['sprint','Sprint','ShiftLeft',10],['akce','Otevřít, vzít, zvednout parťáka','KeyE',2],['zada','Parťáka na záda, položit','KeyF',1],['z1','Zbraň 1','Digit1'],['z2','Zbraň 2','Digit2'],['z3','Zbraň 3','Digit3'],
  ['dalsi','Další zbraň','WheelDown',5],['predchozi','Předchozí zbraň','WheelUp',4],['jablko','Sníst jablko','Digit4',14],['lekarna','Použít lékárničku','Digit5',15],['ruce','Schovat zbraň','KeyQ',3],
- ['zahodit','Zahodit zbraň','KeyG',13],['batoh','Batoh a mapa','Tab',8],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
+ ['zahodit','Zahodit zbraň','KeyG',13],['nabit','Nabít zbraň','KeyR'],['batoh','Batoh a mapa','Tab',8],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
 const PAD_VZORY={Klasické:{},Střelec:{skok:4,akce:2,dalsi:3,predchozi:null,sprint:10,ruce:5},Levák:{utok:6,mirit:7,dalsi:4,predchozi:5}};
 // výchozí klávesa neplatí, když si ji hráč už dřív dal na něco jiného
 const volna=(p,a,d)=>{for(const k in p)if(k!==a&&p[k]===d)return false;return true},vych=(a,i)=>AKCE.find(q=>q[0]===a)[i];
