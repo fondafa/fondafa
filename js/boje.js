@@ -15,7 +15,7 @@ function drawTag(e){const h=e===G.hledany,k='|'+h+e.name;if(e.tag.k===k)return;e
 function drop(e){if(e.ch)uklid(e.ch);if(e.tag){scene.remove(e.tag.s);e.tag.t.dispose();e.tag.s.material.dispose()}if(divam===e)divam=null;for(const q of ents)if(q.ai?.tg===e)q.ai.tg=null}
 function ent(o){return{x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,hp:100,stit:0,bat:novyBat(),cd:0,sw:0,gr:1,dance:0,danceId:'vlna',ph:rnd(6),inv:0,hurtT:9,kills:0,dead:0,deadT:0,dr:0,drp:0,lvl:1,cur:'ruce',uziva:null,uzT:0,posl:-9,...o}}
 function obleceni(e,sk){if(e.ch?.sk===sk)return;if(e.ch)uklid(e.ch);e.ch=person(sk);scene.add(e.ch.root)}
-function postav(e,x,z){e.x=x;e.z=z;e.y=floorAt(x,z,hAt(x,z)+.1);e.vx=e.vy=e.vz=0;e.gr=1;const m=MISTA.reduce((p,q)=>Math.hypot(q.x-e.x,q.z-e.z)<Math.hypot(p.x-e.x,p.z-e.z)?q:p);e.yaw=Math.atan2(m.x-e.x,m.z-e.z);e.pitch=0}
+function postav(e,x,z){e.spl=null;e.kl=0;e.x=x;e.z=z;e.y=floorAt(x,z,hAt(x,z)+.1);e.vx=e.vy=e.vz=0;e.gr=1;const m=MISTA.reduce((p,q)=>Math.hypot(q.x-e.x,q.z-e.z)<Math.hypot(p.x-e.x,p.z-e.z)?q:p);e.yaw=Math.atan2(m.x-e.x,m.z-e.z);e.pitch=0}
 function place(e,u){let b=null,bs=1e9;for(let i=0;i<(u?spots.length:18);i++){const s=u?spots[i]:pick(spots);let o=60;const du=u?Math.hypot(u[0]-s[0],u[1]-s[1]):0;if(u&&du>=bs)continue;for(const q of ents)if(q!==e&&!q.dead)o=Math.min(o,Math.hypot(q.x-s[0],q.z-s[1]));const c=u?(o<9?999:0)+du:-o;if(c<bs){bs=c;b=s;if(!u&&o>=38)break}}b??=pick(spots);postav(e,b[0],b[1])}
 // v každé hře je míchanina úrovní 1 až 50; s úrovní bot líp míří, rychleji běhá a dá víc peněz a XP
 const botLevel=()=>1+(Math.pow(rnd(),1.2)*MAX_LVL|0),sila=e=>Math.min(e.lvl/6,8);
@@ -152,7 +152,7 @@ function think(e,dt){const a=e.ai,D=G.diff,slepy=e.oslep>.2;if(slepy){a.tg=null;
  if(e.uziva)sp*=.55;if(e.plave){sp*=e.nese?.7:.95;if(a.wp&&!a.tg&&rnd()<dt*.2)skokZVody(e)}else sp*=brod(e);
  if(a.side>0){a.side-=dt;const x=mx;mx=mx*.2-mz*a.str;mz=mz*.2+x*a.str}
  const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}e.vx=lerp(e.vx,mx*sp,Math.min(1,dt*8));e.vz=lerp(e.vz,mz*sp,Math.min(1,dt*8));
- const m=move(e,dt);if(l>.3&&m<sp*dt*.35){a.st=(a.st||0)+dt;if(a.st>.25){a.st=0;a.stN++;a.side=rnd(.5,1.3);if(rnd()<.6)a.str*=-1;if(e.gr&&rnd()<.6)e.vy=7.6;if(rnd()<.4){a.wp=null;a.typ=a.typ==='truhla'?'truhla':'';if(a.typ)a.wp=krokK(e,a.co.x,a.co.z)}
+ const m=move(e,dt);if(!e.gr&&l>.3&&e.vy<3)zkusVylezt(e,mx,mz);if(l>.3&&!e.spl&&m<sp*dt*.35){a.st=(a.st||0)+dt;if(a.st>.25){a.st=0;a.stN++;a.side=rnd(.5,1.3);if(rnd()<.6)a.str*=-1;if(e.gr&&rnd()<.6)e.vy=7.6;if(rnd()<.4){a.wp=null;a.typ=a.typ==='truhla'?'truhla':'';if(a.typ)a.wp=krokK(e,a.co.x,a.co.z)}
    // zaseknutý bot, kterého nikdo nevidí, se posune na volné místo
    if(a.stN>9&&vzdal(e.x,e.z)>55){const s=blizkeMisto(e.x+rnd(-14,14),e.z+rnd(-14,14));if(s){postav(e,s[0],s[1]);a.stN=0;a.wp=null;a.typ=''}}}}else{a.st=0;if(l>.3)a.stN=Math.max(0,a.stN-dt*.5)}
  naSkokan(e)}
