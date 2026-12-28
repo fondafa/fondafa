@@ -43,7 +43,11 @@ async function zebricek(){const c=++zebC,L=$('zebL'),p=t=>{$('zebP').textContent
 $('goZeb').onclick=zebricek;$('zebX').onclick=()=>$('zeb').classList.remove('on');
 
 /* ---------- CELÁ OBRAZOVKA ---------- */
-// v Chromu zmizí lišty a telefon se sám otočí; kde to prohlížeč nedovolí, volba se neukáže
-const umiCelou=()=>!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
-function celaObr(){if(!umiCelou()||document.fullscreenElement)return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>touch?screen.orientation?.lock?.('landscape'):0).catch(()=>{})}catch(e){}}
-$('radCel').hidden=!umiCelou();$('sCel').addEventListener('change',e=>{if(+e.target.value)celaObr();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+// v Chromu zmizí lišty a telefon se sám otočí; starší iPady mají stejnou věc pod jménem webkit…
+const ELC=document.documentElement,jeCela=()=>document.fullscreenElement||document.webkitFullscreenElement,umiCelou=()=>!!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(ELC.requestFullscreen||ELC.webkitRequestFullscreen));
+function celaObr(){if(!umiCelou()||jeCela())return;try{Promise.resolve(ELC.requestFullscreen?ELC.requestFullscreen({navigationUI:'hide'}):ELC.webkitRequestFullscreen()).then(()=>touch?screen.orientation?.lock?.('landscape'):0).catch(()=>{})}catch(e){}}
+// kde to prohlížeč nedovolí, řádek zůstane a poradí, jak na to
+function radaCela(){if(umiCelou())return'';if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone)return'Hra už běží přes celou obrazovku.';let ram=0;try{ram=window.top!==window.self}catch(e){ram=1}if(ram)return'V aplikaci Claude to nejde. Otevři hru v prohlížeči na fondafa.github.io/fondafa.';
+ return/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'Klepni v prohlížeči na Sdílet a na Přidat na plochu. Hra spuštěná z plochy je přes celou obrazovku.':'Tenhle prohlížeč to neumí. Zkus Chrome.'}
+{const r=radaCela();$('sCel').hidden=!!r;$('celN').hidden=!r;$('celN').textContent=r}
+$('sCel').addEventListener('change',e=>{if(+e.target.value)celaObr();else if(jeCela())Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).catch(()=>{})});
