@@ -3,7 +3,7 @@
    Žádosti a pozdravy chodí jako vzkazy přes službu PeerJS. Teprve když se dva potvrdí navzájem, spojí se jejich hry přímo,
    takže adresu připojení vidí jen kamarádi. Zapíná se až na přání hráče.
    Zbytku hry se to tváří jako společná místnost: presence, peers, onPeers, onConnection. */
-const SIT_P='fondafa-',SIT_ABC='abcdefghjkmnpqrstuvwxyz23456789',KOD=/^[a-hjkmnp-z2-9]{8}$/,JMK=/^[a-z0-9]{2,20}$/,SIT_POLE=new Set('v i n l k j m p x w sk t z H o b T r a e d f N c'.split(' '));
+const SIT_P='fondafa-',SIT_ABC='abcdefghjkmnpqrstuvwxyz23456789',KOD=/^[a-hjkmnp-z2-9]{8}$/,JMK=/^[a-z0-9]{2,20}$/,SIT_POLE=new Set('v i n l k j m p g y x w sk t z H o b T r a e D f N c'.split(' '));
 const SIT_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
 const sitS=()=>S.web&&typeof S.web==='object'?S.web:S.web={on:0,kod:'',tok:''},sitZap=()=>!!sitS().on,mujKod=()=>sitS().kod;
 const sitNahoda=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>SIT_ABC[b%31]).join('');
@@ -61,7 +61,9 @@ const sitDej=()=>sitR?.f?.({peers:sitLide()}),sitRozesli=()=>{sitRT||=setTimeout
 function sitZmeny(min,q){const z={};let n=0;for(const k in q){const j=JSON.stringify(q[k]);if(min[k]!==j){min[k]=j;z[k]=q[k];n=1}}for(const k in min)if(!(k in q)){delete min[k];z[k]=null;n=1}return n?z:null}
 function sitPosli(s){if(!s.c.open||(s.c.dataChannel?.bufferedAmount||0)>50000)return;const ted=performance.now(),ven=[],a={...sitJa(),m:mamKam(s.k)?1:0,s:MOJE_ID},j=JSON.stringify(a);if(j!==s.hj){s.hj=j;ven.push({h:a})}
  if(jsme(s)){const d=sitZmeny(s.min,sitMam);if(d)ven.push({d});const R=new Set();
-  if(sitMam.sk&&s.q.sk===sitMam.sk)for(const t of spoje.values())if(t!==s&&jsme(t)&&t.q.i&&t.q.sk===sitMam.sk){const i=t.q.i;R.add(i);if(!s.rel.has(i))s.rel.set(i,{});const z=sitZmeny(s.rel.get(i),t.q);if(z)ven.push({r:{i,z}})}
+  const veHre=q=>!!sitMam.sk&&q.sk===sitMam.sk,vParte=q=>!PA.v&&!!paKdo(q.i)?.ok;
+  // lidi ze stejné hry a z mojí party spojím přes sebe, i když se navzájem nemají mezi kamarády
+  for(const t of spoje.values())if(t!==s&&jsme(t)&&t.q.i&&(veHre(s.q)&&veHre(t.q)||vParte(s.q)&&vParte(t.q))){const i=t.q.i;R.add(i);if(!s.rel.has(i))s.rel.set(i,{});const z=sitZmeny(s.rel.get(i),t.q);if(z)ven.push({r:{i,z}})}
   for(const i of[...s.rel.keys()])if(!R.has(i)){s.rel.delete(i);ven.push({r:{i,z:null}})}}
  if(!ven.length&&ted-s.odesl>6000)ven.push({p:1});if(ven.length){s.odesl=ted;try{for(const z of ven)s.c.send(z)}catch(e){}}}
 function sitSlej(q,z){if(!z||typeof z!=='object')return;for(const k of Object.keys(z))if(SIT_POLE.has(k)){if(z[k]===null)delete q[k];else if((JSON.stringify(z[k])||'').length<=4000)q[k]=z[k]}}
@@ -70,7 +72,7 @@ function sitUdaj(s){const f=mamKam(s.k);if(f&&s.n){f.n=s.n;f.l=s.l;f.v=s.v;f.y=s
 function sitPrijem(s,z){if(!z||typeof z!=='object')return;s.zivy=performance.now();tady.set(s.k,s.zivy);
  if(z.h&&typeof z.h==='object'){const h=z.h;Object.assign(s,sitUdaje(h));s.m=h.m===1?1:0;s.s=typeof h.s==='string'?h.s.slice(0,6):'';if(!s.m){s.q={};s.ciz.clear();s.min={};s.rel.clear()}sitUdaj(s);sitPosli(s);sitDej();kresliKam()}
  if(!jsme(s))return;
- if(z.d){sitSlej(s.q,z.d);sitDej();if(spoje.size>1&&sitMam.sk)sitRozesli()}
+ if(z.d){sitSlej(s.q,z.d);sitDej();if(spoje.size>1&&(sitMam.sk||PA.ok))sitRozesli()}
  if(z.r&&typeof z.r==='object'&&/^[a-z0-9]{6}$/.test(z.r.i)){const i=z.r.i;if(z.r.z===null)s.ciz.delete(i);else{if(!s.ciz.has(i)){if(s.ciz.size>=20)return;s.ciz.set(i,{})}sitSlej(s.ciz.get(i),z.r.z)}sitDej()}}
 
 /* ---------- HLÍDÁNÍ ---------- */
@@ -83,7 +85,7 @@ function sitTik(){const ted=performance.now();if(sitOdkaz&&S.jm&&mode==='menu'&&
  if(peer?.open&&!document.hidden){let n=0;for(const f of kamary()){const j=f.k.startsWith('j:')?f.k.slice(2):'';if(spoje.has(f.k)||ted<(kdyZas.get(f.k)||0)){continue}if(++n>5)break;kdyZas.set(f.k,ted+(j||!f.o||kamPoz?.k===f.k||jeTady(f.k)?12000:30000));if(j)sitHledej(j);else sitPozdrav(f.k,1)}for(const f of kamary())sitSpoj(f.k)}
  kresliKam()}
 function sitZapni(){sitS().on=1;save();sitTrida();if(roomStav==='nejde')roomStav='nic';pripoj()}
-function sitVypni(){if(PA.s)rozejdi('');const w=sitS();w.on=0;S.set.rezim='off';for(const s of[...spoje.values()])s.c.close();for(const c of volam.values())c.close();for(const m of[spoje,volam,kdyZas,kdyVol,nejde,oni,tady,hledam])m.clear();const r=sitR,p=peer,v=majak;peer=null;majak=null;majDal=majObs=0;sitR=null;sitMam={};v?.close();p?.destroy();r?.f?.({peers:[]});r?.chyba?.();roomStav='nejde';save();sitTrida()}
+function sitVypni(){rozejdi('');const w=sitS();w.on=0;S.set.rezim='off';for(const s of[...spoje.values()])s.c.close();for(const c of volam.values())c.close();for(const m of[spoje,volam,kdyZas,kdyVol,nejde,oni,tady,hledam])m.clear();const r=sitR,p=peer,v=majak;peer=null;majak=null;majDal=majObs=0;sitR=null;sitMam={};v?.close();p?.destroy();r?.f?.({peers:[]});r?.chyba?.();roomStav='nejde';save();sitTrida()}
 async function sitSdil(){const url=location.origin+location.pathname+'#k='+mujKod();try{if(navigator.share){await navigator.share({title:'Fondafa',text:`Přidej si mě ve hře Fondafa, jsem ${S.name}.`,url});return}}catch(e){if(e?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);kamT='Odkaz je zkopírovaný. Vlož ho kamarádovi do zprávy.'}catch(e){kamT='Odkaz se nepovedlo poslat. Řekni kamarádovi svoje jméno ve hře.'}kamK='';kresliKam()}
 // odkaz od kamaráda: kód se z adresy hned schová a přidá se, až to hráč potvrdí

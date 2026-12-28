@@ -1,50 +1,80 @@
 'use strict';
-/* Parta v menu: dva lidé se najdou ještě před hrou, stojí v menu vedle sebe a do boje jdou spolu.
-   Spojení platí, až si ruku podají oba: já o sobě říkám p = ten druhý a on p = já. Kdo dá Do boje, vezme druhého s sebou. */
-const PA={s:'',ok:0,od:0,bez:0,n:'',l:1,k:0,j:0,vmenu:0,ved:'',ne:new Set(),poz:new Set(),odm:'',od2:'',text:''};
-let parCh=null,parKl='',menT=0,menKl='',menOd=0,srT=0,dvaK='';
-const paC=()=>PA.s?lide.get(PA.s)||null:null,paClovek=()=>!!PA.ok,paHraje=c=>!!c&&(c.m===2||zije(c)),paPryc=c=>!c||c.w||performance.now()-c.zivy>9000;
-// parťák, na kterého má ve hře smysl čekat nebo za kterým jdu
-const paVeHre=()=>{const c=PA.ok?paC():null;return c&&zije(c)&&c.p===MOJE_ID?c:null};
+/* Parta v menu: až čtyři lidé se najdou ještě před hrou, stojí v menu vedle sebe a do boje jdou spolu.
+   Partu vede ten, kdo zve: g = koho zve nebo už má v partě. Kdo pozvání přijme, hlásí p = kdo ho vede.
+   V partě je jen ten, kdo je v seznamu vedoucího a sám se k němu hlásí. Kdo dá Do boje, vezme ostatní s sebou. */
+const PARTA_MAX=4,PAR_LVL=[35,31,37];
+// v: kdo mě vede (prázdné = vedu já, nebo jsem bez party) · C: ostatní lidé, r.ok = potvrzeno · ok: jsme aspoň dva
+const PA={v:'',n:'',ok:0,C:[],od:0,bez:0,ved:'',ne:new Set(),poz:new Set(),odm:'',text:''};
+let menT=0,menKl='',menOd=0,srT=0,dvaK='';
+const vyjmenuj=L=>L.length<2?L[0]||'':L.slice(0,-1).join(', ')+' a '+L[L.length-1];
+const paKdo=i=>PA.C.find(r=>r.i===i),paCl=()=>PA.C.filter(r=>r.ok),paPocet=()=>paCl().length+1,paJmena=()=>vyjmenuj(paCl().map(r=>r.n)),paG=()=>PA.v?[]:PA.C.map(r=>r.i);
+const muzuZvat=()=>!PA.v&&PA.C.length<PARTA_MAX-1,paHraje=c=>!!c&&(c.m===2||zije(c)),paPryc=c=>!c||c.w||performance.now()-c.zivy>9000;
+// kdo vede partu, ve které je hráč i, a kdo všechno do ní patří
+const paVud=i=>{if(i===MOJE_ID)return PA.ok?PA.v||MOJE_ID:'';const c=lide.get(i);if(!c)return'';if(c.p)return(c.p===MOJE_ID?paG():lide.get(c.p)?.g||[]).includes(i)?c.p:'';return c.g.length?i:''};
+const paLide=v=>[v,...(v===MOJE_ID?paG():lide.get(v)?.g||[]).filter(i=>(i===MOJE_ID?PA.v:lide.get(i)?.p)===v)];
+// lidé z party, kteří jsou právě ve hře
+const paVeHre=()=>{const v=paVud(MOJE_ID);return v?paCl().map(r=>lide.get(r.i)).filter(c=>c&&zije(c)&&paVud(c.i)===v):[]};
 
 /* ---------- SPOJENÍ ---------- */
-const menuData=m=>({v:PROT,i:MOJE_ID,n:S.name||'Hráč',l:S.lvl,k:Math.max(0,SKINS.findIndex(s=>s.id===S.skin)),j:Math.max(0,DANCES.findIndex(d=>d.id===S.dance)),m,p:PA.s,x:PA.odm,w:document.hidden?1:0,sk:null,t:null,z:null,H:null,q:null,o:null,b:null,T:null,r:null,a:null,e:null,d:null,f:null,N:null});
+const menuData=m=>({v:PROT,i:MOJE_ID,n:S.name||'Hráč',l:S.lvl,k:Math.max(0,SKINS.findIndex(s=>s.id===S.skin)),j:Math.max(0,DANCES.findIndex(d=>d.id===S.dance)),m,p:PA.v,g:paG().join(),y:S.set.tym|0,x:PA.odm,w:document.hidden?1:0,sk:null,t:null,z:null,H:null,q:null,o:null,b:null,T:null,r:null,a:null,e:null,D:null,f:null,N:null});
 function posliMenu(dt,m){if(!room)return;if((srT-=dt)<0){srT=.15;srovnejPartu()}if(!S.jm||(menT-=dt)>0)return;menT=.15;const p=menuData(m),k=JSON.stringify(p),ted=performance.now();if(k===menKl&&ted-menOd<2000)return;menKl=k;menOd=ted;p.c=++tep%1e6;vysli(p)}
-function srovnejPartu(){const ted=performance.now();
- for(const M of[PA.ne,PA.poz])for(const i of M){const c=lide.get(i);if(!c||c.p!==MOJE_ID)M.delete(i)}
- if(PA.odm&&lide.get(PA.odm)?.p!==MOJE_ID)PA.odm='';
- if(PA.s){const c=paC();if(!c){PA.bez||=ted;if(ted-PA.bez>(PA.ok?60000:5000))rozejdi(PA.n+' už tu není.')}
-  else{PA.bez=0;PA.n=c.n;PA.l=c.l;PA.k=c.k;PA.j=c.j;if(c.p===MOJE_ID){if(!PA.ok){PA.ok=1;S.set.rezim='on';S.set.tym=2;S.set.sit=1;save();SFX.pick();$('dva').classList.remove('on');zavriKam();if(mode==='volba')volba();else zmenMenu()}}
-   else if(PA.ok)rozejdi(PA.n+' už hraje bez tebe.');else if(ted-PA.od>1500&&c.x===MOJE_ID)rozejdi(c.n+' teď nechce.');else if(c.p&&ted-PA.od>800)rozejdi(c.n+' už má parťáka.');else if(ted-PA.od>300000)rozejdi(c.n+' neodpovídá.')}}
- const c=PA.ok?paC():null;
- if(mode==='play')PA.vmenu=0;else if(c){if(c.m===1){PA.vmenu=1;PA.od2=0}else if(PA.vmenu&&zije(c)){PA.od2||=ted;if(ted-PA.od2>35000)PA.vmenu=0;else if(roomStav==='ok'&&S.jm&&!document.hidden&&!document.body.classList.contains('uprava')&&!$('load').classList.contains('on')){PA.vmenu=0;PA.ved=c.i;zacni()}}}
+const paNovy=(i,ok)=>({i,n:'',l:1,k:0,j:0,ok,od:performance.now(),bez:0,vm:0,od2:0}),paZapis=(r,c)=>{r.n=c.n;r.l=c.l;r.k=c.k;r.j=c.j;return r};
+const paObnov=()=>{if(mode==='volba')volba();else zmenMenu()};
+function srovnejPartu(){const ted=performance.now(),zve=i=>!!lide.get(i)?.g.includes(MOJE_ID);
+ for(const M of[PA.ne,PA.poz])for(const i of M)if(!zve(i))M.delete(i);
+ if(PA.odm&&!zve(PA.odm))PA.odm='';
+ if(PA.v)srovnejClena(ted);else srovnejVudce(ted);
+ // někdo z party spustil hru: jdu s ním
+ if(mode==='play')for(const r of PA.C)r.vm=0;
+ else for(const r of paCl()){const c=lide.get(r.i);if(!c)continue;if(c.m===1){r.vm=1;r.od2=0}else if(r.vm&&zije(c)){r.od2||=ted;if(ted-r.od2>35000)r.vm=0;else if(roomStav==='ok'&&S.jm&&!document.hidden&&!document.body.classList.contains('uprava')&&!$('load').classList.contains('on')){for(const q of PA.C)q.vm=0;PA.ved=c.i;zacni();break}}}
  kresliDva()}
-function rozejdi(t){if(PA.s)PA.ne.add(PA.s);const byl=PA.ok;PA.s='';PA.ok=PA.vmenu=0;PA.bez=0;PA.ved='';PA.text=t||'';menT=0;if(byl&&t&&mode==='menu'&&!$('kam').classList.contains('on'))$('dva').classList.add('on');if(byl){S.set.tym=0;save();if(mode==='volba')volba()}zmenMenu();kresliDva()}
-function pozvi(i){const c=lide.get(i);if(!c)return;PA.s=i;PA.ok=0;PA.od=performance.now();PA.bez=0;PA.n=c.n;PA.text='';PA.ne.delete(i);if(PA.odm===i)PA.odm='';menT=srT=0;kresliDva()}
-const zveMe=()=>PA.ok||!S.jm||mode==='play'?null:[...lide.values()].find(c=>c.p===MOJE_ID&&c.m===1&&!PA.ne.has(c.i)&&!PA.poz.has(c.i)&&c.i!==PA.s&&!paPryc(c))||null;
+function srovnejVudce(ted){for(const r of[...PA.C]){const c=lide.get(r.i);if(!c){r.bez||=ted;if(ted-r.bez>(r.ok?60000:5000))vyrad(r,r.n+' už tu není.');continue}
+  r.bez=0;paZapis(r,c);const obe=c.g.includes(MOJE_ID)&&!PA.ne.has(c.i),jeho=paLide(c.i).length>1;
+  if(c.p===MOJE_ID){if(!r.ok){r.ok=1;paSpojeno()}}
+  else if(r.ok)vyrad(r,r.n+' už hraje bez tebe.');
+  // pozvali jsme se navzájem: vede ten, kdo už partu má, jinak ten s menším číslem
+  else if(obe&&!(PA.ok&&jeho)){if(!PA.ok&&(jeho||c.i<MOJE_ID)){paPrijmi(c.i);return}}
+  else if(ted-r.od>1500&&c.x===MOJE_ID)vyrad(r,c.n+' teď nechce.');
+  else if(ted-r.od>800&&(c.p||jeho))vyrad(r,c.n+' už má partu.');
+  else if(ted-r.od>300000)vyrad(r,c.n+' neodpovídá.')}}
+function srovnejClena(ted){const c=lide.get(PA.v);if(!c){PA.bez||=ted;if(ted-PA.bez>(PA.ok?60000:5000))rozejdi(PA.n+' už tu není.');return}
+ PA.bez=0;PA.n=c.n;if(!c.g.includes(MOJE_ID)){if(PA.ok||ted-PA.od>2500)rozejdi(c.n+' už hraje bez tebe.');return}
+ PA.C=[c.i,...c.g.filter(i=>i!==MOJE_ID&&i!==c.i&&(lide.has(i)?lide.get(i).p===c.i:paKdo(i)))].slice(0,PARTA_MAX-1).map(i=>{const r=paKdo(i)||paNovy(i,1),q=lide.get(i);return q?paZapis(r,q):r});
+ const t=clamp(Math.max(c.y,paPocet()),2,PARTA_MAX);if(!PA.ok){S.set.tym=t;paSpojeno()}else if(S.set.tym!==t){S.set.tym=t;save();paObnov()}}
+function paSpojeno(){PA.ok=1;const s=S.set;s.rezim='on';s.tym=Math.max(2,s.tym|0,paPocet());s.sit=1;save();SFX.pick();if(!PA.C.some(r=>!r.ok)){$('dva').classList.remove('on');zavriKam()}paObnov()}
+const paOkno=t=>{if(t&&mode==='menu'&&!$('kam').classList.contains('on'))$('dva').classList.add('on')};
+// vedoucí někoho pustí z party nebo zruší pozvánku
+function vyrad(r,t){const n=paPocet();PA.C=PA.C.filter(q=>q!==r);PA.text=t||'';menT=0;if(r.ok){const m=paPocet();if(S.set.tym<=n)S.set.tym=m>1?m:0;if(m<2){PA.ok=0;PA.ved=''}save();paOkno(t);if(mode==='volba')volba()}zmenMenu();kresliDva()}
+function rozejdi(t){if(PA.v)PA.ne.add(PA.v);const byl=PA.ok;PA.v='';PA.C=[];PA.ok=PA.bez=0;PA.ved='';PA.text=t||'';menT=0;if(byl){paOkno(t);S.set.tym=0;save();if(mode==='volba')volba()}zmenMenu();kresliDva()}
+function pozvi(i){const c=lide.get(i);if(!c||paKdo(i))return;if(!PA.ok&&c.g.includes(MOJE_ID)){paPrijmi(i);return}if(!muzuZvat())return;PA.C.push(paZapis(paNovy(i,0),c));PA.text='';menT=srT=0;kresliDva()}
+function paPrijmi(i){const c=lide.get(i);if(!c||PA.ok)return;PA.C=[];PA.v=i;PA.n=c.n;PA.od=performance.now();PA.bez=0;PA.text='';PA.ne.delete(i);if(PA.odm===i)PA.odm='';menT=srT=0;kresliDva()}
+const kdoZve=()=>PA.ok||PA.v||!S.jm?[]:[...lide.values()].filter(c=>c.m===1&&c.g.includes(MOJE_ID)&&!PA.ne.has(c.i)&&!paKdo(c.i)&&!paPryc(c)),zveMe=()=>mode==='play'?null:kdoZve().find(c=>!PA.poz.has(c.i))||null;
 
 /* ---------- OKNA ---------- */
 const vMenu=()=>[...lide.values()].filter(c=>(c.m||c.a)&&!paPryc(c)).sort((a,b)=>(a.m===1?0:1)-(b.m===1?0:1)||a.n.localeCompare(b.n,'cs')).slice(0,30);
-function kresliDva(){const z=zveMe(),b=$('pozv').classList.contains('on');if(z){if($('pozT').dataset.i!==z.i){$('pozT').dataset.i=z.i;$('pozT').textContent=z.n+' tě zve do dvojice'}if(!b){$('pozv').classList.add('on');SFX.pick()}}else if(b){$('pozv').classList.remove('on');$('pozT').dataset.i=''}
- kresliKam(); if(mode==='menu')cedulky();if(!$('dva').classList.contains('on')){dvaK='';return}
- const L=vMenu(),ja=PA.ok?PA.n:S.set.tym===2?'bot':'',k=JSON.stringify([roomStav,PA.s,PA.ok,PA.text,ja,L.map(c=>[c.i,c.n,c.l,c.m,c.p])]);if(k===dvaK)return;dvaK=k;
- $('dvaT').textContent=PA.text||(PA.ok?`Hraješ ve dvou, tvůj parťák je ${PA.n}. Když jeden z vás dá Do boje, půjdete oba.`:!sitZap()?'Vezmi si k sobě bota. Jestli chceš hrát s kamarádem, zapni si kamarády ikonkou vedle Nastavení.':roomStav==='nejde'?'Připojení se nepovedlo. Zatím si můžeš vzít bota.':roomStav!=='ok'?'Hledám ostatní hráče…':L.length?'Koho si vezmeš k sobě?':'Žádný kamarád teď nemá hru otevřenou. Přidáš ho ikonkou kamarádů vedle Nastavení. Zatím si můžeš vzít bota.');
- const U=$('dvaL');U.textContent='';if(!PA.ok)for(const c of L){const li=document.createElement('li'),s=document.createElement('span'),n=document.createElement('b'),t=document.createElement('small'),moje=c.i===PA.s,volny=c.m===1&&!(c.p&&c.p!==MOJE_ID);n.textContent=c.n;t.textContent=moje?'čekám na odpověď':volny?'level '+c.l:c.m===1?'už má parťáka':'právě hraje';s.append(n,t);li.append(s);if(moje||volny){const q=document.createElement('button');q.className='btn'+(moje?' dark':'');q.textContent=moje?'Zrušit':'Pozvat';q.onclick=()=>{if(moje)rozejdi('');else pozvi(c.i);SFX.klik()};li.append(q)}U.append(li)}
- $('dvaB').hidden=ja==='bot';$('dvaS').hidden=!ja}
+const tymVel=()=>S.set.tym>=2?Math.min(PARTA_MAX,S.set.tym):1,sBoty=()=>tymVel()>paPocet();
+function kresliDva(){const z=zveMe(),b=$('pozv').classList.contains('on');if(z){if($('pozT').dataset.i!==z.i){$('pozT').dataset.i=z.i;$('pozT').textContent=z.n+' tě zve do party'}if(!b){$('pozv').classList.add('on');SFX.pick()}}else if(b){$('pozv').classList.remove('on');$('pozT').dataset.i=''}
+ kresliKam();if(mode==='menu')cedulky();if(!$('dva').classList.contains('on')){dvaK='';return}
+ const V=vMenu(),L=[...paCl().map(r=>({i:r.i,n:r.n,l:r.l,r})),...V.filter(c=>!paKdo(c.i)?.ok).map(c=>({i:c.i,n:c.n,l:c.l,r:paKdo(c.i),c}))],zv=muzuZvat(),k=JSON.stringify([roomStav,PA.v,PA.n,PA.ok,PA.text,tymVel(),zv,L.map(q=>[q.i,q.n,q.l,q.r?.ok,q.c?.m,q.c&&paVud(q.i)])]);if(k===dvaK)return;dvaK=k;
+ $('dvaT').textContent=PA.text||(PA.ok?(PA.v?`Partu vede ${PA.n}.`:zv?'Můžeš pozvat další, vejdete se čtyři.':'Parta je plná.')+' Když jeden z vás dá Do boje, půjdete všichni.':!sitZap()?'Vezmi si k sobě bota. Jestli chceš hrát s kamarádem, zapni si kamarády ikonkou vedle Nastavení.':roomStav==='nejde'?'Připojení se nepovedlo. Zatím si můžeš vzít bota.':roomStav!=='ok'?'Hledám ostatní hráče…':L.length?'Koho si vezmeš k sobě? Vejdete se čtyři.':'Žádný kamarád teď nemá hru otevřenou. Přidáš ho ikonkou kamarádů vedle Nastavení. Zatím si můžeš vzít bota.');
+ const U=$('dvaL');U.textContent='';for(const q of L){if(PA.v&&!q.r)continue;const li=document.createElement('li'),s=document.createElement('span'),n=document.createElement('b'),t=document.createElement('small'),volny=q.c?.m===1&&!paVud(q.i),bt=PA.v?'':q.r?q.r.ok?'Odebrat':'Zrušit':volny&&zv?'Pozvat':'';n.textContent=q.n;t.textContent=q.r?q.r.ok?q.i===PA.v?'vede partu':'v tvojí partě':'čekám na odpověď':volny?'level '+q.l:q.c.m===1?'už má partu':'právě hraje';s.append(n,t);li.append(s);if(bt){const e=document.createElement('button');e.className='btn'+(q.r?' dark':'');e.textContent=bt;e.onclick=()=>{const r=paKdo(q.i);if(r)vyrad(r,'');else pozvi(q.i);SFX.klik()};li.append(e)}U.append(li)}
+ $('dvaB').hidden=!!PA.v||tymVel()>=PARTA_MAX;$('dvaS').hidden=!PA.ok&&tymVel()<2;$('dvaS').textContent=PA.ok?PA.v?'Odejít z party':'Rozpustit partu':'Hrát bez parťáka'}
 function otevriDva(){PA.text='';dvaK='';$('dva').classList.add('on');if(roomStav==='nejde')roomStav='nic';pripoj();kresliDva()}
-$('plus').onclick=$('pLab').onclick=otevriDva;$('dvaX').onclick=()=>$('dva').classList.remove('on');
-$('dvaB').onclick=()=>{if(PA.s)rozejdi('');S.set.tym=2;save();SFX.pick();$('dva').classList.remove('on');zmenMenu()};
-$('dvaS').onclick=()=>{if(PA.s)rozejdi('');S.set.tym=0;save();$('dva').classList.remove('on');zmenMenu()};
-$('pozA').onclick=()=>{const c=zveMe();if(c)pozvi(c.i);kresliDva()};$('pozP').onclick=()=>{const c=zveMe();if(c)PA.poz.add(c.i);SFX.klik();kresliDva()};$('pozN').onclick=()=>{const c=zveMe();if(c){PA.ne.add(c.i);PA.odm=c.i;menT=0}kresliDva()};
+$('plus').onclick=otevriDva;const pLaby=['pLab','pLab1','pLab2'].map($);for(const e of pLaby)e.onclick=otevriDva;$('dvaX').onclick=()=>$('dva').classList.remove('on');
+$('dvaB').onclick=()=>{S.set.tym=Math.min(PARTA_MAX,Math.max(tymVel(),paPocet())+1);save();menT=0;SFX.pick();$('dva').classList.remove('on');zmenMenu()};
+$('dvaS').onclick=()=>{rozejdi('');S.set.tym=0;save();$('dva').classList.remove('on');zmenMenu()};
+$('pozA').onclick=()=>{const c=zveMe();if(c)paPrijmi(c.i);kresliDva()};$('pozP').onclick=()=>{const c=zveMe();if(c)PA.poz.add(c.i);SFX.klik();kresliDva()};$('pozN').onclick=()=>{const c=zveMe();if(c){PA.ne.add(c.i);PA.odm=c.i;menT=0}kresliDva()};
 
 /* ---------- POSTAVY VEDLE SEBE ---------- */
-const veDvou=()=>PA.ok||S.set.tym===2,PAR_BOT=35;
-function parSkin(){return PA.ok?SKINS[PA.k]||SKINS[0]:skinBota(0,PAR_BOT)}
-function uklidPar(){if(parCh){uklid(parCh);parCh=null}parKl=''}
+// kdo stojí v menu vedle mě: napřed lidé, zbytek týmu jsou boti
+function vedleMe(){const L=paCl().map(r=>({r,n:r.n,sk:SKINS[r.k]||SKINS[0],d:(DANCES[r.j]||DANCES[0]).id}));for(let b=0;L.length<tymVel()-1;b++)L.push({n:jmenoBota(b),sk:skinBota(b,PAR_LVL[b]),d:DANCES[b*2%DANCES.length].id});return L}
+const MISTA_MENU=[[0],[-.82,.82],[.1,-1.2,1.4],[-.3,.85,-1.4,1.95]];
+let parCh=[],menuN=0;
+function uklidPar(){for(const p of parCh)uklid(p);parCh=[]}
 function zmenMenu(){if(mode==='menu')cedulky()}
-let menuX=0;
-function cedulky(){const d=veDvou(),c=paC();$('menu').classList.toggle('dva',!!d);$('plus').hidden=!!d;$('pLab').hidden=!d;const t=!d&&PA.s&&!PA.ok?'Zvu: '+PA.n:'+ Parťák';if($('plus').textContent!==t)$('plus').textContent=t;if(!d)return;
- const n=PA.ok?PA.n:jmenoBota(0),s=!PA.ok?'bot':paPryc(c)?'na chvíli pryč':paHraje(c)?'ještě hraje':'level '+PA.l;if($('pLn').textContent!==n)$('pLn').textContent=n;if($('pLs').textContent!==s)$('pLs').textContent=s}
-// obě postavy v menu; v obchodě stojí hráč sám
-function postavyMenu(dt){const d=veDvou()&&mode!=='shop',x=d?(W0>=760?.82:.68):0;menuX=dt?lerp(menuX,x,Math.min(1,dt*9)):x;const na=(r,x)=>{const y=hAt(x,0);r.root.position.set(x,floorAt(x,0,Math.max(y,menuY)+.4),0)};na(menuCh,-menuX);
- if(!d){uklidPar();return}const sk=parSkin(),kl=sk.id;if(kl!==parKl||!parCh){uklidPar();parCh=person(sk);parKl=kl;parCh.root.rotation.y=-.12;scene.add(parCh.root)}na(parCh,menuX);dance(parCh,PA.ok?(DANCES[PA.j]||DANCES[0]).id:DANCES[0].id,time+.35)}
+function cedulky(){const L=vedleMe(),n=L.length,m=$('menu').classList;m.toggle('dva',n>0);m.toggle('vic',n>1);$('plus').hidden=n>=PARTA_MAX-1||!!PA.v;const zvu=PA.C.find(r=>!r.ok),t=n?'+':zvu?'Zvu: '+zvu.n:'+ Parťák';if($('plus').textContent!==t)$('plus').textContent=t;$('plus').classList.toggle('maly',n>0);
+ pLaby.forEach((e,i)=>{const q=L[i];e.hidden=!q;if(!q)return;const c=q.r&&lide.get(q.r.i),s=!q.r?'bot':paPryc(c)?'na chvíli pryč':paHraje(c)?'ještě hraje':'level '+q.r.l,[a,b]=e.children;if(a.textContent!==q.n)a.textContent=q.n;if(b.textContent!==s)b.textContent=s})}
+// v obchodě stojí hráč sám
+function postavyMenu(dt){const L=mode!=='shop'?vedleMe():[],M=MISTA_MENU[L.length],s=W0>=760?1:.83,o=W0<760&&W0>=500&&L.length===3?.38:0,k=dt?Math.min(1,dt*9):1;menuN=lerp(menuN,L.length,k);const na=(p,x,z)=>{p.mx=p.mx===undefined?x:lerp(p.mx,x,k);const y=hAt(p.mx,z);p.root.position.set(p.mx,floorAt(p.mx,z,Math.max(y,menuY)+.4),z)};na(menuCh,M[0]*s+o,0);
+ while(parCh.length>L.length)uklid(parCh.pop());
+ L.forEach((q,i)=>{if(parCh[i]?.sk.id!==q.sk.id){if(parCh[i])uklid(parCh[i]);const p=parCh[i]=person(q.sk);p.root.rotation.y=M[i+1]>0?-.12:.12;scene.add(p.root)}const p=parCh[i];na(p,M[i+1]*s+o,L.length>1&&(L.length<3||i)?-.45:0);dance(p,q.d,time+.35*(i+1))})}

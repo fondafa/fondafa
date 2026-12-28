@@ -1,7 +1,7 @@
 {
  "name": "Fondafa",
  "short_name": "Fondafa",
- "description": "Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, s parťákem nebo s kamarády.",
+ "description": "Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám, ve dvou, ve třech nebo ve čtyřech s kamarády.",
  "lang": "cs",
  "start_url": "./",
  "scope": "./",

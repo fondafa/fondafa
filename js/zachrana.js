@@ -1,11 +1,11 @@
 'use strict';
-/* Záchrana ve dvou: kdo padne, vysype věci a zůstane ležet. Parťák ho zvedne lékárnou, nebo ho vezme na záda a odnese do bezpečí.
-   Konec je to teprve ve chvíli, kdy padne i parťák. */
+/* Záchrana v týmu: kdo padne, vysype věci a zůstane ležet. Parťák ho zvedne lékárnou, nebo ho vezme na záda a odnese do bezpečí.
+   Konec je to teprve ve chvíli, kdy nestojí nikdo z týmu. */
 const ZV_CAS=3,ZV_HP=50,ZV_DAL=2.4;
 let zvedam=null;
-const muzeLezet=q=>{const p=jeDvoj()&&!G.stav?partak(q):null;return!!p&&!p.dead},parSila=e=>{const p=partak(e);return p&&!p.dead?p:null};
+const parSila=e=>partaci(e).some(p=>!p.dead),muzeLezet=q=>!G.stav&&parSila(q);
 // parťák, který leží a dá se zvednout
-const lezParta=(e=me)=>{const p=e&&!e.dead?partak(e):null;return p&&p.dead&&p.lez&&performance.now()-(p.zvT||-1e4)>2500?p:null};
+const lezParta=(e=me)=>e&&!e.dead?blizsi(e,partaci(e).filter(p=>p.dead&&p.lez&&performance.now()-(p.zvT||-1e4)>2500)):null;
 function zvedni(q,kdo){q.dead=0;q.deadT=0;q.lez=0;q.nesen=null;q.zmiz=0;q.hp=ZV_HP;q.stit=0;q.inv=2;q.hurtT=9;q.zle=null;q.vx=q.vy=q.vz=0;q.dr=q.drp=0;q.bat=novyBat();srovnejRuku(q);if(q.bot)q.ai=novaHlava();
  for(let i=0;i<14;i++)castice(q.x+rnd(-.5,.5),q.y+rnd(.1,.6),q.z+rnd(-.5,.5),0,rnd(.8,2),0,rnd(.6,1.1),.09,0,0,.5,[.45,1,.6],1,1);
  if(q.me){document.body.classList.remove('mrtvy');divam=null;q.ky=q.y;q.sraz=null;$('konec').classList.remove('on');toast('Parťák tě postavil na nohy!','lvl2');SFX.lek(.8);listaK='';lock()}rank()}
@@ -24,7 +24,7 @@ function krokZachrany(dt){for(const e of ents){e.bylN=e.nesen;e.nesen=null}
   if(!e.nesen){if(e.bylN){const x=e.x-Math.sin(e.yaw)*.8,z=e.z-Math.cos(e.yaw)*.8;if(naMiste(x,z,e.y+.1)){e.x=x;e.z=z}}else if(!mojeRizeni(e)&&e.cx!==undefined&&Math.hypot(e.cx-e.x,e.cz-e.z)<9){const k=Math.min(1,dt*4);e.x+=(e.cx-e.x)*k;e.z+=(e.cz-e.z)*k}
    const f=Math.max(floorAt(e.x,e.z,e.y+.5),MP.voda!==undefined?MP.voda-.14:-1e9);e.y=e.y>f?Math.max(f,e.y-dt*10):f}
   if(mojeRizeni(e)&&!parSila(e)){if(e.me)konecMuj(1);else e.lez=0}}
- if(!zvedam)return;const q=zvedam.q;if(me.dead||me.nese||lezParta()!==q||q.nesen||!me.bat.l||Math.hypot(me.x-zvedam.x,me.z-zvedam.z)>1.1){prestanZvedat();return}
+ if(!zvedam)return;const q=zvedam.q;if(me.dead||me.nese||!q.dead||!q.lez||!spolu(me,q)||q.nesen||!me.bat.l||Math.hypot(me.x-zvedam.x,me.z-zvedam.z)>1.1){prestanZvedat();return}
  zvedam.t+=dt;if(zvedam.t<ZV_CAS)return;me.bat.l--;listaK='';prestanZvedat();zvedniKoho(me,q)}
 
 /* ---------- BOT ZACHRAŇUJE ---------- */
@@ -37,8 +37,8 @@ function krokZvedaniBot(e,dt){const a=e.ai,q=a.co;if(a.typ!=='zved'||a.tg||!q||!
  a.zv=(a.zv||0)+dt;e.dr=1;e.yaw+=clamp(uhel(Math.atan2(q.x-e.x,q.z-e.z)-e.yaw),-dt*6,dt*6);if(a.zv<ZV_CAS)return;a.zv=0;a.omT=undefined;e.dr=0;a.typ='';e.bat.l--;zvedniKoho(e,q)}
 
 /* ---------- CO VIDÍ TEN, KDO LEŽÍ ---------- */
-function lezText(){const p=partakZije();return!p?'Konec hry':me.nesen?p.name+' tě nese na zádech.':p.zveda||p.ai?.zv>0?p.name+' tě zvedá…':'Ležíš. Parťák tě může zvednout lékárnou.'}
-$('divD').onclick=()=>{if(me?.dead&&me.lez)divam=divam?null:partakZije();else dalsiDivany()};
+function lezText(){const L=partaciZiji(),p=L.find(p=>p.zveda||p.ai?.zv>0);return!L.length?'Konec hry':me.nesen?me.nesen.name+' tě nese na zádech.':p?p.name+' tě zvedá…':'Ležíš. Parťák tě může zvednout lékárnou.'}
+$('divD').onclick=()=>{if(me?.dead&&me.lez){const L=[null,...partaciZiji()];divam=L[(L.indexOf(divam)+1)%L.length]}else dalsiDivany()};
 $('divV').onclick=()=>{if(me?.dead&&me.lez){konecMuj(1)}else konecKarta()};
 $('bZad').addEventListener('click',e=>e.preventDefault());
 // póza na zádech: visí za parťákem, ruce přes jeho ramena, nohy kolem pasu
