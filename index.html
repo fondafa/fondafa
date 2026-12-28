@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Fondafa – česká 3D střílečka zdarma v prohlížeči</title>
+<meta name="description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům.">
+<meta property="og:title" content="Fondafa"><meta property="og:description" content="Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům."><meta property="og:type" content="website"><meta property="og:url" content="https://kapounlukas-glitch.github.io/fondafa/"><meta property="og:image" content="https://kapounlukas-glitch.github.io/fondafa/ikona-512.png"><link rel="canonical" href="https://kapounlukas-glitch.github.io/fondafa/">
+<meta name="application-name" content="Fondafa"><meta name="theme-color" content="#241610">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/hra.css">
+</head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a kruh, který se zmenšuje. Hraje se na mobilu i na počítači, sám nebo s parťákem proti botům. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
+<canvas id="c" aria-label="Herní plocha"></canvas>
+<div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
+
+<section class="scr" id="menu" aria-label="Hlavní menu"><h1 class="big">Fondafa</h1><p id="vyhry"><b class="big" id="jmN"></b><b class="big" id="vyhN"></b><span id="vyhM"></span></p><button class="btn dark" id="plus">+ Parťák</button><button id="pLab" aria-label="Parťák" hidden><b class="big" id="pLn"></b><span id="pLs"></span></button><div class="low">
+<div id="dnes"><div id="dnesM"></div><ul id="ukoly" aria-label="Denní úkoly"></ul></div>
+<button class="btn red" id="play">Hrát</button>
+<div class="two"><button class="btn" id="goZeb">Žebříček</button><button class="btn" id="goShop">Obchod</button><button class="btn" id="goKam" aria-label="Kamarádi"><svg viewBox="0 0 32 24" width="30" height="23" fill="currentColor" aria-hidden="true"><circle cx="11.5" cy="7" r="5"/><path d="M1.5 23c0-6 4-9.500 10-9.500s10 3.500 10 9.500z"/><path d="M19 11.600a4.600 4.600 0 1 0-1-8.900 7.200 7.200 0 0 1 1 8.900zM20.600 13.400c2.300 1.700 3.700 4.700 3.700 8.600h6.200c0-5.300-3.600-8.700-9.900-8.600z"/></svg><i id="kamB"></i></button><button class="btn" id="goSet">Nastavení</button></div></div></section>
+
+<section class="scr" id="volba"><div class="sheet"><div class="tabs"><h2 class="big">Nová hra</h2><button class="btn red x" id="volX">Zpět</button></div>
+<div class="seg" role="group" aria-label="Jak chceš hrát"><button class="btn" id="vOff">Offline</button><button class="btn" id="vOn">Online</button></div>
+<div class="seg" id="vTym" role="group" aria-label="S kým hraješ"><button class="btn" data-t="0">Sám</button><button class="btn" data-t="2">Ve dvou</button><button class="btn" data-t="1">Všichni spolu</button></div>
+<p class="hlp" id="vStav" aria-live="polite"></p>
+<div id="vMapR"><canvas id="vMapa" width="480" height="480" aria-label="Mapa, klepnutím vybereš místo startu"></canvas><div><b id="vMapN"></b><p class="hlp" id="vMapT"></p><button class="btn dark mini" id="vNah" hidden>Náhodné místo</button></div></div>
+<fieldset id="vNast"><label class="row" id="vRMa">Mapa<select id="vMa"></select></label>
+<label class="row">Obtížnost botů<select id="vDi"><option value="0">Lehká</option><option value="1">Normální</option><option value="2">Těžká</option></select></label></fieldset>
+<button class="btn red" id="vStart">Do boje</button></div></section>
+
+<section class="scr" id="shop"><div class="sheet"><div class="tabs" role="tablist"><button class="btn" role="tab" id="tSkin">Skiny</button><button class="btn" role="tab" id="tDance">Tanečky</button><button class="btn red x" id="shopX">Zpět</button></div><div id="items"></div><button class="btn red" id="buy"></button></div></section>
+
+<section class="scr" id="hud"><div id="boure"></div><div id="scope"></div><div id="hurt"></div><div id="smer"></div><div id="cross"></div>
+<div id="parta" hidden><span></span><i class="s"><b></b></i><i><b></b></i></div>
+<div id="feed"></div>
+<div id="side"><button class="btn dark" id="pau">Pauza</button><button id="mbox" aria-label="Otevřít batoh a mapu"><canvas id="mapa" width="236" height="236"></canvas><span id="misto"></span></button><div id="rbox"><div id="pocty"><span><b id="zbyva">0</b> živých</span><span><b id="zabito">0</b> zabití</span></div><div id="casK"></div><div id="hled"></div></div></div>
+<div id="kroky" aria-live="polite" hidden><b id="krN"></b><span id="krT"></span><i id="krS" aria-hidden="true">▲</i></div>
+<div id="toast" aria-live="polite" class="big"></div><div id="fls" class="big"></div>
+<div id="nab"><i id="nabK"></i><span id="nabT"></span><u id="nabP"></u></div>
+<div id="stick"><i></i></div>
+<button class="tb" id="bDance">Tanec</button><button class="tb" id="bBag">Batoh</button><button class="tb" id="bAim">Mířit</button><button class="tb" id="bJump">Skok</button><button class="tb" id="bDrep">Skrčit</button><button class="tb" id="bUse"></button><button class="tb" id="bZad">Na záda</button><button class="tb big" id="bFire">Útok</button>
+<div id="bot"><div id="wN"></div><div class="pruh" id="st"><i></i><span></span></div><div class="pruh" id="hp"><i></i><span></span></div><div id="sloty"></div></div>
+<div id="divak"><span id="divT"></span><button class="btn" id="divD">Další hráč</button><button class="btn red" id="divV">Výsledek</button></div>
+<div id="upr"><p>Přetáhni tlačítka, kam chceš.</p><button class="btn" id="uprV">Výchozí</button><button class="btn red" id="uprH">Hotovo</button></div></section>
+
+<section class="scr mid" id="batoh"><div class="box siroky"><div class="tabs"><h2 class="big">Batoh a mapa</h2><button class="btn red x" id="batX">Zpět</button></div><div class="dvoj"><canvas id="vmapa" width="640" height="640" aria-label="Velká mapa, klepnutím přidáš značku"></canvas><div id="inv"></div></div></div></section>
+
+<section class="scr mid" id="pause"><div class="box"><h2 class="big">Pauza</h2><p id="pT"></p><button class="btn red" id="cont">Pokračovat</button><button class="btn" id="pZn">Začít hru znovu</button><button class="btn" id="pSet">Nastavení</button><button class="btn" id="quit">Do hlavního menu</button><p class="hlp" id="hlp2"></p></div></section>
+
+<section class="scr" id="konec"><div class="box"><h2 class="big" id="kT"></h2><p id="kP"></p><dl id="kS"></dl><p id="kO" class="big"></p><div id="kC"><span id="kCt"></span><span class="bar"><i id="kCb"></i></span></div><button class="btn red" id="kDal">Další hra</button><div class="two"><button class="btn" id="kDiv">Dívat se</button><button class="btn" id="kMenu">Menu</button></div></div></section>
+
+<section class="scr" id="settings"><div class="sheet"><div class="tabs"><h2 class="big">Nastavení</h2><button class="btn red x" id="setX">Zpět</button></div>
+<div class="seg4" role="tablist"><button class="btn" role="tab" data-n="hra">Hra</button><button class="btn" role="tab" data-n="klav">Počítač</button><button class="btn" role="tab" data-n="pad">Ovladač</button><button class="btn" role="tab" data-n="dot">Dotyk</button></div>
+<div class="pan" id="n-hra"><div class="row"><span>Tvoje jméno</span><b id="sName"></b></div>
+<label class="row">Hlasitost<input type="range" id="sVol" min="0" max="100" step="5"></label>
+<label class="row">Grafika<select id="sGfx"><option value="1">Pěkná</option><option value="0">Rychlá</option></select></label>
+<label class="row">Pomoc s mířením<select id="sPom"><option value="1">Zapnutá (dotyk a ovladač)</option><option value="0">Vypnutá</option></select></label>
+<label class="row">Skrčení<select id="sDrz"><option value="0">Klepnout: skrčit, vstát</option><option value="1">Držet tlačítko</option></select></label><label class="row" id="radCel">Celá obrazovka<select id="sCel"><option value="0">Vypnutá</option><option value="1">Zapnutá při hře</option></select></label><p class="hlp" id="hlp"></p><button class="btn dark" id="odU">Ukázat první kroky</button><button class="btn dark" id="odZ">Začít od začátku</button></div>
+<div class="pan" id="n-klav"><label class="row">Citlivost myši<input type="range" id="sSen" min="20" max="250" step="5"></label>
+<label class="row">Citlivost při zamíření<input type="range" id="sSeM" min="20" max="150" step="5"></label>
+<label class="row">Zamíření<select id="sTog"><option value="0">Držet tlačítko</option><option value="1">Přepínat stiskem</option></select></label>
+<p class="hlp">Klepni na klávesu a stiskni novou. Jde použít i tlačítka myši a kolečko.</p><div id="mapK"></div><button class="btn dark" id="resK">Vrátit výchozí klávesy</button></div>
+<div class="pan" id="n-pad"><p class="hlp" id="padS" aria-live="polite"></p><div class="seg" id="padV"></div>
+<label class="row">Citlivost otáčení<input type="range" id="sPSe" min="30" max="250" step="5"></label>
+<label class="row">Mrtvá zóna páček<input type="range" id="sPMr" min="4" max="40" step="2"></label>
+<label class="row">Svislé míření<select id="sPY"><option value="0">Normální</option><option value="1">Obrácené</option></select></label>
+<label class="row">Vibrace<select id="sPVi"><option value="1">Zapnuté</option><option value="0">Vypnuté</option></select></label>
+<p class="hlp">Klepni na tlačítko a stiskni nové na ovladači.</p><div id="mapP"></div></div>
+<div class="pan" id="n-dot"><label class="row">Citlivost prstu<input type="range" id="sDSe" min="30" max="250" step="5"></label>
+<label class="row">Velikost tlačítek<input type="range" id="sDVe" min="70" max="140" step="5"></label>
+<label class="row">Strany<select id="sDSt"><option value="0">Chůze vlevo, útok vpravo</option><option value="1">Chůze vpravo, útok vlevo</option></select></label>
+<button class="btn" id="uprav">Rozmístit tlačítka</button><p class="hlp">Levý palec chodí, pravý míří. Když páčku vytlačíš úplně dopředu, sprintuješ. Zbraně, jablko a lékárničku použiješ klepnutím dole.</p></div></div></section>
+
+<section class="scr mid" id="znovu" role="alertdialog" aria-labelledby="znH"><div class="box"><h2 class="big" id="znH">Začít od začátku?</h2><p>Smaže se level, peníze, koupené skiny a tanečky i počet výher. Vrátit se to nedá. Jméno a nastavení ti zůstanou.</p><button class="btn red" id="znAno">Smazat a začít znovu</button><button class="btn" id="znNe">Nechat, jak to je</button></div></section>
+
+<section class="scr mid" id="dva" role="dialog" aria-labelledby="dvaH"><div class="box"><h2 class="big" id="dvaH">Parťák</h2><p id="dvaT" aria-live="polite"></p><ul id="dvaL"></ul><button class="btn" id="dvaB">Vzít si bota</button><button class="btn" id="dvaS">Hrát bez parťáka</button><button class="btn red" id="dvaX">Zpět</button></div></section>
+
+<section class="scr mid" id="pozv" role="alertdialog" aria-labelledby="pozT"><div class="box"><h2 class="big" id="pozT"></h2><p>Budete v menu stát vedle sebe a do boje půjdete spolu.</p><button class="btn red" id="pozA">Přidat se</button><button class="btn" id="pozN">Teď ne</button></div></section>
+
+<section class="scr mid" id="jmeno" role="dialog" aria-labelledby="jmH"><div class="box"><h2 class="big" id="jmH">Jak se jmenuješ?</h2><p>Tak se budeš jmenovat ve hře. Pak už to nejde změnit. Příjmení sem nepiš.</p><input id="jmI" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Tvoje jméno" placeholder="Tvoje jméno"><p id="jmS" aria-live="polite"></p><button class="btn red" id="jmOk" disabled>Připojuji se…</button></div></section>
+
+<div id="otocit" aria-hidden="true"><i></i>Otoč telefon na ležato</div>
+
+<section class="scr mid" id="zeb" role="dialog" aria-labelledby="zebH"><div class="box"><h2 class="big" id="zebH">Žebříček</h2><p id="zebP" aria-live="polite"></p><ol id="zebL"></ol><button class="btn red x" id="zebX">Zpět</button></div></section>
+
+<section class="scr mid" id="kam" role="dialog" aria-labelledby="kamH"><div class="box"><div class="tabs"><h2 class="big" id="kamH">Kamarádi</h2><button class="btn red x" id="kamX">Zpět</button></div><p id="kamP" aria-live="polite"></p><ul id="kamL"></ul><button class="btn" id="kamA">Přidat podle jména</button></div></section>
+
+<section class="scr mid" id="kamN" role="dialog" aria-labelledby="kamNH"><div class="box"><h2 class="big" id="kamNH">Přidat kamaráda</h2><p>Napiš jméno, které má kamarád ve hře nad postavou.</p><input id="kamI" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Jméno kamaráda"><p id="kamS" aria-live="polite"></p><button class="btn red" id="kamO">Přidat</button><button class="btn x" id="kamZ">Zpět</button></div></section>
+
+<section class="scr mid" id="vyb" role="dialog" aria-labelledby="vybH"><div class="box"><h2 class="big" id="vybH"></h2><div id="vybL"></div></div></section>
+
+<section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
+
+<script src="js/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/zvuk.js"></script>
+<script src="js/textury.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/postavy.js"></script>
+<script src="js/zapad.js"></script>
+<script src="js/dzungle.js"></script>
+<script src="js/mesto.js"></script>
+<script src="js/efekty.js"></script>
+<script src="js/veci.js"></script>
+<script src="js/kolo.js"></script>
+<script src="js/boje.js"></script>
+<script src="js/online.js"></script>
+<script src="js/jmena.js"></script>
+<script src="js/parta.js"></script>
+<script src="js/zachrana.js"></script>
+<script src="js/cesta.js"></script>
+<script src="js/kamaradi.js"></script>
+<script src="js/ovladani.js"></script>
+<script src="js/hra.js"></script>
+</body></html>

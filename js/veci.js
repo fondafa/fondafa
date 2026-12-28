@@ -1,0 +1,76 @@
+'use strict';
+/* Truhly, věci na zemi a batoh: 3 zbraně, jablka, lékárničky a jeden artefakt. */
+const novyBat=()=>({z:[null,null,null],j:0,l:0,a:null,s:-1});
+const zbran=e=>e.bat.s>=0?e.bat.z[e.bat.s]:null,maArte=(e,a)=>e.bat.a===a;
+function srovnejRuku(e){const z=zbran(e);e.cur=z?z.k:'ruce';e.q=z&&z.k!=='granat'?z.q:1}
+function vyber(e,s){if(s>=0&&!e.bat.z[s]||e.bat.s===s&&s>=0)return;e.bat.s=s;srovnejRuku(e);e.cd=Math.max(e.cd,.22);prerus(e);if(e.me){mirim=0;SFX.klik();listaK=''}}
+const nejSlot=e=>e.bat.z.reduce((b,v,i)=>cenaZbrane(v)>(b<0?0:cenaZbrane(e.bat.z[b]))?i:b,-1);
+// kolik z věci se vejde do batohu bez vyhazování; vrátí, kolik zbylo
+function dej(e,v){const b=e.bat;
+ if(v.k==='jablko'){const n=Math.min(v.n,MAX_JABLEK-b.j);b.j+=n;return v.n-n}
+ if(v.k==='lekarna'){const n=Math.min(v.n,MAX_LEKAREN-b.l);b.l+=n;return v.n-n}
+ if(ARTE[v.k]){if(b.a)return v.n;b.a=v.k;return 0}
+ let n=v.n;if(v.k==='granat')for(const z of b.z)if(z?.k==='granat'){const d=Math.min(n,MAX_GRANATU-z.n);z.n+=d;n-=d}if(!n)return 0;
+ const i=b.z.indexOf(null);if(i<0)return n;b.z[i]={k:v.k,q:v.q,n:v.k==='granat'?Math.min(n,MAX_GRANATU):1};if(b.s<0){b.s=i;srovnejRuku(e)}return 0}
+const vejde=(e,v)=>{const b=e.bat;return v.k==='jablko'?b.j<MAX_JABLEK:v.k==='lekarna'?b.l<MAX_LEKAREN:ARTE[v.k]?!b.a:b.z.includes(null)||v.k==='granat'&&b.z.some(z=>z?.k==='granat'&&z.n<MAX_GRANATU)};
+
+/* ---------- LÉČENÍ ---------- */
+const prerus=e=>{e.uziva=null;e.uzT=0};
+const plny=(e,k)=>k==='jablko'?e.stit>=100:e.hp>=100;
+function pouzij(e,k){if(e.dead||e.uziva===k)return;const m=k==='jablko'?e.bat.j:e.bat.l;if(!m||plny(e,k)){if(e.me)toast(!m?(k==='jablko'?'Nemáš žádné jablko.':'Nemáš žádnou lékárničku.'):k==='jablko'?'Štít už máš plný.':'Životy už máš plné.');return}e.uziva=k;e.uzT=0;e.dance=0;if(e.me)mirim=0;zvuk(k==='jablko'?'jablko':'krok',e.me?.6:hlasit(e.x,e.z)*.4)}
+function krokLeceni(e,dt){if(!e.uziva)return;const k=e.uziva,z=e.uzT;e.uzT+=dt;if(k==='jablko'&&(z/.36|0)!==(e.uzT/.36|0))zvuk('jablko',e.me?.6:hlasit(e.x,e.z)*.4);if(e.uzT<LEKY[k].cas)return;
+ if(k==='jablko'){e.bat.j--;e.stit=Math.min(100,e.stit+JABLKO_STIT);if(e.me){SFX.stit(.7);float(e.x,e.y+2,e.z,'+'+JABLKO_STIT+' štít','#7ff0e2')}}
+ else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+' životů','#ff9b86')}}prerus(e);if(e.me)listaK=''}
+
+/* ---------- TRUHLY ---------- */
+let truhly=[];
+const naMiste=(x,z,y)=>{if(Math.abs(x)>H-3||Math.abs(z)>H-3)return false;for(const b of bunka(x,z))if(x>b.x0-.42&&x<b.x1+.42&&z>b.z0-.42&&z<b.z1+.42&&b.y1>y+.25&&b.y0<y+1.1)return false;return true};
+// 300 míst vyjde ze stejného čísla všem hráčům stejně
+const sucho=y=>MP.voda===undefined||y>MP.voda+.02;
+function rozdejTruhly(s){const r=nahoda(s*31+7),mich=L=>{L=[...L];for(let i=L.length;i-->1;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},mr=new Map(),blizko=(x,y,z,d)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const c of mr.get((x/12|0)+i+'|'+((z/12|0)+j))||PRAZDNO)if(Math.hypot(c.x-x,c.z-z)<d&&Math.abs(c.y-y)<2.6)return true;return false};
+ truhly=[];const pridej=(x,y,z)=>{const c={i:truhly.length,x,y,z,ry:(r()*4|0)*PI/2+r()*.5-.25,ot:0,zem:Math.abs(y-hAt(x,z))<1.3};truhly.push(c);const k=(x/12|0)+'|'+(z/12|0);mr.has(k)?mr.get(k).push(c):mr.set(k,[c])};
+ for(const[x,y,z]of mich(mistaTruhel)){if(truhly.length>=190)break;const f=floorAt(x,z,y+.35);if(Math.abs(f-y)<.7&&sucho(f)&&naMiste(x,z,f)&&!blizko(x,f,z,7))pridej(x,f,z)}
+ const Sp=mich(spots);for(const d of[13,9,6,3])for(const[x,z]of Sp){if(truhly.length>=POCET_TRUHEL)break;const y=floorAt(x,z,hAt(x,z)+.2);if(sucho(y)&&naMiste(x,z,y)&&!blizko(x,y,z,d))pridej(x,y,z)}}
+function losZbrane(r,q){let c=0;for(const k of WK)c+=W[k].v||0;let x=r()*c;for(const k of WK){if(!W[k].v)continue;if((x-=W[k].v)<=0){const u=r();return{k,q:q??(u<.42?0:u<.82?1:2),n:k==='granat'?2+(r()*3|0):1}}}return{k:'revolver',q:1,n:1}}
+// obsah truhly záleží jen na čísle hry a pořadí truhly, takže ho není potřeba posílat
+function obsah(i){const r=nahoda(G.seed*131+i*977+5);r();r();if(i>=POCET_TRUHEL)return[{...losZbrane(r,2)},{k:AK[r()*AK.length|0],q:1,n:1},{k:'jablko',q:1,n:4},{k:'lekarna',q:1,n:1}];const L=[losZbrane(r)];L.push(r()<.7?{k:'jablko',q:1,n:2+(r()*3|0)}:{k:'lekarna',q:1,n:1});if(r()<.07)L.push({k:AK[r()*AK.length|0],q:1,n:1});return L}
+function otevri(c,kdo,vzal=0){if(!c||c.ot)return;c.ot=1;truhlyT=0;const L=obsah(c.i),d=vzdal(c.x,c.z);if(d<60){zvuk('truhla',kdo?.me?.8:hlasit(c.x,c.z)*.7);for(let i=0;i<(d<40?16:5);i++)castice(c.x+rnd(-.3,.3),c.y+.5,c.z+rnd(-.2,.2),rnd(-1,1),rnd(1.4,3.4),rnd(-1,1),rnd(.5,1),.07,0,4,.8,[1,.85,.4],1,1)}
+ const s=Math.sin(c.ry),k=Math.cos(c.ry);L.forEach((v,j)=>{if(vzal&1<<j)return;const o=(j-(L.length-1)/2)*.75,x=c.x+k*o+s*.95,z=c.z-s*o+k*.95;poloz('t'+c.i+'_'+j,v,naMiste(x,z,c.y)?x:c.x+k*o*.5,c.y+.1,naMiste(x,z,c.y)?z:c.z-s*o*.5,c)})}
+
+/* ---------- VĚCI NA ZEMI ---------- */
+let veci=new Map(),vecC=0;const zarM={};
+const barvaVeci=v=>W[v.k]&&v.k!=='granat'?KVALITA[v.q].c:v.k==='jablko'?'#53d6c4':v.k==='lekarna'?'#ff7a62':ARTE[v.k]?'#c98cff':'#d8d2b8';
+const zarT=(()=>{let t;return()=>t??=(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.35,'rgba(255,255,255,.4)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})()})();
+function poloz(id,v,x,y,z,z0){if(veci.has(id))return;if(veci.size>=240){let s=null;for(const q of veci.values())if(!q.zl&&(!s||q.t<s.t))s=q;if(s)zmiz(s)}
+ const g=floorAt(x,z,y+.4);veci.set(id,{id,k:v.k,q:v.q??1,n:v.n||1,x,y:g,z,t:time,o:null,od:z0?{x:z0.x,y:z0.y+.4,z:z0.z}:null,blok:0})}
+function zmiz(v){if(v.o){scene.remove(v.o);v.o=null}veci.delete(v.id)}
+function modelVeci(v){const o=new T.Group(),w=weapon(v.k,v.q),d=W[v.k]&&v.k!=='granat';w.scale.setScalar(d?1.2:v.k==='lekarna'?1.25:1.7);w.rotation.set(0,d?PI/2:0,0);if(d){const b=new T.Box3().setFromObject(w).getCenter(new T.Vector3());w.position.sub(b)}const h=new T.Group();h.add(w);h.position.y=.42;o.add(h);const c=barvaVeci(v),s=new T.Sprite(zarM[c]??=new T.SpriteMaterial({map:zarT(),color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55}));s.scale.setScalar(1.25);s.position.y=.4;s.renderOrder=3;o.add(s);o.h=h;return o}
+function vyhod(e,v,rozptyl=.9){const id=(e.id||'x').slice(-6)+'-'+(vecC++).toString(36)+'-'+(vstup%1296).toString(36),a=rozptyl<0?e.yaw:rnd(6.28),d=Math.abs(rozptyl);let x=e.x+Math.sin(a)*d,z=e.z+Math.cos(a)*d;if(!naMiste(x,z,e.y+.1)){x=e.x;z=e.z}poloz(id,v,x,e.y+.2,z,{x:e.x,y:e.y+.5,z:e.z});const q=veci.get(id);if(q&&e.me)q.blok=1;return[id,VSE.indexOf(v.k),v.q??1,v.n||1,Math.round(x*10),Math.round(e.y*10),Math.round(z*10)]}
+function zahodSlot(e,s){const v=e.bat.z[s];if(!v||e.dead)return;e.bat.z[s]=null;const u=vyhod(e,v,-1.3);if(G.online)udalost(5,e.id,...u);if(e.bat.s===s){e.bat.s=nejSlot(e);srovnejRuku(e)}prerus(e);if(e.me)listaK=''}
+function zahodJine(e,k){const b=e.bat;if(e.dead)return;let v=null;if(k==='jablko'&&b.j){v={k,n:b.j};b.j=0}else if(k==='lekarna'&&b.l){v={k,n:b.l};b.l=0}else if(k==='arte'&&b.a){v={k:b.a,n:1};b.a=null}if(!v)return;const u=vyhod(e,v,-1.3);if(G.online)udalost(5,e.id,...u);prerus(e);if(e.me)listaK=''}
+const vsechno=e=>{const b=e.bat,L=b.z.filter(Boolean).map(v=>({...v}));if(b.j)L.push({k:'jablko',q:1,n:b.j});if(b.l)L.push({k:'lekarna',q:1,n:b.l});if(b.a)L.push({k:b.a,q:1,n:1});return L};
+const lootText=L=>L.map(v=>C6(VSE.indexOf(v.k))+C6((v.q??1)*16+Math.min(15,v.n))).join(''),zLootu=s=>{const L=[];if(typeof s==='string')for(let i=0;i+1<Math.min(s.length,14);i+=2){const k=VSE[D6(s[i])],b=D6(s[i+1]);if(k&&k!=='ruce')L.push({k,q:Math.min(2,b>>4),n:clamp(b&15,1,LEKY[k]?.max||(k==='granat'?MAX_GRANATU:1))})}return L};
+// věci po mrtvém: místo i označení vyjdou všem stejně
+function vysyp(e,L,cislo){L.forEach((v,i)=>{const a=i/L.length*6.28+cislo,x=e.x+Math.sin(a)*.95,z=e.z+Math.cos(a)*.95,ok=naMiste(x,z,e.y+.1);poloz('m'+cislo.toString(36)+e.id.slice(-6)+'_'+i,v,ok?x:e.x,e.y+.2,ok?z:e.z,{x:e.x,y:e.y+.6,z:e.z})})}
+function seber(e,v){const zb=dej(e,v);if(zb===v.n)return false;const n=v.n-zb;if(e.me){SFX.pick();toast('+ '+jmenoVeci({...v,n}));if(ARTE[v.k])toast(ARTE[v.k].p);ukol('veci',n);listaK=''}if(zb)v.n=zb;else zmiz(v);if(G.online)udalost(4,e.id,v.id,zb);return true}
+// plný batoh: vymění se zbraň v ruce (nebo artefakt)
+function vymen(e,v){const b=e.bat;if(ARTE[v.k]){const s={k:b.a,q:1,n:1};b.a=null;const u=vyhod(e,s,.8);if(G.online)udalost(5,e.id,...u);seber(e,v);return}
+ const i=b.s>=0?b.s:b.z.reduce((m,q,j)=>cenaZbrane(q)<cenaZbrane(b.z[m])?j:m,0),s=b.z[i];b.z[i]=null;const u=vyhod(e,s,.8);if(G.online)udalost(5,e.id,...u);b.s=-1;seber(e,v);b.s=i;srovnejRuku(e)}
+
+/* ---------- CO MÁ HRÁČ NA DOSAH ---------- */
+let nabidka=null,otviram=null;
+function hledejNabidku(){nabidka=null;if(!me||me.dead)return;const f=[Math.sin(yaw),Math.cos(yaw)];let bd=1e9;const P=blizkoParta();if(P){const dx=P.x-me.x,dz=P.z-me.z;bd=Math.hypot(dx,dz)-(dx*f[0]+dz*f[1])*.4-1.3;nabidka={p:P}}else if(me.nese)nabidka={p:podleId(me.nese),nes:1};for(const c of truhly){if(c.ot||Math.abs(c.y-me.y)>1.6)continue;const dx=c.x-me.x,dz=c.z-me.z,d=Math.hypot(dx,dz);if(d<2.3&&d-(dx*f[0]+dz*f[1])*.4<bd){bd=d-(dx*f[0]+dz*f[1])*.4;nabidka={c}}}if(nabidka&&!nabidka.nes)return;
+ for(const v of veci.values()){const dx=v.x-me.x,dz=v.z-me.z,d=Math.hypot(dx,dz);if(d>2.1||Math.abs(v.y-me.y)>1.6||vejde(me,v)&&!v.blok)continue;if(LEKY[v.k])continue;const s=d-(dx*f[0]+dz*f[1])*.5;if(s<bd){bd=s;nabidka={v}}}}
+function akce(){if(!me||me.dead||!nabidka)return;if(nabidka.p){if(nabidka.nes)polozPartu();else if(me.bat.l)zacniZvedat(nabidka.p);else{vezmiNaZada(nabidka.p);toast('Na zvednutí potřebuješ lékárnu.')}}else if(nabidka.c){if(!otviram){otviram={c:nabidka.c,t:0};me.dance=0;prerus(me);zvuk('krok',.5)}}else{const v=nabidka.v;v.blok=0;if(vejde(me,v))seber(me,v);else vymen(me,v);hledejNabidku()}}
+function krokOtvirani(dt){if(!otviram)return;const c=otviram.c;if(c.ot||me.dead||Math.hypot(c.x-me.x,c.z-me.z)>2.7){otviram=null;return}otviram.t+=dt;if(otviram.t<.7)return;otviram=null;otevri(c,me);statT++;ukol('truhly');if(c.i>=POCET_TRUHEL)ukol('zlata');S.truhel=(S.truhel||0)+1;if(G.online)udalost(3,me.id,c.i,0);hledejNabidku()}
+function sberPesky(){for(const v of veci.values()){if(time-v.t<.45)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(v.blok){if(d>2.6)v.blok=0;continue}if(d<1.35&&Math.abs(v.y-me.y)<1.5&&vejde(me,v))seber(me,v)}}
+
+/* ---------- KRESLENÍ ---------- */
+let truhlyT=0,truIn=null,truZl=[],svitT=0;
+function kresliVeci(dt){const cx=cam.position.x,cz=cam.position.z;
+ if(!truIn){const mk=(g,m)=>{const q=new T.InstancedMesh(g,m,72);q.frustumCulled=false;q.count=0;q.castShadow=true;scene.add(q);return q};weapon('ruce');truIn=[0,1].flatMap(o=>[mk(truhlaG(o)[0],truMat()),mk(truhlaG(o)[1],mKov)])}
+ if((truhlyT-=dt)<=0){truhlyT=.3;const L=[[],[]];for(const c of truhly){if(c.i>=POCET_TRUHEL)continue;const d=Math.hypot(c.x-cx,c.z-cz);if(d<120)L[c.ot].push([d,c])}for(const o of[0,1]){L[o].sort((a,b)=>a[0]-b[0]);const n=Math.min(72,L[o].length);for(let i=0;i<n;i++){const c=L[o][i][1];_mr.makeRotationY(c.ry).setPosition(c.x,c.y,c.z);truIn[o*2].setMatrixAt(i,_mr);truIn[o*2+1].setMatrixAt(i,_mr)}for(const q of[truIn[o*2],truIn[o*2+1]]){q.count=n;q.instanceMatrix.needsUpdate=true}}}
+ for(const c of truhly){if(c.i<POCET_TRUHEL)continue;if(!c.o||c.oo!==c.ot){if(c.o)scene.remove(c.o);c.o=truhlaM(c.ot,1);c.o.rotation.y=c.ry;c.o.scale.setScalar(1.25);scene.add(c.o);c.oo=c.ot}const u=clamp((G.t-c.t0)/3,0,1);c.o.position.set(c.x,c.y-(1-u)*1.1,c.z);if(!c.sl)c.sl=svetSloup(0xffc23a,.5);c.sl.visible=!c.ot&&mode==='play';c.sl.position.set(c.x,c.y,c.z);c.sl.scale.set(1.6,60,1.6);if(u<1&&daleko(c.x,c.z)<90)prach(c.x+rnd(-.6,.6),c.y+.1,c.z+rnd(-.6,.6),2,1.6,.4)}
+ if((svitT-=dt)<=0){svitT=.12;for(const c of truhly)if(!c.ot){const d=daleko(c.x,c.z);if(d<34&&Math.random()<.3)castice(c.x+rnd(-.45,.45),c.y+rnd(.15,.7),c.z+rnd(-.3,.3),0,rnd(.2,.6),0,rnd(.4,.8),.05,0,0,0,[1,.82,.36],.9,1)}}
+ for(const v of veci.values()){const d=Math.hypot(v.x-cx,v.z-cz),b=d<48;if(b&&!v.o){v.o=modelVeci(v);scene.add(v.o)}if(!v.o)continue;v.o.visible=b;if(!b)continue;const u=v.od?clamp((time-v.t)/.45,0,1):1;v.o.position.set(v.x,v.y,v.z);if(u<1)v.o.position.set(lerp(v.od.x,v.x,u),lerp(v.od.y,v.y,u)+Math.sin(u*PI)*.7,lerp(v.od.z,v.z,u));v.o.h.rotation.y=time*1.3+v.t*3;v.o.h.position.y=.42+Math.sin(time*2.2+v.t)*.05}}
+function uklidVeci(){for(const v of[...veci.values()])zmiz(v);for(const c of truhly){if(c.o)scene.remove(c.o);if(c.sl){scene.remove(c.sl);c.sl.material.dispose()}}truhly=[];truhlyT=0;nabidka=null;otviram=null;if(truIn)for(const q of truIn)q.count=0}
