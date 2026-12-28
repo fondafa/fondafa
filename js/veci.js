@@ -30,8 +30,8 @@ const prerus=e=>{e.uziva=null;e.uzT=0};
 const plny=(e,k)=>k==='jablko'?e.stit>=100:e.hp>=100;
 function pouzij(e,k){if(e.dead||e.uziva===k)return;const m=k==='jablko'?e.bat.j:e.bat.l;if(!m||plny(e,k)){if(e.me)toast(!m?(k==='jablko'?'Nemáš žádné jablko.':'Nemáš žádnou lékárničku.'):k==='jablko'?'Štít už máš plný.':'Životy už máš plné.');return}e.uziva=k;e.uzT=0;e.nabT=0;e.dance=0;if(e.me)mirim=0;zvuk(k==='jablko'?'jablko':'krok',e.me?.6:hlasit(e.x,e.z)*.4)}
 function krokLeceni(e,dt){if(!e.uziva)return;const k=e.uziva,z=e.uzT;e.uzT+=dt;if(k==='jablko'&&(z/.36|0)!==(e.uzT/.36|0))zvuk('jablko',e.me?.6:hlasit(e.x,e.z)*.4);if(e.uzT<LEKY[k].cas)return;
- if(k==='jablko'){e.bat.j--;e.stit=Math.min(100,e.stit+JABLKO_STIT);if(e.me){SFX.stit(.7);float(e.x,e.y+2,e.z,'+'+JABLKO_STIT+' štít','#7ff0e2')}}
- else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+' životů','#ff9b86')}}prerus(e);if(e.me)listaK=''}
+ if(k==='jablko'){e.bat.j--;e.stit=Math.min(100,e.stit+JABLKO_STIT);if(e.me){SFX.stit(.7);float(e.x,e.y+2,e.z,'+'+JABLKO_STIT+' štít','#7ff0e2',e)}}
+ else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+' životů','#ff9b86',e)}}prerus(e);if(e.me)listaK=''}
 
 /* ---------- TRUHLY ---------- */
 let truhly=[],bedny=[];

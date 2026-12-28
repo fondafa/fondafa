@@ -68,9 +68,10 @@ function oslni(p,e){const w=W.oslep;p.y+=.25;zvuk('zablesk',hlasit(p.x,p.z)*1.1+
 function boom(p,k,e,real){if(k==='oslep')return oslni(p,e);const w=W[k],h=hlasit(p.x,p.z);zvuk('boom',h*1.2+.02);vybuch(p.x,p.y,p.z,w.rad);if(me&&!me.dead)shake=Math.max(shake,clamp(1-vzdal(p.x,p.z)/26,0,1)*.7);if(!real)return;
  for(const q of[...ents]){if(q.dead)continue;const d=Math.hypot(q.x-p.x,q.y+.9-p.y,q.z-p.z);if(d>w.rad)continue;_b.set(q.x,q.y+1,q.z);_d.subVectors(_b,p);const l=_d.length();_d.divideScalar(l||1);_a.copy(p);_a.y+=.2;if(rayWorld(_a,_d,l)<l-.45)continue;let g=w.dmg*(1-d/w.rad*.65);if(spolu(e,q))continue;if(q===e)g*=.35;if(mojeRizeni(q)){q.vy=Math.max(q.vy,5*(1-d/w.rad));q.gr=0}zasah(q,g,e,0,k)}}
 // o zásahu rozhoduje ten, kdo střílí; zdraví odečítá ten, kdo zasaženého řídí
+let cisloS=1,cisloN=0; // čísla poškození se střídají vlevo a vpravo od těla, aby se nepřekrývala
 function zasah(q,d,by,head,k){if(q.dead||q.inv>0)return;if(by.bot)d*=q.bot?BOT_BOT:[.42,.62,.85][G.diff];d=Math.max(1,Math.round(d));
  if(by!==q&&maArte(by,'rubin')&&mojeRizeni(by)&&!by.dead)by.hp=Math.min(100,by.hp+d*.25);
- if(by.me&&q!==by){SFX.hit();statD+=d;if(head)ukol('hlavy');float(q.x+rnd(-.2,.2),q.y+1.95-niz(q),q.z,(head?'Hlava! ':'')+d,head?'#ffd35a':q.stit>0?'#8ff3e6':'#fff');$('cross').classList.add('hit');clearTimeout(crossT);crossT=setTimeout(()=>$('cross').classList.remove('hit'),110)}
+ if(by.me&&q!==by){SFX.hit();statD+=d;if(head)ukol('hlavy');{const s=(cisloS=-cisloS)*.32;float(q.x-Math.cos(yaw)*s,q.y+1.15+(cisloN=(cisloN+1)%4)*.22-niz(q),q.z+Math.sin(yaw)*s,(head?'Hlava! ':'')+d,head?'#ffd35a':q.stit>0?'#8ff3e6':'#fff',q)};$('cross').classList.add('hit');clearTimeout(crossT);crossT=setTimeout(()=>$('cross').classList.remove('hit'),110)}
  if(mojeRizeni(q))damage(q,d,by,k);else{q.hurtT=0;hlasZasah(by,q,d,k)}}
 let crossT=0,hurt=0,kick=0,shake=0,BOT_BOT=.45;
 function damage(q,d,by,k){if(q.dead||q.inv>0||G.stav&&G.t>3&&q.vyhra)return;if(by&&by!==q&&maArte(q,'hvezda'))d*=.8;const s=Math.min(q.stit,d);q.stit-=s;d-=s;if(s&&q.stit<=.01){q.stit=0;if(vzdal(q.x,q.z)<45)jiskry(q.x,q.y+1.2-niz(q),q.z,10,3.4,[.4,.95,.9])}q.hp-=d;if(k!=='boure'){q.hurtT=0;q.zle=by}

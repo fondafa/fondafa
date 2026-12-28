@@ -15,7 +15,8 @@ function hAt(x,z){const u=clamp((x+DOSAH)/KROK,0,NG-1.001),v=clamp((z+DOSAH)/KRO
 /* ---------- PEVNÉ PŘEKÁŽKY v mřížce, aby fyzika stačila i na 75 hráčů ---------- */
 const BU=10,NB=Math.ceil(DOSAH*2/BU),bunky=Array.from({length:NB*NB},()=>[]),PRAZDNO=[];let solids=[],razitko=0;
 const iB=v=>Math.floor((v+DOSAH)/BU),bunka=(x,z)=>{const i=iB(x),j=iB(z);return i<0||j<0||i>=NB||j>=NB?PRAZDNO:bunky[j*NB+i]};
-function pevny(x0,x1,y0,y1,z0,z1){const b={x0,x1,y0,y1,z0,z1,s:0};solids.push(b);for(let j=iB(z0-.6);j<=iB(z1+.6);j++)for(let i=iB(x0-.6);i<=iB(x1+.6);i++)if(i>=0&&j>=0&&i<NB&&j<NB)bunky[j*NB+i].push(b)}
+let jeSkala=0; // 1 = zrovna vzniká skála: na mapce se nekreslí
+function pevny(x0,x1,y0,y1,z0,z1){const b={x0,x1,y0,y1,z0,z1,s:0,pr:jeSkala};solids.push(b);for(let j=iB(z0-.6);j<=iB(z1+.6);j++)for(let i=iB(x0-.6);i<=iB(x1+.6);i++)if(i>=0&&j>=0&&i<NB&&j<NB)bunky[j*NB+i].push(b)}
 
 /* ---------- STAVEBNICE: vše se slije do několika velkých sítí po čtvercích mapy ---------- */
 const CH=80,NC=11,davky={},_c1=new T.Color(),_p=new T.Vector3(),_no=new T.Vector3();
@@ -69,9 +70,11 @@ function vuz(x,z,k){const M=mist(x,hAt(x,z),z,k),pl=0xe4dac4;K(M,'drevo',0,.75,0
 function kolo(M,x,y,z,r){V(M,'kov',x,y,z,r,r,.07,0x3a332e,{rz:PI/2,n:18});V(M,'drevo',x,y,z,r*.9,r*.9,.09,0x8d6b4b,{rz:PI/2,n:18});V(M,'drevo',x,y,z,r*.2,r*.2,.2,0x5a4230,{rz:PI/2,n:8})}
 function stan(x,z,k,c=0xd9ceb4){const M=mist(x,hAt(x,z),z,k);for(const s of[-1,1])K(M,'latka',s*.82,-.12,0,.05,2.55,3.4,c,{rz:s*.7,ao:.75});vloz('latka',STIT,lok(M,0,0,-1.55,{}),0xb9ad92,{s:[3.1,1.9,.04]});K(M,'drevo',0,0,1.7,.08,2.15,.08,0x6b5038);K(M,'drevo',0,2.02,0,.07,.07,3.7,0x6b5038);zed(M,0,0,0,1.9,1.5,3.3)}
 const KAM=[0,1,2,3].map(q=>{const g=new T.SphereGeometry(1,16,11),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const s=(mriz(x*1.6+q*9,z*1.6+y*1.9)+mriz(x*3.1+q*5,z*3.1-y*3))*.2+1,b=Math.round((y*s)*3.2)/3.2;P.setXYZ(i,x*s*1.02,lerp(y*s,b,.55),z*s*.96)}g.computeVertexNormals();const N=g.attributes.normal;for(let j=0;j<=11;j++){const a=j*17,b=a+16;const v=new T.Vector3(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}return g});
-function kamen(x,z,a,b,c,sol=1){const y=hAt(x,z),g=KAM[sr(4)|0],M=mist(x,y+b*.3,z),ry=sr(6.28);vloz('skala',g,lok(M,0,0,0,{ry}),sp([0xc4a288,0xb59478,0xccb196]),{s:[a,b,c],uv:Math.max(1,Math.round(Math.max(a,b)*.8))});if(sol&&b>.45){const r=Math.min(a,c)*.78;pevny(x-r,x+r,y-1,y+b*1.02,z-r,z+r)}}
+function kamen(...a){jeSkala=1;kamenJ(...a);jeSkala=0}
+function kamenJ(x,z,a,b,c,sol=1){const y=hAt(x,z),g=KAM[sr(4)|0],M=mist(x,y+b*.3,z),ry=sr(6.28);vloz('skala',g,lok(M,0,0,0,{ry}),sp([0xc4a288,0xb59478,0xccb196]),{s:[a,b,c],uv:Math.max(1,Math.round(Math.max(a,b)*.8))});if(sol&&b>.45){const r=Math.min(a,c)*.78;pevny(x-r,x+r,y-1,y+b*1.02,z-r,z+r)}}
 // skalní věž / stolová hora
-function hora(x,z,r,h,sol,bar=0xbf8d6c){const n=36,m=18,g=new T.CylinderGeometry(1,1,1,n,m),P=g.attributes.position,q=sr(50),y0=sol?hAt(x,z)-1:0,tel=(n+1)*(m+1);for(let i=0;i<P.count;i++){const a=Math.atan2(P.getX(i),P.getZ(i)),t=P.getY(i)+.5,R0=Math.hypot(P.getX(i),P.getZ(i)),st=t<.42?lerp(1.28,1,t/.42):t<.5?lerp(1,.86,(t-.42)/.08):lerp(.86,.78,(t-.5)/.5),w=1+mriz(Math.sin(a)*2.1+q,Math.cos(a)*2.1+q)*.2+mriz(Math.sin(a)*5+q,Math.cos(a)*5+t*2.4)*.1+mriz(q,t*11)*.05;P.setXYZ(i,Math.sin(a)*R0*r*st*w,y0+t*h*(1+(R0<.5?.02:0)+mriz(Math.sin(a)*2+q,Math.cos(a)*2)*.05*t),Math.cos(a)*R0*r*st*w)}
+function hora(...a){jeSkala=1;horaJ(...a);jeSkala=0}
+function horaJ(x,z,r,h,sol,bar=0xbf8d6c){const n=36,m=18,g=new T.CylinderGeometry(1,1,1,n,m),P=g.attributes.position,q=sr(50),y0=sol?hAt(x,z)-1:0,tel=(n+1)*(m+1);for(let i=0;i<P.count;i++){const a=Math.atan2(P.getX(i),P.getZ(i)),t=P.getY(i)+.5,R0=Math.hypot(P.getX(i),P.getZ(i)),st=t<.42?lerp(1.28,1,t/.42):t<.5?lerp(1,.86,(t-.42)/.08):lerp(.86,.78,(t-.5)/.5),w=1+mriz(Math.sin(a)*2.1+q,Math.cos(a)*2.1+q)*.2+mriz(Math.sin(a)*5+q,Math.cos(a)*5+t*2.4)*.1+mriz(q,t*11)*.05;P.setXYZ(i,Math.sin(a)*R0*r*st*w,y0+t*h*(1+(R0<.5?.02:0)+mriz(Math.sin(a)*2+q,Math.cos(a)*2)*.05*t),Math.cos(a)*R0*r*st*w)}
  g.computeVertexNormals();const N=g.attributes.normal;for(let j=0;j<=m;j++){const a=j*(n+1),b=a+n,v=new T.Vector3(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}
  const U=g.attributes.uv,dl=sol?13:24,zb=[];for(let i=0;i<U.count;i++){const t=U.getY(i),a=U.getX(i)*PI*2;zb.push(clamp(.9+.16*Math.sin(t*h*.55+mriz(q+Math.sin(a)*2,Math.cos(a)*2+t*3)*2.4)+.07*Math.sin(t*h*1.9)-.22*(1-hladce(0,.16,t)),.45,1.15),0,0);U.setXY(i,U.getX(i)*Math.max(1,Math.round(r*PI*2/dl)),t*h/dl)}g.setAttribute('color',new T.Float32BufferAttribute(zb,3));vloz('skala',g,mist(x,0,z).m,bar,{uv:1});if(sol){const R=r*.92;for(const[a,b]of[[1,.62],[.62,1],[.85,.85]])pevny(x-R*a,x+R*a,y0,y0+h*.98,z-R*b,z+R*b)}}
 const KAK=(()=>{const cl=(r,h)=>{const g=new T.CylinderGeometry(r*.93,r,h,24,3),P=g.attributes.position;const c=new T.SphereGeometry(r*.93,24,6,0,PI*2,0,PI/2);c.translate(0,h/2,0);for(const G of[g,c]){const Q=G.attributes.position;const zb=[];for(let i=0;i<Q.count;i++){const a=Math.atan2(Q.getX(i),Q.getZ(i)),k=Math.cos(a*12);zb.push(k>0?1.12:.52,0,0);Q.setX(i,Q.getX(i)*(1+.1*k));Q.setZ(i,Q.getZ(i)*(1+.1*k))}G.setAttribute('color',new T.Float32BufferAttribute(zb,3));G.computeVertexNormals()}return[g,c]};return{t:cl(.27,1),r:cl(.17,1)}})();
@@ -147,10 +150,11 @@ function omezDalku(){const x=cam.position.x,z=cam.position.z,k=S.set.gfx?1:.62,M
 
 /* ---------- MAPKA ---------- */
 let mapka=null;const MR=2; // body na metr
+// jen cesty, voda, domy a zdi; skály, bedny, kaktusy a auta by na mapce byly samé tečky
 function kresliMapku(){const n=H*2*MR,c=mapka=document.createElement('canvas'),b=MP.mapka;c.width=c.height=n;const g=c.getContext('2d'),q=x=>(x+H)*MR;g.fillStyle=b.zem;g.fillRect(0,0,n,n);
  for(let j=0;j<H/2;j++)for(let i=0;i<H/2;i++){const h=hAt(i*4-H+2,j*4-H+2);g.fillStyle=MP.voda!==undefined&&h<MP.voda?b.voda:h>0?`rgba(${b.svetla},${Math.min(.5,h*.07)})`:`rgba(${b.tma},${Math.min(.4,-h*.09)})`;g.fillRect(i*4*MR,j*4*MR,4*MR,4*MR)}
  g.strokeStyle=b.cesta;g.lineWidth=b.sire||8;g.lineCap='round';for(const p of CESTY){g.beginPath();g.moveTo(q(p[0]),q(p[1]));g.lineTo(q(p[2]),q(p[3]));g.stroke()}b.navic?.(g,q,n);
- for(const s of solids){const w=s.x1-s.x0,d=s.z1-s.z0;if(s.y1-hAt(clamp((s.x0+s.x1)/2,-H,H),clamp((s.z0+s.z1)/2,-H,H))<.9)continue;g.fillStyle=w*d>20?b.dum:b.mala;g.fillRect(q(s.x0),q(s.z0),Math.max(2,w*MR),Math.max(2,d*MR))}}
+ for(const s of solids){if(s.pr)continue;const w=s.x1-s.x0,d=s.z1-s.z0;if(s.y1-hAt(clamp((s.x0+s.x1)/2,-H,H),clamp((s.z0+s.z1)/2,-H,H))<.9||w*d<=20&&(Math.max(w,d)<4.9||Math.min(w,d)>1.2))continue;g.fillStyle=w*d>20?b.dum:b.mala;g.fillRect(q(s.x0),q(s.z0),Math.max(2,w*MR),Math.max(2,d*MR))}}
 
 /* ---------- PŘEPNUTÍ MAPY ---------- */
 let mapaI=-1;
