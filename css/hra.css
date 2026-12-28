@@ -4,7 +4,7 @@
 html{height:100%;overflow:hidden;overscroll-behavior:none;background:#c9ab82}
 body{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;container:hra/size;transform-origin:0 0}
 /* telefon na výšku: celá hra se otočí a drží se na ležato */
-.otoc .sheet,.otoc .box,.otoc #items,.otoc ul{touch-action:pan-x pan-y!important}.otoc input[type=range]{touch-action:none}.otoc select{pointer-events:none}
+.otoc .sheet,.otoc .box,.otoc ul{touch-action:pan-x pan-y!important}.otoc input[type=range]{touch-action:none}.otoc select{pointer-events:none}
 #otocit{position:absolute;left:50%;top:50%;z-index:20;display:none;width:230px;margin:-85px -115px;height:170px;transform:rotate(-90deg);background:rgba(36,22,16,.92);border-radius:16px;padding:16px;text-align:center;place-items:center;align-content:center;gap:10px;pointer-events:none;font-size:19px;line-height:1.25}.otoc #otocit.on{display:grid;animation:pop .2s}#otocit i{width:34px;height:58px;border:4px solid var(--sun);border-radius:8px;animation:otoc 1.6s ease-in-out infinite}@keyframes otoc{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 body{margin:0;background:#c9ab82;color:var(--pap);font:600 16px/1.4 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
@@ -44,16 +44,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 
 /* panely: výběr hry, obchod, nastavení */
 .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(36,22,16,.94);border-radius:16px 16px 0 0;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
-#shop,#volba{z-index:2;pointer-events:none}#settings{z-index:7;pointer-events:none}
-#shop .sheet{height:57%}
+#volba{z-index:2;pointer-events:none}#settings{z-index:7;pointer-events:none}
 .tabs{display:flex;gap:8px;align-items:center}.tabs .btn{font-size:18px;padding:6px 14px}.tabs .btn[aria-selected=false],.seg .btn[aria-pressed=false]{background:rgba(255,255,255,.12);box-shadow:none}.tabs .x{margin-left:auto}
-#items{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
-.it{background:#4a3226;border-radius:10px;padding:4px 4px 8px;font-size:14px;line-height:1.25;text-align:center;border:2px solid transparent}
-.it.sel{border-color:var(--pap)}.it.eq{background:var(--teald)}
-.it img{display:block;width:100%;height:92px;object-fit:contain}.it span{display:block}
-#buy,#vStart{width:100%;min-height:54px;font-size:23px;flex:none}
+#vStart{width:100%;min-height:54px;font-size:23px;flex:none}
 #settings .sheet,#volba .sheet{max-height:calc(100% - 74px);overflow-y:auto;touch-action:pan-y}
-@container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#shop .sheet,#settings .sheet,#volba .sheet{left:auto;top:0;width:min(46%,520px);height:auto;max-height:none;border-radius:16px 0 0 16px;padding:76px 20px 20px}}
+@container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#settings .sheet,#volba .sheet{left:auto;top:0;width:min(46%,520px);height:auto;max-height:none;border-radius:16px 0 0 16px;padding:76px 20px 20px}}
 #vStart{position:sticky;bottom:0}
 @container hra (max-height:500px){#settings .sheet,#volba .sheet{padding:10px 14px;gap:8px}}
 @container hra (max-height:500px) and (min-width:500px){#volba .sheet{left:auto;top:0;width:min(70%,660px);max-height:none;border-radius:16px 0 0 16px}#vNast{grid-template-columns:1fr 1fr;gap:4px 16px}#volba .seg .btn{min-height:44px;font-size:17px}#vMapR{grid-template-columns:130px 1fr}#top:has(~#volba.on){display:none}}
@@ -133,7 +128,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 
 #vyb{z-index:9;background:rgba(20,12,8,.6)}#vybL{display:grid;gap:8px}
 /* telefon na ležato: peníze hned vedle levelu, aby nic neleželo přes jména a tlačítka */
-@container hra (max-height:500px) and (min-width:500px){#top{justify-content:flex-start;padding:10px 12px}.lv div{width:96px}#lvT{display:block;overflow:hidden;text-overflow:ellipsis}#jmN,.pLab b{font-size:18px}#vyhN{font-size:16px}#vyhry,.pLab{padding:4px 12px 5px}#menu .low{max-width:min(400px,54cqw)}#shop .sheet,#settings .sheet{width:min(54%,520px);padding:10px 14px}#settings .seg4 .btn{font-size:14px;padding:8px 2px}}
+@container hra (max-height:500px) and (min-width:500px){#top{justify-content:flex-start;padding:10px 12px}.lv div{width:96px}#lvT{display:block;overflow:hidden;text-overflow:ellipsis}#jmN,.pLab b{font-size:18px}#vyhN{font-size:16px}#vyhry,.pLab{padding:4px 12px 5px}#menu .low{max-width:min(400px,54cqw)}#settings .sheet{width:min(54%,520px);padding:10px 14px}#settings .seg4 .btn{font-size:14px;padding:8px 2px}}
 @container hra (max-height:500px) and (min-width:500px) and (max-width:759px){#lvT{display:none}.lv div{width:44px}#settings .seg4 .btn{font-size:12.5px}}
 @container hra (max-height:375px) and (min-width:500px){#bDance,#bBag{--s:42px;bottom:203px}#menu h1{font-size:36px;margin:0 0 4px}#menu{padding-top:58px}}
 @container hra (max-height:500px) and (min-width:500px) and (max-width:600px){#menu h1{display:none}}
@@ -142,8 +137,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 @container hra (max-height:375px) and (min-width:500px){#bUse{--s:62px;bottom:168px}}
 /* první kroky, cíl po hře a žebříček */
 #kroky{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(430px,100cqw - 420px);background:var(--ink2);border:2px solid var(--sun);border-radius:10px;padding:7px 12px;font-size:16px;line-height:1.25;pointer-events:none}#krN{color:var(--sun);font-size:14px}#krS{font-style:normal;color:var(--sun);font-size:19px;line-height:1}
-#kC{display:grid;gap:5px;font-weight:400;font-size:14px}#kC .bar i{background:var(--sun)}
-#menu .two{grid-template-columns:auto auto 54px auto;gap:8px}#goKam{position:relative;display:grid;place-items:center}#kamB{position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;border-radius:11px;padding:0 5px;background:#2ea86a;font:600 14px/22px Rubik,sans-serif;text-align:center}#kamB:empty{display:none}#kamB.zad{background:var(--red)}#menu .two .btn{font-size:17px;padding:8px 4px}
+#menu .two{grid-template-columns:1fr 54px 1fr;gap:8px}#goKam{position:relative;display:grid;place-items:center}#kamB{position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;border-radius:11px;padding:0 5px;background:#2ea86a;font:600 14px/22px Rubik,sans-serif;text-align:center}#kamB:empty{display:none}#kamB.zad{background:var(--red)}#menu .two .btn{font-size:17px;padding:8px 4px}
 #zeb{z-index:7;background:rgba(20,12,8,.6)}#zeb .box{max-width:460px}#zebL{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:46cqh;overflow-y:auto;touch-action:pan-y}#zebL:empty{display:none}#zebL li{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;text-align:left;background:rgba(255,255,255,.08);border-radius:8px;padding:7px 12px}#zebL li:nth-child(1) b{color:#ffd05e}#zebL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zebL small{font-weight:400;font-size:13px;color:#e2cdb0}#zebL .ja{background:var(--teald);box-shadow:inset 0 0 0 2px #5ff0a8}
 @container hra (max-width:760px) and (min-height:501px){#kroky{left:12px;top:124px;transform:none;max-width:200px;font-size:14px}}
 @container hra (max-height:500px) and (min-width:500px){#kroky{top:8px;left:172px;right:276px;transform:none;max-width:none;width:fit-content;margin:0 auto;font-size:14px;padding:5px 9px;gap:7px}#menu .two .btn{font-size:min(17px,2.15cqw)}#konec .box{gap:7px}}

@@ -1,5 +1,5 @@
 'use strict';
-/* Proč hru hrát a vracet se k ní: první kroky nováčka, zabití za sebou, nejbližší cíl po hře, žebříček měsíce a celá obrazovka. */
+/* Proč hru hrát a vracet se k ní: první kroky nováčka, zabití za sebou, žebříček měsíce a celá obrazovka. */
 
 /* ---------- PRVNÍ KROKY ---------- */
 // S.uvod: 0 nový hráč, 1 hotovo, 2 pustil si je znovu v nastavení
@@ -28,9 +28,6 @@ $('odU').onclick=()=>{S.uvod=2;uvKolo=-1;save();SFX.pick();zavriNast();if(mode==
 let serKolo=-1,serT=-99,serN=0;const SERIE=['','','Dva za sebou!','Tři za sebou!','Čtyři za sebou!'],MILNIK={5:'Řádíš! Už 5 zabití',10:'Postrach mapy! 10 zabití',20:'Tebe nikdo nezastaví! 20 zabití'};
 function serie(){if(serKolo!==koloC){serKolo=koloC;serT=-99;serN=0}serN=G.t-serT<12?serN+1:1;serT=G.t;if(serN>1){const b=20*Math.min(5,serN-1);S.coins+=b;toast((SERIE[serN]||serN+' za sebou!')+' +'+b+' peněz','lvl2');for(let i=0;i<Math.min(5,serN);i++)tone(420*1.19**i,430*1.19**i,.13,'triangle',.22,i*.07)}
  if(MILNIK[killsM]){toast(MILNIK[killsM],'lvl2');SFX.gong()}}
-
-/* ---------- NEJBLIŽŠÍ CÍL PO HŘE ---------- */
-function dalsiCil(){const c=[...SKINS.map(k=>({n:'skin '+k.n,p:k.p,m:S.skins.includes(k.id)})),...DANCES.map(k=>({n:'taneček '+k.n,p:k.p,m:S.dances.includes(k.id)}))].filter(k=>!k.m&&k.p>0).sort((a,b)=>a.p-b.p),q=c.filter(k=>k.p>S.coins)[0]||c[0];$('kC').hidden=!q;if(!q)return;const ma=S.coins>=q.p;$('kCt').textContent=ma?`Máš dost na ${q.n}, koupíš ho v obchodě.`:`Na ${q.n} ti chybí ${fmt(q.p-S.coins)} peněz.`;$('kCb').style.width=Math.min(100,S.coins/q.p*100)+'%'}
 
 /* ---------- ŽEBŘÍČEK MĚSÍCE ---------- */
 // u jména v databázi je i číslo r: měsíc a počet výher dohromady, takže se dá seřadit a loňské výhry se nepletou
