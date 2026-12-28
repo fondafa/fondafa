@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/hra.css?v=f73cf3f0">
+<link rel="stylesheet" href="css/hra.css?v=b420a190">
 </head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a zóna, která se zmenšuje. Hraje se na mobilu i na počítači, sám, ve dvou, ve třech nebo ve čtyřech s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
@@ -50,24 +50,27 @@
 <section class="scr" id="konec"><div class="box"><h2 class="big" id="kT"></h2><p id="kP"></p><dl id="kS"></dl><p id="kO" class="big"></p><div id="kC"><span id="kCt"></span><span class="bar"><i id="kCb"></i></span></div><button class="btn red" id="kDal">Další hra</button><div class="two"><button class="btn" id="kDiv">Dívat se</button><button class="btn" id="kMenu">Menu</button></div></div></section>
 
 <section class="scr" id="settings"><div class="sheet"><div class="tabs"><h2 class="big">Nastavení</h2><button class="btn red x" id="setX">Zpět</button></div>
-<div class="seg4" role="tablist"><button class="btn" role="tab" data-n="hra">Hra</button><button class="btn" role="tab" data-n="klav">Počítač</button><button class="btn" role="tab" data-n="pad">Ovladač</button><button class="btn" role="tab" data-n="dot">Dotyk</button></div>
+<div class="seg4" role="tablist"><button class="btn" role="tab" data-n="hra">Hra</button><button class="btn" role="tab" data-n="cit">Citlivost</button><button class="btn" role="tab" data-n="zbr">Zbraně</button><button class="btn" role="tab" data-n="klav">Počítač</button><button class="btn" role="tab" data-n="pad">Ovladač</button><button class="btn" role="tab" data-n="dot">Dotyk</button></div>
 <div class="pan" id="n-hra"><div class="row"><span>Tvoje jméno</span><div class="jmR"><b id="sName"></b><button class="btn" id="jmZm">Změnit</button></div></div>
 <label class="row">Hlasitost<input type="range" id="sVol" min="0" max="100" step="5"></label>
 <label class="row">Grafika<select id="sGfx"><option value="1">Pěkná</option><option value="0">Rychlá</option></select></label>
 <label class="row">Pomoc s mířením<select id="sPom"><option value="1">Zapnutá (dotyk a ovladač)</option><option value="0">Vypnutá</option></select></label>
 <label class="row">Skrčení<select id="sDrz"><option value="0">Klepnout: skrčit, vstát</option><option value="1">Držet tlačítko</option></select></label><label class="row" id="radCel">Celá obrazovka<select id="sCel"><option value="0">Vypnutá</option><option value="1">Zapnutá při hře</option></select></label><p class="hlp" id="hlp"></p><button class="btn dark" id="odU">Ukázat první kroky</button><button class="btn dark" id="odZ">Začít od začátku</button></div>
-<div class="pan" id="n-klav"><label class="row">Citlivost myši<input type="range" id="sSen" min="20" max="250" step="5"></label>
-<label class="row">Citlivost při zamíření<input type="range" id="sSeM" min="20" max="150" step="5"></label>
-<label class="row">Zamíření<select id="sTog"><option value="0">Držet tlačítko</option><option value="1">Přepínat stiskem</option></select></label>
+<div class="pan" id="n-cit"><label class="row">Čím hraješ<select id="citD"><option value="dotyk">Prstem</option><option value="mys">Myší</option><option value="pad">Ovladačem</option></select></label>
+<label class="row cit">Do stran<input type="range" id="cX" min="10" max="300" step="5"><b></b></label>
+<label class="row cit">Nahoru a dolů<input type="range" id="cY" min="10" max="300" step="5"><b></b></label>
+<label class="row cit">Při zamíření<input type="range" id="cM" min="10" max="200" step="5"><b></b></label>
+<label class="row cit">Se snipou<input type="range" id="cS" min="10" max="200" step="5"><b></b></label>
+<p class="hlp">Čím víc procent, tím rychleji se otáčíš.</p><button class="btn dark" id="citR">Vrátit na 100 %</button></div>
+<div class="pan" id="n-zbr"><p class="hlp">Vyber, na které místo v batohu se ti věc dá, když ji sebereš. Co nastavíš na Nebrat, necháš ležet.</p><div id="slZ"></div><button class="btn dark" id="slR">Všechno kamkoli</button></div>
+<div class="pan" id="n-klav"><label class="row">Zamíření<select id="sTog"><option value="0">Držet tlačítko</option><option value="1">Přepínat stiskem</option></select></label>
 <p class="hlp">Klepni na klávesu a stiskni novou. Jde použít i tlačítka myši a kolečko.</p><div id="mapK"></div><button class="btn dark" id="resK">Vrátit výchozí klávesy</button></div>
 <div class="pan" id="n-pad"><p class="hlp" id="padS" aria-live="polite"></p><div class="seg" id="padV"></div>
-<label class="row">Citlivost otáčení<input type="range" id="sPSe" min="30" max="250" step="5"></label>
 <label class="row">Mrtvá zóna páček<input type="range" id="sPMr" min="4" max="40" step="2"></label>
 <label class="row">Svislé míření<select id="sPY"><option value="0">Normální</option><option value="1">Obrácené</option></select></label>
 <label class="row">Vibrace<select id="sPVi"><option value="1">Zapnuté</option><option value="0">Vypnuté</option></select></label>
 <p class="hlp">Klepni na tlačítko a stiskni nové na ovladači.</p><div id="mapP"></div></div>
-<div class="pan" id="n-dot"><label class="row">Citlivost prstu<input type="range" id="sDSe" min="30" max="250" step="5"></label>
-<label class="row">Velikost tlačítek<input type="range" id="sDVe" min="70" max="140" step="5"></label>
+<div class="pan" id="n-dot"><label class="row">Velikost tlačítek<input type="range" id="sDVe" min="70" max="140" step="5"></label>
 <label class="row">Strany<select id="sDSt"><option value="0">Chůze vlevo, útok vpravo</option><option value="1">Chůze vpravo, útok vlevo</option></select></label>
 <button class="btn" id="uprav">Rozmístit tlačítka</button><p class="hlp">Levý palec chodí, pravý míří. Když páčku vytlačíš úplně dopředu, sprintuješ. Zbraně, jablko a lékárničku použiješ klepnutím dole.</p></div></div></section>
 
@@ -92,7 +95,7 @@
 <section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
 
 <script src="js/three.min.js?v=170c6789"></script>
-<script src="js/data.js?v=2df6e16d"></script>
+<script src="js/data.js?v=3030680f"></script>
 <script src="js/zvuk.js?v=8760e91a"></script>
 <script src="js/textury.js?v=d6a3fd1b"></script>
 <script src="js/mapa.js?v=026834bd"></script>
@@ -101,15 +104,15 @@
 <script src="js/dzungle.js?v=a75676eb"></script>
 <script src="js/mesto.js?v=8223b9e5"></script>
 <script src="js/efekty.js?v=a7532483"></script>
-<script src="js/veci.js?v=2291f302"></script>
+<script src="js/veci.js?v=c09bb087"></script>
 <script src="js/kolo.js?v=43aabe9d"></script>
-<script src="js/boje.js?v=c60e90c7"></script>
+<script src="js/boje.js?v=32e4ffa5"></script>
 <script src="js/online.js?v=c96ca25d"></script>
 <script src="js/jmena.js?v=3a00a6cb"></script>
 <script src="js/parta.js?v=b35dfa31"></script>
 <script src="js/zachrana.js?v=e8d4a42f"></script>
-<script src="js/cesta.js?v=12ba7bfb"></script>
+<script src="js/cesta.js?v=0090fed4"></script>
 <script src="js/kamaradi.js?v=6ae970cd"></script><script src="js/sit.js?v=6d4c7a71"></script>
-<script src="js/ovladani.js?v=bf296eb2"></script>
-<script src="js/hra.js?v=5acc48a8"></script>
+<script src="js/ovladani.js?v=a2b69c47"></script>
+<script src="js/hra.js?v=13d73b38"></script>
 </body></html>

@@ -6,7 +6,7 @@
 const uvodSloup=svetSloup(0xffd35a,.65),UVOD_PENEZ=200,UVOD_HER=5,OCHRANA=20,maZbran=()=>me.bat.z.some(Boolean),vPrvnich=()=>S.uvod===2||!S.uvod&&S.her<=UVOD_HER;
 let uvKolo=-1,uvI=0,uvT=0,uvRoz=0,uvUsel=0,uvPos=null,uvTxt='';
 const ovlada=(d,k,p)=>zarizeni==='dotyk'?d:zarizeni==='pad'?p:k,nejbliz=L=>{let b=null,n=1e9;for(const q of L){const d=Math.hypot(q.x-me.x,q.z-me.z);if(d<n){n=d;b=q}}return b};
-const uvTruhla=()=>nejbliz(truhly.filter(c=>!c.ot&&c.zem&&!mimo(c.x,c.z))),uvZbran=()=>nejbliz([...veci.values()].filter(v=>!HAZ[v.k]&&W[v.k]&&Math.hypot(v.x-me.x,v.z-me.z)<14));
+const uvTruhla=()=>nejbliz(truhly.filter(c=>!c.ot&&c.zem&&!mimo(c.x,c.z))),uvZbran=()=>nejbliz([...veci.values()].filter(v=>!HAZ[v.k]&&W[v.k]&&!nechci(v)&&Math.hypot(v.x-me.x,v.z-me.z)<14));
 const UVOD=[
  {t:()=>ovlada(S.set.dStr?'Táhni prstem vlevo a rozhlédni se':'Táhni prstem vpravo a rozhlédni se','Rozhlédni se myší','Rozhlédni se pravou páčkou'),ok:()=>uvRoz>1},
  {t:()=>ovlada(S.set.dStr?'Vpravo táhni páčku nahoru a běž':'Vlevo táhni páčku nahoru a běž','Jdi dopředu klávesou '+nazevKl(klavesa('vpred')),'Jdi levou páčkou dopředu'),ok:()=>uvUsel>7},

@@ -6,7 +6,11 @@ const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v);if(W0)size(
 function lock(){if(touch||zarizeni==='pad')return;try{const p=cv.requestPointerLock?.();p?.catch?.(()=>{})}catch(e){}}
 const unlock=()=>{try{document.exitPointerLock?.()}catch(e){}};
 document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(!l&&wasLock&&muze())pause();wasLock=l});
-const turn=(dx,dy)=>{const z=mirim?W[me.cur].zam||1.2:1,s=1/z*(mirim?(S.set.senM??100)/100*1.15:1);yaw-=dx*s;pitch=clamp(pitch-dy*s,-1.25,1.25)};
+// citlivost v procentech zvlášť pro každé ovládání: do stran, nahoru a dolů, při zamíření, se snipou
+const CIT={dotyk:['dSen','dSenY','dSenM','dSenS'],mys:['sen','senY','senM','senS'],pad:['padSen','padSenY','padSenM','padSenS']};
+const cit=(d,i)=>S.set[CIT[d][i]]??(i===1?cit(d,0):i===3?cit(d,2):i===2&&d!=='mys'?cit('mys',2):100);
+const turn=(dx,dy)=>{yaw-=dx;pitch=clamp(pitch-dy,-1.25,1.25)};
+const toc=(d,dx,dy)=>{const w=W[me.cur],m=mirim?cit(d,w.zoom?3:2)/100*1.15/(w.zam||1.2):1;turn(dx*cit(d,0)/100*m,dy*cit(d,1)/100*m)};
 
 /* ---------- AKCE ---------- */
 const hluboko=e=>MP.voda!==undefined&&e.y<MP.voda-.35;
@@ -33,7 +37,7 @@ addEventListener('keydown',e=>{if(e.code==='Escape'){for(const i of['vyb','kamN'
  if(ceka?.t==='klav'){e.preventDefault();if(!e.repeat)stisk(e.code);return}if(e.target.matches?.('input,select')||mode!=='play')return;if(!paused&&!nastZ&&(e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow')||najdi(e.code).length&&!e.ctrlKey&&!e.metaKey))e.preventDefault();if(e.repeat)return;if(!touch&&zarizeni!=='mys'){zarizeni='mys';listaK=''}stisk(e.code)});
 addEventListener('keyup',e=>pusteni(e.code));addEventListener('blur',pustVse);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&muze())pause()});
-addEventListener('mousemove',e=>{if(muze()&&!touch&&document.pointerLockElement===cv)turn(e.movementX*.0024*S.set.sen/100,e.movementY*.0024*S.set.sen/100);else if(jeHra()&&me?.dead&&!touch&&document.pointerLockElement===cv)turn(e.movementX*.0024,e.movementY*.0024)});
+addEventListener('mousemove',e=>{if(muze()&&!touch&&document.pointerLockElement===cv)toc('mys',e.movementX*.0024,e.movementY*.0024);else if(jeHra()&&me?.dead&&!touch&&document.pointerLockElement===cv)turn(e.movementX*.0024,e.movementY*.0024)});
 // levé tlačítko se nastaví klepnutím na čekající políčko, ostatní tlačítka kdekoli
 let ceka2=0;addEventListener('mousedown',e=>{ceka2=0;if(ceka?.t!=='klav'||performance.now()-ceka.od<250)return;if(e.button===0&&e.target.closest?.('.kl button')?.dataset.a!==ceka.a)return;e.preventDefault();ceka2=e.button===0;stisk('Mouse'+e.button)},{capture:true});
 addEventListener('wheel',e=>{if(ceka?.t==='klav'){stisk(e.deltaY>0?'WheelDown':'WheelUp');return}if(muze())stisk(e.deltaY>0?'WheelDown':'WheelUp')},{passive:true});
@@ -50,7 +54,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const naChuzi=x=>S.set.dStr?x>W0*.55:x<W0*.45;
 cv.addEventListener('pointerdown',e=>{audio();if(!jeHra())return;if(e.pointerType==='touch'){if(!touch)setTouch(true);zarizeni='dotyk';e.preventDefault();if(naChuzi(PX(e))&&joy.id===null&&!me.dead){joy={id:e.pointerId,ox:PX(e),oy:PY(e),x:0,y:0};stick()}else if(look.id===null)look={id:e.pointerId,x:PX(e),y:PY(e)};return}
  if(touch)setTouch(false);if(zarizeni!=='mys'){zarizeni='mys';listaK=''}if(document.pointerLockElement!==cv)lock();stisk('Mouse'+e.button)});
-addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=PX(e)-joy.ox,dy=PY(e)-joy.oy,l=Math.hypot(dx,dy),m=52;joy.plno=l>m*1.15&&dy<-Math.abs(dx)*.6;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;stick()}else if(e.pointerId===look.id&&jeHra()&&me){const k=.0062*(S.set.dSen||100)/100;turn((PX(e)-look.x)*k,(PY(e)-look.y)*k);look.x=PX(e);look.y=PY(e)}});
+addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=PX(e)-joy.ox,dy=PY(e)-joy.oy,l=Math.hypot(dx,dy),m=52;joy.plno=l>m*1.15&&dy<-Math.abs(dx)*.6;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;stick()}else if(e.pointerId===look.id&&jeHra()&&me){const k=.0062;toc('dotyk',(PX(e)-look.x)*k,(PY(e)-look.y)*k);look.x=PX(e);look.y=PY(e)}});
 const up=e=>{if(e.pointerId===joy.id){joy={id:null,x:0,y:0};stick()}if(e.pointerId===look.id)look={id:null};if(e.pointerType==='touch'){if(e.pointerId===fireId){fire=0;fireId=null}}else pusteni('Mouse'+Math.max(0,e.button))};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('mouseup',e=>pusteni('Mouse'+e.button));
 $('bFire').addEventListener('pointerdown',e=>{e.preventDefault();if(uprava)return;audio();if(!muze())return;fire=1;tuk=.25;fireId=e.pointerId;$('bFire').releasePointerCapture?.(e.pointerId);if(look.id===null)look={id:e.pointerId,x:PX(e),y:PY(e)}});
 const tb=(i,a)=>$(i).addEventListener('pointerdown',e=>{e.preventDefault();if(!uprava)start1(a),delete drz[a]});
@@ -77,7 +81,7 @@ function ctiPad(dt){let L=[];try{L=navigator.getGamepads?.()||[]}catch(e){padSta
  if(neco&&zarizeni!=='pad'){zarizeni='pad';listaK='';audio()}if(zarizeni!=='pad'){padPohyb.x=padPohyb.y=0;return}
  if(ceka?.t==='pad'){if(hr.length)nastavPad(ceka.a,hr[0]);return}
  if(muze()){padPohyb.x=lx;padPohyb.y=-ly;for(const i of hr)for(const[a]of AKCE)if(padT(a)===i&&!['vpred','vzad','vlevo','vpravo'].includes(a)){start1(a);if(a==='mirit')zamir(1);if(a==='batoh'||a==='pauza')break}
-  if(!muze())return;const m=Math.hypot(rx,ry),kr=m*m*.75+m*.25,v=(S.set.padSen||100)/100*dt*3.3*kr*(brzdaMireni()?.55:1);if(m>0){turn(rx/m*v,(S.set.padY?-1:1)*ry/m*v*.72)}return}
+  if(!muze())return;const m=Math.hypot(rx,ry),kr=m*m*.75+m*.25,v=dt*3.3*kr*(brzdaMireni()?.55:1);if(m>0)toc('pad',rx/m*v,(S.set.padY?-1:1)*ry/m*v*.72);return}
  padPohyb.x=padPohyb.y=0;if(mode==='play'&&me?.dead&&!paused&&!nastZ&&!$('konec').classList.contains('on')){turn(rx*dt*2.4,ry*dt*1.6);for(const i of hr){if(i===0)$('divD').click();if(i===1)$('divV').click();if(i===9)pause()}return}
  // menu: páčka nebo kříž vybírá, A potvrdí, B vrací
  for(const i of hr){if(i===0)document.querySelector('.vyber')?.matches('select')?posunHodnotu(1):document.querySelector('.vyber')?.click();else if(i===1)zpet();else if(i===9&&mode==='play')start1('pauza');else if(i===8&&vBatohu)zavriBatoh();else if(i>11){vyberSmer(i===14?-1:i===15?1:0,i===12?-1:i===13?1:0);navT=.32}}
@@ -103,13 +107,25 @@ let t2T=0;function toast2(s){const e=$(nastT==='pad'?'padS':'resK');clearTimeout
 
 /* ---------- OBRAZOVKA NASTAVENÍ ---------- */
 let nastT='hra';
-const POLE=[['sVol','vol'],['sGfx','gfx'],['sPom','pomoc'],['sDrz','drDrz'],['sSen','sen'],['sSeM','senM'],['sTog','mirTog'],['sPSe','padSen'],['sPMr','padMrt'],['sPY','padY'],['sPVi','padVib'],['sDSe','dSen'],['sDVe','dVel'],['sDSt','dStr'],['sCel','cela']];
-function kresliNast(){for(const b of document.querySelectorAll('.seg4 .btn'))b.setAttribute('aria-selected',b.dataset.n===nastT);for(const p of document.querySelectorAll('.pan'))p.classList.toggle('on',p.id==='n-'+nastT);$('sName').textContent=S.name;$('jmZm').hidden=!!nastZ||!S.jm;$('odZ').hidden=!!nastZ;$('odU').hidden=!!nastZ&&!!me?.dead;for(const[i,k]of POLE)$(i).value=S.set[k]??({senM:100,dSen:100,mirTog:0,drDrz:0})[k];
+const POLE=[['sVol','vol'],['sGfx','gfx'],['sPom','pomoc'],['sDrz','drDrz'],['sTog','mirTog'],['sPMr','padMrt'],['sPY','padY'],['sPVi','padVib'],['sDVe','dVel'],['sDSt','dStr'],['sCel','cela']];
+function kresliNast(){for(const b of document.querySelectorAll('.seg4 .btn'))b.setAttribute('aria-selected',b.dataset.n===nastT);for(const p of document.querySelectorAll('.pan'))p.classList.toggle('on',p.id==='n-'+nastT);$('sName').textContent=S.name;$('jmZm').hidden=!!nastZ||!S.jm;$('odZ').hidden=!!nastZ;$('odU').hidden=!!nastZ&&!!me?.dead;for(const[i,k]of POLE)$(i).value=S.set[k]??({mirTog:0,drDrz:0})[k];kresliCit();kresliSloty();
  const radky=(L,t,f)=>L.map(q=>`<div class="kl"><span>${q[1]}</span><button data-a="${q[0]}" data-t="${t}" class="${ceka?.a===q[0]&&ceka.t===t?'ceka':''}">${ceka?.a===q[0]&&ceka.t===t?'Stiskni…':f(q[0])}</button></div>`).join('');
  $('mapK').innerHTML=radky(AKCE,'klav',a=>nazevKl(klavesa(a)).replace('<','&lt;'));$('mapP').innerHTML=radky(AKCE.filter(q=>!['vpred','vzad','vlevo','vpravo'].includes(q[0])),'pad',a=>padN(padT(a)));
  const vz=Object.keys(PAD_VZORY).find(k=>JSON.stringify(PAD_VZORY[k])===JSON.stringify(S.set.padT));$('padV').innerHTML=Object.keys(PAD_VZORY).map(k=>`<button class="btn" data-v="${k}" aria-pressed="${k===vz}">${k}</button>`).join('');
  $('padS').textContent=padStav==='ok'?'Připojeno: '+(jePS()?'ovladač PlayStation':/xbox|045e|xinput/i.test(padId)?'ovladač Xbox':'herní ovladač')+'. Levá páčka chodí, pravá míří.':padStav==='blok'?'Tahle aplikace hře ovladač nepovolila. Zkus ji otevřít v prohlížeči na počítači.':'Ovladač nevidím. Připoj ho kabelem nebo přes Bluetooth a zmáčkni na něm libovolné tlačítko.'}
-function otevriNast(){nastT=nastT==='hra'&&zarizeni==='pad'?'pad':nastT;if(mode==='play'){nastZ=1;$('settings').classList.add('on');$('pause').classList.remove('on')}else show('nast');kresliNast()}
+// citlivost
+let citD='';const CI=['cX','cY','cM','cS'];
+function kresliCit(){const d=CIT[citD]?citD:zarizeni;$('citD').value=d;CI.forEach((i,j)=>{const e=$(i);e.value=cit(d,j);e.nextElementSibling.textContent=cit(d,j)+' %'})}
+const citPevne=()=>{const L=Object.keys(CIT).flatMap(d=>CIT[d].map((k,i)=>[k,cit(d,i)]));for(const[k,v]of L)S.set[k]=v}; // co hráč ještě nenastavil, přestane kopírovat sousední hodnotu
+$('citD').oninput=e=>{citD=e.target.value;kresliCit()};
+CI.forEach((i,j)=>$(i).oninput=e=>{citPevne();S.set[CIT[CIT[citD]?citD:zarizeni][j]]=+e.target.value;save();kresliCit()});
+$('citR').onclick=()=>{citPevne();for(const k of CIT[CIT[citD]?citD:zarizeni])S.set[k]=100;save();SFX.klik();kresliCit()};
+// kam se má která zbraň v batohu dát
+const SL=['brokovnice','aerko','ak47','snipa','revolver','raketomet','granat','oslep','nuz','mec'];
+function kresliSloty(){const c=$('slZ');if(!c.children.length)c.innerHTML=SL.map(k=>`<div class="sl"><img src="${thumbs['w_'+k]}" alt=""><span>${W[k].n}</span><div>${[[0,'Kamkoli'],[1,'1'],[2,'2'],[3,'3'],[-1,'Nebrat']].map(([n,t])=>`<button data-k="${k}" data-n="${n}" aria-label="${W[k].n}: ${n>0?'místo '+n:t.toLowerCase()}">${t}</button>`).join('')}</div></div>`).join('');for(const b of c.querySelectorAll('button'))b.setAttribute('aria-pressed',prani(b.dataset.k)===+b.dataset.n)}
+const slZmena=()=>{save();SFX.klik();kresliSloty();if(mode==='play'&&me&&!me.dead)srovnejBatoh(me)};
+$('slZ').onclick=e=>{const b=e.target.closest('button');if(!b)return;(S.set.sloty??={})[b.dataset.k]=+b.dataset.n;slZmena()};$('slR').onclick=()=>{S.set.sloty={};slZmena()};
+function otevriNast(){citD='';nastT=nastT==='hra'&&zarizeni==='pad'?'pad':nastT;if(mode==='play'){nastZ=1;$('settings').classList.add('on');$('pause').classList.remove('on')}else show('nast');kresliNast()}
 function zavriNast(){ceka=null;save();if(nastZ){nastZ=0;$('settings').classList.remove('on');if(paused)$('pause').classList.add('on')}else show('menu')}
 document.querySelector('.seg4').onclick=e=>{const b=e.target.closest('button');if(b){ceka=null;nastT=b.dataset.n;kresliNast()}};
 for(const i of['mapK','mapP'])$(i).onclick=e=>{if(ceka2){ceka2=0;return}const b=e.target.closest('button');if(!b)return;ceka=ceka?.a===b.dataset.a?null:{t:b.dataset.t,a:b.dataset.a,od:performance.now()};kresliNast()};

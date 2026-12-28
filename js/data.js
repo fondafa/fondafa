@@ -34,8 +34,8 @@ const W={
  ak47:{n:'AK-47',v:16,gun:1,auto:1,dmg:27,rozptyl:.021,range:120,cd:.15,zam:1.55,zas:30,nab:'pus',preb:2.2,balik:60},
  raketomet:{n:'Raketomet',v:4,proj:1,dmg:95,rad:5,speed:36,cd:.6,zam:1.4,zas:1,nab:'rakety',preb:2.2,balik:4},
  granat:{n:'Granát',v:13,proj:1,dmg:90,rad:6,speed:16,cd:1},
- // nezraňuje, ale kdo se na něj dívá, pár sekund nevidí
- oslep:{n:'Oslepovák',v:10,proj:1,dmg:0,rad:16,speed:17,cd:1}};
+ // nezraňuje, ale kdo se na něj dívá, tři sekundy nevidí
+ oslep:{n:'Oslepovák',v:10,proj:1,dmg:0,doba:3,rad:16,speed:17,cd:1}};
 // co se hází a nosí po víc kusech
 const HAZ={granat:1,oslep:1};
 const WK=Object.keys(W);
@@ -97,7 +97,7 @@ const jmenoBota=i=>NAMES[i%NAMES.length];
 
 /* ---------- ULOŽENÍ (stejný klíč jako dřív, postup zůstává) ---------- */
 const KEY='korist-save-1';
-const novyPostup=()=>({rev:0,name:'Hráč',coins:0,xp:0,lvl:1,kills:0,skins:['poutnik'],dances:['vlna'],skin:'poutnik',dance:'vlna',her:0,vyher:0,nej:0,truhel:0,uvod:0,kam:[],kamNe:[],ukoly:null,set:{cela:0,diff:0,vol:60,sen:100,gfx:1,rezim:'off',tym:0,mapa:-1,misto:{},senM:100,mirTog:0,drDrz:0,dSen:100,klav:{},padT:{},padSen:100,padMrt:14,padY:0,padVib:1,pomoc:1,dVel:100,dStr:0,dPoz:{}}});
+const novyPostup=()=>({rev:0,name:'Hráč',coins:0,xp:0,lvl:1,kills:0,skins:['poutnik'],dances:['vlna'],skin:'poutnik',dance:'vlna',her:0,vyher:0,nej:0,truhel:0,uvod:0,kam:[],kamNe:[],ukoly:null,set:{cela:0,diff:0,vol:60,sen:100,gfx:1,rezim:'off',tym:0,mapa:-1,misto:{},senM:100,mirTog:0,drDrz:0,dSen:100,klav:{},padT:{},sloty:{},padSen:100,padMrt:14,padY:0,padVib:1,pomoc:1,dVel:100,dStr:0,dPoz:{}}});
 let S=novyPostup();
 const adopt=o=>{if(!o||typeof o!=='object')return;S={...S,...o,set:{...S.set,...(o.set||{})}};S.skins=[...S.skins];S.dances=[...S.dances];for(const k of['klav','padT','dPoz','misto'])if(!S.set[k]||typeof S.set[k]!=='object')S.set[k]={};if(!o.vyhryM)delete S.vyhryM};
 // výhry za tento měsíc, prvního se začíná od nuly (co hráč vyhrál, než počítadlo vzniklo, patří do prosince 2026)

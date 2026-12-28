@@ -8,6 +8,14 @@ const nejSlot=e=>e.bat.z.reduce((b,v,i)=>cenaZbrane(v)>(b<0?0:cenaZbrane(e.bat.z
 // bot náboje nepočítá (jen přebíjí), takže je nechá ležet, když má za parťáka člověka
 const sClovekem=e=>{const p=partak(e);return!!p&&jeClovek(p)};
 function prohod(e,i,j){const b=e.bat;if(i===j||!b.z[i])return;[b.z[i],b.z[j]]=[b.z[j],b.z[i]];b.s=b.s===i?j:b.s===j?i:b.s;if(e.me){listaK='';SFX.klik()}}
+// co si hráč nastavil u zbraně: 1 až 3 = místo v batohu, -1 = nebrat, 0 = kamkoli
+const prani=k=>{const n=S.set.sloty?.[k]|0;return n>=-1&&n<=3?n:0},nechci=v=>!!W[v.k]&&prani(v.k)<0;
+// volné místo pro zbraň; místa, která si hráč nechává pro jinou, bere až nakonec
+function volnyKout(e,k){const V=e.bat.z.flatMap((q,i)=>q?[]:[i]),p=prani(k)-1;if(!e.me)return V[0]??-1;const cizi=new Set(WK.map(j=>prani(j)-1));return V.includes(p)?p:V.find(i=>!cizi.has(i))??V[0]??-1}
+function kamDat(e,k){const b=e.bat,p=e.me?prani(k)-1:-1,q=b.z[p];if(q&&prani(q.k)-1!==p){const i=volnyKout(e,q.k);if(i>=0){b.z[i]=q;b.z[p]=null;if(b.s===p)b.s=i}}return volnyKout(e,k)}
+// po změně v nastavení se přerovná i to, co už v batohu je
+function srovnejBatoh(e){for(let p=0;p<e.bat.z.length;p++){const z=e.bat.z;if(z[p]&&prani(z[p].k)-1===p)continue;const i=z.findIndex(q=>q&&prani(q.k)-1===p);if(i>=0)prohod(e,i,p)}}
+let slotDal=-1; // kam se dala poslední sebraná zbraň
 // kolik z věci se vejde do batohu bez vyhazování; vrátí, kolik zbylo
 function dej(e,v){const b=e.bat;
  if(v.k==='jablko'){const n=Math.min(v.n,MAX_JABLEK-b.j);b.j+=n;return v.n-n}
@@ -15,7 +23,7 @@ function dej(e,v){const b=e.bat;
  if(NAB[v.k]){if(e.bot)return sClovekem(e)?v.n:0;const n=Math.min(v.n,NAB[v.k].max-b.n[v.k]);b.n[v.k]+=n;return v.n-n}
  if(ARTE[v.k]){if(b.a)return v.n;b.a=v.k;return 0}
  let n=v.n;if(HAZ[v.k])for(const z of b.z)if(z?.k===v.k){const d=Math.min(n,MAX_GRANATU-z.n);z.n+=d;n-=d}if(!n)return 0;
- const i=b.z.indexOf(null);if(i<0)return n;b.z[i]={k:v.k,n:HAZ[v.k]?Math.min(n,MAX_GRANATU):1,m:W[v.k].zas&&clamp(v.m??W[v.k].zas,0,W[v.k].zas)};if(b.s<0){b.s=i;srovnejRuku(e)}return 0}
+ const i=slotDal=kamDat(e,v.k);if(i<0)return n;b.z[i]={k:v.k,n:HAZ[v.k]?Math.min(n,MAX_GRANATU):1,m:W[v.k].zas&&clamp(v.m??W[v.k].zas,0,W[v.k].zas)};if(b.s<0){b.s=i;srovnejRuku(e)}return 0}
 const vejde=(e,v)=>{const b=e.bat;return v.k==='jablko'?b.j<MAX_JABLEK:v.k==='lekarna'?b.l<MAX_LEKAREN:NAB[v.k]?!e.bot&&b.n[v.k]<NAB[v.k].max:ARTE[v.k]?!b.a:b.z.includes(null)||HAZ[v.k]&&b.z.some(z=>z?.k===v.k&&z.n<MAX_GRANATU)};
 
 /* ---------- NABÍJENÍ ---------- */
@@ -77,15 +85,15 @@ function vysyp(e,L,cislo){L.forEach((v,i)=>{const a=i/L.length*6.28+cislo,x=e.x+
 function seber(e,v){const zb=dej(e,v);if(zb===v.n)return false;const n=v.n-zb;if(e.me){SFX.pick();toast('+ '+jmenoVeci({...v,n}));if(ARTE[v.k])toast(ARTE[v.k].p);ukol('veci',NAB[v.k]?1:n);listaK=''}if(zb)v.n=zb;else zmiz(v);if(G.online)udalost(4,e.id,v.id,zb);return true}
 // plný batoh: vymění se zbraň v ruce (nebo artefakt)
 function vymen(e,v){const b=e.bat;if(ARTE[v.k]){const s={k:b.a,n:1};b.a=null;const u=vyhod(e,s,.8);if(G.online)udalost(5,e.id,...u);seber(e,v);return}
- const i=b.s>=0?b.s:b.z.reduce((m,q,j)=>cenaZbrane(q)<cenaZbrane(b.z[m])?j:m,0),s=b.z[i];b.z[i]=null;const u=vyhod(e,s,.8);if(G.online)udalost(5,e.id,...u);b.s=-1;seber(e,v);b.s=i;srovnejRuku(e)}
+ const i=b.s>=0?b.s:b.z.reduce((m,q,j)=>cenaZbrane(q)<cenaZbrane(b.z[m])?j:m,0),s=b.z[i];b.z[i]=null;const u=vyhod(e,s,.8);if(G.online)udalost(5,e.id,...u);b.s=-1;slotDal=i;seber(e,v);b.s=b.z[slotDal]?slotDal:i;srovnejRuku(e)}
 
 /* ---------- CO MÁ HRÁČ NA DOSAH ---------- */
 let nabidka=null,otviram=null;
 function hledejNabidku(){nabidka=null;if(!me||me.dead)return;const f=[Math.sin(yaw),Math.cos(yaw)];let bd=1e9;const P=blizkoParta();if(P){const dx=P.x-me.x,dz=P.z-me.z;bd=Math.hypot(dx,dz)-(dx*f[0]+dz*f[1])*.4-1.3;nabidka={p:P}}else if(me.nese)nabidka={p:podleId(me.nese),nes:1};for(const T0 of[truhly,bedny])for(const c of T0){if(c.ot||Math.abs(c.y-me.y)>1.6)continue;const dx=c.x-me.x,dz=c.z-me.z,d=Math.hypot(dx,dz);if(d<2.3&&d-(dx*f[0]+dz*f[1])*.4<bd){bd=d-(dx*f[0]+dz*f[1])*.4;nabidka={c}}}if(nabidka&&!nabidka.nes)return;
- for(const v of veci.values()){const dx=v.x-me.x,dz=v.z-me.z,d=Math.hypot(dx,dz);if(d>2.1||Math.abs(v.y-me.y)>1.6||vejde(me,v)&&!v.blok)continue;if(LEKY[v.k]||NAB[v.k])continue;const s=d-(dx*f[0]+dz*f[1])*.5;if(s<bd){bd=s;nabidka={v}}}}
+ for(const v of veci.values()){const dx=v.x-me.x,dz=v.z-me.z,d=Math.hypot(dx,dz);if(d>2.1||Math.abs(v.y-me.y)>1.6||vejde(me,v)&&!v.blok)continue;if(LEKY[v.k]||NAB[v.k]||nechci(v))continue;const s=d-(dx*f[0]+dz*f[1])*.5;if(s<bd){bd=s;nabidka={v}}}}
 function akce(){if(!me||me.dead||!nabidka)return;if(nabidka.p){if(nabidka.nes)polozPartu();else if(me.bat.l)zacniZvedat(nabidka.p);else{vezmiNaZada(nabidka.p);toast('Na zvednutí potřebuješ lékárnu.')}}else if(nabidka.c){if(!otviram){otviram={c:nabidka.c,t:0};me.dance=0;prerus(me);zvuk('krok',.5)}}else{const v=nabidka.v;v.blok=0;if(vejde(me,v))seber(me,v);else vymen(me,v);hledejNabidku()}}
 function krokOtvirani(dt){if(!otviram)return;const c=otviram.c;if(c.ot||me.dead||Math.hypot(c.x-me.x,c.z-me.z)>2.7){otviram=null;return}otviram.t+=dt;if(otviram.t<otvCas(c))return;otviram=null;otevri(c,me);if(!c.nb){statT++;ukol('truhly');if(c.i>=POCET_TRUHEL)ukol('zlata');S.truhel=(S.truhel||0)+1}if(G.online)udalost(3,me.id,c.i,0);hledejNabidku()}
-function sberPesky(){for(const v of veci.values()){if(time-v.t<.45)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(v.blok){if(d>2.6)v.blok=0;continue}if(d<1.35&&Math.abs(v.y-me.y)<1.5&&vejde(me,v))seber(me,v)}}
+function sberPesky(){for(const v of veci.values()){if(time-v.t<.45)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(v.blok){if(d>2.6)v.blok=0;continue}if(d<1.35&&Math.abs(v.y-me.y)<1.5&&vejde(me,v)&&!nechci(v))seber(me,v)}}
 
 /* ---------- KRESLENÍ ---------- */
 let truhlyT=0,truIn=null,bedIn=null,truZl=[],svitT=0;
