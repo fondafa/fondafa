@@ -38,7 +38,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #play{font-size:36px;min-height:72px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #dnes{background:var(--ink2);border-radius:10px;padding:9px 13px}#dnesM{font-size:16px;line-height:1.3}#dnesM small{display:block;font-weight:400;font-size:14px;color:#e2cdb0}
-#ukoly{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:3px;font-size:14px;font-weight:400}#ukoly li{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center}#ukoly b{font-weight:600}#ukoly .ok{color:#8fd8cc}
 @container hra ((min-width:760px) or ((orientation:landscape) and (min-width:500px))){#menu{padding:80px 5cqw 40px}#menu h1{text-align:left;margin:0 0 18px}#menu .low{margin:0}}
 @container hra (max-height:560px){#menu{padding:62px 16px 10px}#menu h1{font-size:48px;text-align:left;margin:0 0 8px}#play{min-height:54px;font-size:28px}#menu .low{margin:0;max-width:400px}}
 
@@ -185,6 +184,28 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #slZ{display:grid;gap:8px}.sl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center}.sl img{width:52px;height:34px;object-fit:contain}.sl span{font-size:15px;line-height:1.15}
 .sl div{display:flex;gap:4px}.sl button{font-size:14px;min-height:44px;min-width:36px;padding:0 8px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff}.sl button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
 @container hra (max-width:759px){.sl{grid-template-columns:44px minmax(0,1fr);gap:2px 8px}.sl img{width:44px;height:28px}.sl div{grid-column:1/3}.sl button{flex:1 1 36px}.sl button:first-child,.sl button:last-child{flex-grow:2}.row.cit{grid-template-columns:1fr 1.1fr 50px;gap:8px}}
+/* odměny za zabití: dvě tlačítka nad střelbou, na počítači nad ukazatelem nábojů */
+.tb.sil{--s:54px;display:none;place-items:center;border:3px solid var(--sun);background:rgba(44,104,150,.94);box-shadow:0 0 12px rgba(255,200,80,.65);animation:pop .25s;overflow:hidden}.tb.sil.on{display:grid}.sil img,.sil svg{width:84%;height:84%;object-fit:contain;display:block;pointer-events:none}.sil img{transform:scale(1.55);filter:drop-shadow(0 0 1px rgba(255,255,255,.7))}.sil .kl2{position:absolute;left:4px;top:2px;font-size:13px;line-height:1.2;text-shadow:0 0 3px #000,0 0 2px #000}
+.mrtvy .tb.sil{display:none!important}.uprava .tb.sil{display:grid!important}
+#bSil0,#bSil1{border-radius:12px;bottom:78px;left:calc(50% + min(50cqw - 8px,215px) + 10px)}#bSil1{margin-left:calc(62px*var(--dv))}
+.touch #bSil0,.touch #bSil1{border-radius:50%;margin:0;left:auto;right:12px;bottom:250px}.touch #bSil1{right:70px;bottom:262px}.levak.touch #bSil0{right:auto;left:12px}.levak.touch #bSil1{right:auto;left:70px}
+.sily #bDrep{right:128px;bottom:296px}.sily #bUse{bottom:322px}.sily #bZad{bottom:410px}.levak .sily #bDrep{right:auto;left:128px}
+@container hra (max-width:760px) and (min-height:501px){#bSil0,#bSil1{left:auto;right:70px;bottom:196px}#bSil1{right:8px;margin:0}}
+@container hra (max-height:500px){#bSil0,#bSil1{--s:48px;bottom:61px;left:calc(50% + min(23cqw,200px) + 7px)}.touch #bSil0{right:10px;bottom:168px}.touch #bSil1{right:62px;bottom:178px}.levak.touch #bSil0{left:10px}.levak.touch #bSil1{left:62px}
+.sily #bDrep{right:170px;bottom:100px}.levak .sily #bDrep{left:170px}.sily #bUse{--s:60px;right:120px;bottom:192px}.sily #bNab{right:190px;bottom:213px}.sily #bZad{right:174px;bottom:157px}.levak .sily #bUse{right:auto;left:120px}.levak .sily #bNab{right:auto;left:190px}.levak .sily #bZad{right:auto;left:174px}}
+@container hra (max-height:350px){#bFire{bottom:64px}#bJump{bottom:57px}#bDrep{bottom:90px}.sily #bDrep{right:176px;bottom:90px}.levak .sily #bDrep{left:176px}#bAim{bottom:119px}#bUse{bottom:150px}#bZad{bottom:142px}#bNab{bottom:177px}.touch #bSil0,.touch #bSil1{--s:44px;bottom:146px}.touch #bSil1{right:57px;bottom:152px}.levak.touch #bSil1{left:57px}
+.sily #bUse{--s:54px;right:148px;bottom:163px}.sily #bNab{right:199px;bottom:142px}.sily #bZad{right:230px;bottom:96px}.levak .sily #bUse{left:148px}.levak .sily #bNab{left:199px}.levak .sily #bZad{left:230px}}
+#letB i{background:#d9a227}#hp.obr i{background:linear-gradient(90deg,#d8452e,#ffc23a)}#hp.obr{box-shadow:0 0 0 2px #ffc23a}
+#hud:has(#letB:not([hidden])) #nab{margin-bottom:20px}
+/* odměny za zabití v menu */
+#odmM{font:inherit;color:#fff;text-align:left;border:0;background:none;cursor:pointer;padding:0;margin:8px 0 0;width:100%;display:grid;gap:4px}
+.odC{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;font-size:14.5px;line-height:1.2}.odC b{white-space:nowrap}.odC small{font-size:14px;font-weight:400;color:#e2cdb0}.odC em,#odmL em{font-style:normal;color:#ffd05e;font-size:14px;font-weight:600;white-space:nowrap}
+.odI{width:28px;height:28px;border-radius:50%;background:#2c6896;border:2px solid #ffd05e;display:grid;place-items:center;overflow:hidden;flex:none}.odI img,.odI svg{width:84%;height:84%;object-fit:contain;display:block}.odI img{transform:scale(1.55)}
+#odm{z-index:7;background:rgba(20,12,8,.6)}#odm .box{max-width:560px;text-align:left}#odmL{list-style:none;margin:0;padding:0;display:grid;gap:7px}#odmL li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:9px;padding:9px 12px}#odmL .odI{width:52px;height:52px}#odmL b{font-size:18px;margin-right:9px}#odmL p{font-size:15px;line-height:1.35;margin-top:2px}#odmP{font-size:15px;line-height:1.4;color:#e2cdb0}
+@container hra (max-height:560px){#odmM{gap:2px;margin-top:5px}.odC{gap:7px;font-size:13.5px}.odC small,.odC em{font-size:13px}.odI{width:24px;height:24px}#odm .box{max-width:640px}#odmL{gap:5px}#odmL li{padding:5px 10px}#odmL .odI{width:42px;height:42px}#odmL b{font-size:16px}#odmL p,#odmP{font-size:13.5px;line-height:1.28}}
+@container hra (max-height:560px) and (max-width:759px){.odC{gap:5px;font-size:12.5px}.odC small,.odC em{font-size:12px}#odm .box{padding:9px 12px;gap:6px}#odmL p,#odmP{font-size:13px;line-height:1.24}}
+@container hra (max-height:375px) and (min-width:500px){#dnes{padding:7px 12px}#dnesM{line-height:1.2}#odmM{gap:1px;margin-top:3px}.odC .odI{width:21px;height:21px;border-width:1.5px}}
+@container hra (max-height:345px) and (min-width:500px){#menu h1{display:none}#odm .box{padding:7px 12px;gap:5px}#odmL{gap:3px}#odmL li{padding:2px 10px}#odm .tabs .btn{min-height:44px;padding:4px 14px}}
 
 /* veřejný web: online jen s kamarády, a to až když si je hráč zapne */
 .web:not(.sit) #volba .seg:has(#vOn){display:none}

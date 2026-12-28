@@ -35,9 +35,11 @@ const W={
  raketomet:{n:'Raketomet',v:4,proj:1,dmg:95,rad:5,speed:36,cd:.6,zam:1.4,zas:1,nab:'rakety',preb:2.2,balik:4},
  granat:{n:'Granát',v:13,proj:1,dmg:90,rad:6,speed:16,cd:1},
  // nezraňuje, ale kdo se na něj dívá, tři sekundy nevidí
- oslep:{n:'Oslepovák',v:10,proj:1,dmg:0,doba:3,rad:16,speed:17,cd:1}};
+ oslep:{n:'Oslepovák',v:10,proj:1,dmg:0,doba:3,rad:16,speed:17,cd:1},
+ // není v truhlách, je to odměna za 5 zabití; všem v dosahu dá celých 150
+ bomba:{n:'Bomba',proj:1,plno:1,dmg:150,rad:7,speed:18,cd:1}};
 // co se hází a nosí po víc kusech
-const HAZ={granat:1,oslep:1};
+const HAZ={granat:1,oslep:1,bomba:1};
 const WK=Object.keys(W);
 // každý druh zbraně má svoje náboje: max = kolik se vejde do batohu, j = po kolika se počítají ve zprávách mezi hráči
 const NAB={pus:{n:'Střední náboje',p:'Do FD-30 a AK-47.',max:300,j:5,c:'#93b85c'},rev:{n:'Lehké náboje',p:'Do revolveru.',max:50,j:2,c:'#7db0dc'},broky:{n:'Broky',p:'Do brokovnice.',max:80,j:2,c:'#e0624a'},sni:{n:'Těžké náboje',p:'Do snipy.',max:35,j:1,c:'#dcb04e'},rakety:{n:'Rakety',p:'Do raketometu.',max:12,j:1,c:'#b98ad6'}},NK=Object.keys(NAB);
@@ -71,7 +73,7 @@ const dnesniMapa=(o=0)=>((den()+o)%MAPY.length+MAPY.length)%MAPY.length;
 const AKCE=[['vpred','Dopředu','KeyW'],['vzad','Dozadu','KeyS'],['vlevo','Doleva','KeyA'],['vpravo','Doprava','KeyD'],['utok','Útok','Mouse0',7],['mirit','Zamířit','Mouse2',6],['drep','Skrčit se, vstát','KeyC',11],
  ['skok','Skok','Space',0],['sprint','Sprint','ShiftLeft',10],['akce','Otevřít, vzít, zvednout parťáka','KeyE',2],['zada','Parťáka na záda, položit','KeyF',1],['z1','Zbraň 1','Digit1'],['z2','Zbraň 2','Digit2'],['z3','Zbraň 3','Digit3'],
  ['dalsi','Další zbraň','WheelDown',5],['predchozi','Předchozí zbraň','WheelUp',4],['jablko','Sníst jablko','Digit4',14],['lekarna','Použít lékárničku','Digit5',15],['ruce','Schovat zbraň','KeyQ',3],
- ['zahodit','Zahodit zbraň','KeyG',13],['nabit','Přebít zbraň','KeyR'],['batoh','Batoh a mapa','Tab',8],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
+ ['zahodit','Zahodit zbraň','KeyG',13],['nabit','Přebít zbraň','KeyR'],['batoh','Batoh a mapa','Tab',8],['sila1','Odměna za zabití 1','KeyX'],['sila2','Odměna za zabití 2','KeyV'],['tanec','Tanec','KeyB',12],['pauza','Pauza','KeyP',9]];
 const PAD_VZORY={Klasické:{},Střelec:{skok:4,akce:2,dalsi:3,predchozi:null,sprint:10,ruce:5},Levák:{utok:6,mirit:7,dalsi:4,predchozi:5}};
 // výchozí klávesa neplatí, když si ji hráč už dřív dal na něco jiného
 const volna=(p,a,d)=>{for(const k in p)if(k!==a&&p[k]===d)return false;return true},vych=(a,i)=>AKCE.find(q=>q[0]===a)[i];
@@ -97,7 +99,7 @@ const jmenoBota=i=>NAMES[i%NAMES.length];
 
 /* ---------- ULOŽENÍ (stejný klíč jako dřív, postup zůstává) ---------- */
 const KEY='korist-save-1';
-const novyPostup=()=>({rev:0,name:'Hráč',coins:0,xp:0,lvl:1,kills:0,skins:['poutnik'],dances:['vlna'],skin:'poutnik',dance:'vlna',her:0,vyher:0,nej:0,truhel:0,uvod:0,kam:[],kamNe:[],ukoly:null,set:{cela:0,diff:0,vol:60,sen:100,gfx:1,rezim:'off',tym:0,mapa:-1,misto:{},senM:100,mirTog:0,drDrz:0,dSen:100,klav:{},padT:{},sloty:{},padSen:100,padMrt:14,padY:0,padVib:1,pomoc:1,dVel:100,dStr:0,dPoz:{}}});
+const novyPostup=()=>({rev:0,name:'Hráč',coins:0,xp:0,lvl:1,kills:0,skins:['poutnik'],dances:['vlna'],skin:'poutnik',dance:'vlna',her:0,vyher:0,nej:0,truhel:0,uvod:0,kam:[],kamNe:[],set:{cela:0,diff:0,vol:60,sen:100,gfx:1,rezim:'off',tym:0,mapa:-1,misto:{},senM:100,mirTog:0,drDrz:0,dSen:100,klav:{},padT:{},sloty:{},padSen:100,padMrt:14,padY:0,padVib:1,pomoc:1,dVel:100,dStr:0,dPoz:{}}});
 let S=novyPostup();
 const adopt=o=>{if(!o||typeof o!=='object')return;S={...S,...o,set:{...S.set,...(o.set||{})}};S.skins=[...S.skins];S.dances=[...S.dances];for(const k of['klav','padT','dPoz','misto'])if(!S.set[k]||typeof S.set[k]!=='object')S.set[k]={};if(!o.vyhryM)delete S.vyhryM};
 // výhry za tento měsíc, prvního se začíná od nuly (co hráč vyhrál, než počítadlo vzniklo, patří do prosince 2026)

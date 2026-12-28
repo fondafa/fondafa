@@ -25,7 +25,7 @@ function krokUvodu(dt){const on=vPrvnich()&&!me.dead&&!G.stav,e=$('kroky');if(uv
 $('odU').onclick=()=>{S.uvod=2;uvKolo=-1;save();SFX.pick();zavriNast();if(mode==='play'){if(paused)resume()}else volba()};
 
 /* ---------- ZABITÍ ZA SEBOU ---------- */
-let serKolo=-1,serT=-99,serN=0;const SERIE=['','','Dva za sebou!','Tři za sebou!','Čtyři za sebou!'],MILNIK={5:'Řádíš! Už 5 zabití',10:'Postrach mapy! 10 zabití',20:'Tebe nikdo nezastaví! 20 zabití'};
+let serKolo=-1,serT=-99,serN=0;const SERIE=['','','Dva za sebou!','Tři za sebou!','Čtyři za sebou!'],MILNIK={15:'Tebe nikdo nezastaví! 15 zabití'}; // 5, 10 a 20 zabití oznámí odměna
 function serie(){if(serKolo!==koloC){serKolo=koloC;serT=-99;serN=0}serN=G.t-serT<12?serN+1:1;serT=G.t;if(serN>1){const b=20*Math.min(5,serN-1);S.coins+=b;toast((SERIE[serN]||serN+' za sebou!')+' +'+b+' peněz','lvl2');for(let i=0;i<Math.min(5,serN);i++)tone(420*1.19**i,430*1.19**i,.13,'triangle',.22,i*.07)}
  if(MILNIK[killsM]){toast(MILNIK[killsM],'lvl2');SFX.gong()}}
 
