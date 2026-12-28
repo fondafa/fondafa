@@ -20,7 +20,7 @@ const vejde=(e,v)=>{const b=e.bat;return v.k==='jablko'?b.j<MAX_JABLEK:v.k==='le
 
 /* ---------- NABÍJENÍ ---------- */
 let dosloT=-9;
-function dosly(k){if(time-dosloT<2.4)return;dosloT=time;toast('Došly ti '+NAB[k].n.toLowerCase()+'. Hledej je v truhlách.');zvuk('prazdno',.6)}
+function dosly(k){if(time-dosloT<2.4)return;dosloT=time;toast('Došly ti '+NAB[k].n.toLowerCase()+'. Hledej je v bedýnkách a truhlách.');zvuk('prazdno',.6)}
 function nabij(e){const z=zbran(e),w=z&&W[z.k];if(!w?.zas||e.nabT>0||e.dead||e.nese)return;const m=z.m??=w.zas;if(m>=w.zas)return;if(e.me&&!e.bat.n[w.nab]){if(!m)dosly(w.nab);return}
  e.nabT=e.nabC=w.preb*(e.bot?1.2:1);prerus(e);if(e.dance&&!e.vyhra)e.dance=0;if(e.me&&w.zoom)mirim=0;zvuk('nabij',e.me?.7:hlasit(e.x,e.z)*.35)}
 function krokNabijeni(e,dt){if(!(e.nabT>0)||(e.nabT-=dt)>0)return;e.nabT=0;const z=zbran(e),w=z&&W[z.k];if(!w?.zas)return;const n=e.bot?w.zas-z.m:Math.min(w.zas-z.m,e.bat.n[w.nab]);z.m+=n;if(e.me){e.bat.n[w.nab]-=n;SFX.nabito(.7)}}
@@ -34,21 +34,29 @@ function krokLeceni(e,dt){if(!e.uziva)return;const k=e.uziva,z=e.uzT;e.uzT+=dt;i
  else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+' životů','#ff9b86')}}prerus(e);if(e.me)listaK=''}
 
 /* ---------- TRUHLY ---------- */
-let truhly=[];
+let truhly=[],bedny=[];
 const naMiste=(x,z,y)=>{if(Math.abs(x)>H-3||Math.abs(z)>H-3)return false;for(const b of bunka(x,z))if(x>b.x0-.42&&x<b.x1+.42&&z>b.z0-.42&&z<b.z1+.42&&b.y1>y+.25&&b.y0<y+1.1)return false;return true};
 // 300 míst vyjde ze stejného čísla všem hráčům stejně
 const sucho=y=>MP.voda===undefined||y>MP.voda+.02;
 function rozdejTruhly(s){const r=nahoda(s*31+7),mich=L=>{L=[...L];for(let i=L.length;i-->1;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},mr=new Map(),blizko=(x,y,z,d)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const c of mr.get((x/12|0)+i+'|'+((z/12|0)+j))||PRAZDNO)if(Math.hypot(c.x-x,c.z-z)<d&&Math.abs(c.y-y)<2.6)return true;return false};
  truhly=[];const pridej=(x,y,z)=>{const c={i:truhly.length,x,y,z,ry:(r()*4|0)*PI/2+r()*.5-.25,ot:0,zem:Math.abs(y-hAt(x,z))<1.3};truhly.push(c);const k=(x/12|0)+'|'+(z/12|0);mr.has(k)?mr.get(k).push(c):mr.set(k,[c])};
  for(const[x,y,z]of mich(mistaTruhel)){if(truhly.length>=190)break;const f=floorAt(x,z,y+.35);if(Math.abs(f-y)<.7&&sucho(f)&&naMiste(x,z,f)&&!blizko(x,f,z,7))pridej(x,f,z)}
- const Sp=mich(spots);for(const d of[13,9,6,3])for(const[x,z]of Sp){if(truhly.length>=POCET_TRUHEL)break;const y=floorAt(x,z,hAt(x,z)+.2);if(sucho(y)&&naMiste(x,z,y)&&!blizko(x,y,z,d))pridej(x,y,z)}}
+ const Sp=mich(spots);for(const d of[13,9,6,3])for(const[x,z]of Sp){if(truhly.length>=POCET_TRUHEL)break;const y=floorAt(x,z,hAt(x,z)+.2);if(sucho(y)&&naMiste(x,z,y)&&!blizko(x,y,z,d))pridej(x,y,z)}
+ // malé bedýnky s náboji: asi polovina v domech, zbytek venku, vždycky kousek od truhel
+ bedny=[];const bedna=(x,y,z)=>{const c={i:PRVNI_BEDNA+bedny.length,nb:1,x,y,z,ry:r()*6.28,ot:0};bedny.push(c);const k=(x/12|0)+'|'+(z/12|0);mr.has(k)?mr.get(k).push(c):mr.set(k,[c])};
+ for(const[x,y,z]of mich(mistaTruhel)){if(bedny.length>=POCET_BEDEN*.55)break;const f=floorAt(x,z,y+.35);if(Math.abs(f-y)<.7&&sucho(f)&&naMiste(x,z,f)&&!blizko(x,f,z,3.2))bedna(x,f,z)}
+ for(const d of[12,8,4])for(const[x,z]of Sp){if(bedny.length>=POCET_BEDEN)break;const y=floorAt(x,z,hAt(x,z)+.2);if(sucho(y)&&naMiste(x,z,y)&&!blizko(x,y,z,d))bedna(x,y,z)}}
+// v bedýnce jsou dva druhy nábojů, nejčastěji do pušek
+const V_BEDNE=[['pus',.34,30],['broky',.24,8],['rev',.2,14],['sni',.14,5],['rakety',.08,1]];
+function obsahBedny(i){const r=nahoda(G.seed*197+i*613+11);r();r();const L=[...V_BEDNE],o=[];for(let n=0;n<2;n++){let x=r()*L.reduce((a,q)=>a+q[1],0),j=0;while(j<L.length-1&&(x-=L[j][1])>0)j++;const[k,,m]=L.splice(j,1)[0],s=NAB[k].j;o.push({k,n:Math.max(1,Math.round(m*(1+r()*.6)/s))*s})}return o}
+const otvCas=c=>c.nb?.35:.7;
 function losZbrane(r){let c=0;for(const k of WK)c+=W[k].v||0;let x=r()*c;for(const k of WK){if(!W[k].v)continue;if((x-=W[k].v)<=0)return{k,n:HAZ[k]?2+(r()*3|0):1}}return{k:'revolver',n:1}}
 // obsah truhly záleží jen na čísle hry a pořadí truhly, takže ho není potřeba posílat
 // ke zbrani patří její náboje, k noži, meči a granátu se přidá trocha jiných
 const nabojeK=(v,i,x=1)=>{const w=W[v.k],k=w.nab||NK[i%3];return{k,n:x*(w.balik||[30,12,8][i%3])}};
-function obsah(i){const r=nahoda(G.seed*131+i*977+5);r();r();const z=losZbrane(r),jab={k:'jablko',n:JABLEK_V_TRUHLE},lek={k:'lekarna',n:LEKAREN_V_TRUHLE};if(i>=POCET_TRUHEL)return[z,nabojeK(z,i,2),{k:AK[r()*AK.length|0],n:1},jab,lek];
+function obsah(i){if(i>=PRVNI_BEDNA)return obsahBedny(i);const r=nahoda(G.seed*131+i*977+5);r();r();const z=losZbrane(r),jab={k:'jablko',n:JABLEK_V_TRUHLE},lek={k:'lekarna',n:LEKAREN_V_TRUHLE};if(i>=POCET_TRUHEL)return[z,nabojeK(z,i,2),{k:AK[r()*AK.length|0],n:1},jab,lek];
  const L=[z,nabojeK(z,i)];if(r()<SANCE_JABLKO)L.push(jab);if(r()<SANCE_LEKARNA)L.push(lek);if(r()<.07)L.push({k:AK[r()*AK.length|0],n:1});return L}
-function otevri(c,kdo,vzal=0){if(!c||c.ot)return;c.ot=1;truhlyT=0;const L=obsah(c.i),d=vzdal(c.x,c.z);if(d<60){zvuk('truhla',kdo?.me?.8:hlasit(c.x,c.z)*.7);for(let i=0;i<(d<40?16:5);i++)castice(c.x+rnd(-.3,.3),c.y+.5,c.z+rnd(-.2,.2),rnd(-1,1),rnd(1.4,3.4),rnd(-1,1),rnd(.5,1),.07,0,4,.8,[1,.85,.4],1,1)}
+function otevri(c,kdo,vzal=0){if(!c||c.ot)return;c.ot=1;truhlyT=0;const L=obsah(c.i),d=vzdal(c.x,c.z);if(d<60){zvuk(c.nb?'bedna':'truhla',kdo?.me?.8:hlasit(c.x,c.z)*.7);for(let i=0;i<(c.nb?6:d<40?16:5);i++)castice(c.x+rnd(-.3,.3),c.y+.5,c.z+rnd(-.2,.2),rnd(-1,1),rnd(1.4,3.4),rnd(-1,1),rnd(.5,1),.07,0,4,.8,[1,.85,.4],1,1)}
  const s=Math.sin(c.ry),k=Math.cos(c.ry);L.forEach((v,j)=>{if(vzal&1<<j)return;const o=(j-(L.length-1)/2)*.75,x=c.x+k*o+s*.95,z=c.z-s*o+k*.95;poloz('t'+c.i+'_'+j,v,naMiste(x,z,c.y)?x:c.x+k*o*.5,c.y+.1,naMiste(x,z,c.y)?z:c.z-s*o*.5,c)})}
 
 /* ---------- VĚCI NA ZEMI ---------- */
@@ -73,18 +81,19 @@ function vymen(e,v){const b=e.bat;if(ARTE[v.k]){const s={k:b.a,n:1};b.a=null;con
 
 /* ---------- CO MÁ HRÁČ NA DOSAH ---------- */
 let nabidka=null,otviram=null;
-function hledejNabidku(){nabidka=null;if(!me||me.dead)return;const f=[Math.sin(yaw),Math.cos(yaw)];let bd=1e9;const P=blizkoParta();if(P){const dx=P.x-me.x,dz=P.z-me.z;bd=Math.hypot(dx,dz)-(dx*f[0]+dz*f[1])*.4-1.3;nabidka={p:P}}else if(me.nese)nabidka={p:podleId(me.nese),nes:1};for(const c of truhly){if(c.ot||Math.abs(c.y-me.y)>1.6)continue;const dx=c.x-me.x,dz=c.z-me.z,d=Math.hypot(dx,dz);if(d<2.3&&d-(dx*f[0]+dz*f[1])*.4<bd){bd=d-(dx*f[0]+dz*f[1])*.4;nabidka={c}}}if(nabidka&&!nabidka.nes)return;
+function hledejNabidku(){nabidka=null;if(!me||me.dead)return;const f=[Math.sin(yaw),Math.cos(yaw)];let bd=1e9;const P=blizkoParta();if(P){const dx=P.x-me.x,dz=P.z-me.z;bd=Math.hypot(dx,dz)-(dx*f[0]+dz*f[1])*.4-1.3;nabidka={p:P}}else if(me.nese)nabidka={p:podleId(me.nese),nes:1};for(const T0 of[truhly,bedny])for(const c of T0){if(c.ot||Math.abs(c.y-me.y)>1.6)continue;const dx=c.x-me.x,dz=c.z-me.z,d=Math.hypot(dx,dz);if(d<2.3&&d-(dx*f[0]+dz*f[1])*.4<bd){bd=d-(dx*f[0]+dz*f[1])*.4;nabidka={c}}}if(nabidka&&!nabidka.nes)return;
  for(const v of veci.values()){const dx=v.x-me.x,dz=v.z-me.z,d=Math.hypot(dx,dz);if(d>2.1||Math.abs(v.y-me.y)>1.6||vejde(me,v)&&!v.blok)continue;if(LEKY[v.k]||NAB[v.k])continue;const s=d-(dx*f[0]+dz*f[1])*.5;if(s<bd){bd=s;nabidka={v}}}}
 function akce(){if(!me||me.dead||!nabidka)return;if(nabidka.p){if(nabidka.nes)polozPartu();else if(me.bat.l)zacniZvedat(nabidka.p);else{vezmiNaZada(nabidka.p);toast('Na zvednutí potřebuješ lékárnu.')}}else if(nabidka.c){if(!otviram){otviram={c:nabidka.c,t:0};me.dance=0;prerus(me);zvuk('krok',.5)}}else{const v=nabidka.v;v.blok=0;if(vejde(me,v))seber(me,v);else vymen(me,v);hledejNabidku()}}
-function krokOtvirani(dt){if(!otviram)return;const c=otviram.c;if(c.ot||me.dead||Math.hypot(c.x-me.x,c.z-me.z)>2.7){otviram=null;return}otviram.t+=dt;if(otviram.t<.7)return;otviram=null;otevri(c,me);statT++;ukol('truhly');if(c.i>=POCET_TRUHEL)ukol('zlata');S.truhel=(S.truhel||0)+1;if(G.online)udalost(3,me.id,c.i,0);hledejNabidku()}
+function krokOtvirani(dt){if(!otviram)return;const c=otviram.c;if(c.ot||me.dead||Math.hypot(c.x-me.x,c.z-me.z)>2.7){otviram=null;return}otviram.t+=dt;if(otviram.t<otvCas(c))return;otviram=null;otevri(c,me);if(!c.nb){statT++;ukol('truhly');if(c.i>=POCET_TRUHEL)ukol('zlata');S.truhel=(S.truhel||0)+1}if(G.online)udalost(3,me.id,c.i,0);hledejNabidku()}
 function sberPesky(){for(const v of veci.values()){if(time-v.t<.45)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(v.blok){if(d>2.6)v.blok=0;continue}if(d<1.35&&Math.abs(v.y-me.y)<1.5&&vejde(me,v))seber(me,v)}}
 
 /* ---------- KRESLENÍ ---------- */
-let truhlyT=0,truIn=null,truZl=[],svitT=0;
+let truhlyT=0,truIn=null,bedIn=null,truZl=[],svitT=0;
 function kresliVeci(dt){const cx=cam.position.x,cz=cam.position.z;
- if(!truIn){const mk=(g,m)=>{const q=new T.InstancedMesh(g,m,72);q.frustumCulled=false;q.count=0;q.castShadow=true;scene.add(q);return q};weapon('ruce');truIn=[0,1].flatMap(o=>[mk(truhlaG(o)[0],truMat()),mk(truhlaG(o)[1],mKov)])}
- if((truhlyT-=dt)<=0){truhlyT=.3;const L=[[],[]];for(const c of truhly){if(c.i>=POCET_TRUHEL)continue;const d=Math.hypot(c.x-cx,c.z-cz);if(d<120)L[c.ot].push([d,c])}for(const o of[0,1]){L[o].sort((a,b)=>a[0]-b[0]);const n=Math.min(72,L[o].length);for(let i=0;i<n;i++){const c=L[o][i][1];_mr.makeRotationY(c.ry).setPosition(c.x,c.y,c.z);truIn[o*2].setMatrixAt(i,_mr);truIn[o*2+1].setMatrixAt(i,_mr)}for(const q of[truIn[o*2],truIn[o*2+1]]){q.count=n;q.instanceMatrix.needsUpdate=true}}}
+ if(!truIn){const mk=(g,m)=>{const q=new T.InstancedMesh(g,m,72);q.frustumCulled=false;q.count=0;q.castShadow=true;scene.add(q);return q};weapon('ruce');truIn=[0,1].flatMap(o=>[mk(truhlaG(o)[0],truMat()),mk(truhlaG(o)[1],mKov)]);bedIn=[0,1].map(o=>mk(bednaG(o),mDrv))}
+ if((truhlyT-=dt)<=0){truhlyT=.3;const L=[[],[]];for(const c of truhly){if(c.i>=POCET_TRUHEL)continue;const d=Math.hypot(c.x-cx,c.z-cz);if(d<120)L[c.ot].push([d,c])}for(const o of[0,1]){L[o].sort((a,b)=>a[0]-b[0]);const n=Math.min(72,L[o].length);for(let i=0;i<n;i++){const c=L[o][i][1];_mr.makeRotationY(c.ry).setPosition(c.x,c.y,c.z);truIn[o*2].setMatrixAt(i,_mr);truIn[o*2+1].setMatrixAt(i,_mr)}for(const q of[truIn[o*2],truIn[o*2+1]]){q.count=n;q.instanceMatrix.needsUpdate=true}}
+  const B=[[],[]];for(const c of bedny){const d=Math.hypot(c.x-cx,c.z-cz);if(d<85)B[c.ot].push([d,c])}for(const o of[0,1]){B[o].sort((a,b)=>a[0]-b[0]);const n=bedIn[o].count=Math.min(72,B[o].length);for(let i=0;i<n;i++){const c=B[o][i][1];bedIn[o].setMatrixAt(i,_mr.makeRotationY(c.ry).setPosition(c.x,c.y,c.z))}bedIn[o].instanceMatrix.needsUpdate=true}}
  for(const c of truhly){if(c.i<POCET_TRUHEL)continue;if(!c.o||c.oo!==c.ot){if(c.o)scene.remove(c.o);c.o=truhlaM(c.ot,1);c.o.rotation.y=c.ry;c.o.scale.setScalar(1.25);scene.add(c.o);c.oo=c.ot}const u=clamp((G.t-c.t0)/3,0,1);c.o.position.set(c.x,c.y-(1-u)*1.1,c.z);if(!c.sl)c.sl=svetSloup(0xffc23a,.5);c.sl.visible=!c.ot&&mode==='play';c.sl.position.set(c.x,c.y,c.z);c.sl.scale.set(1.6,60,1.6);if(u<1&&daleko(c.x,c.z)<90)prach(c.x+rnd(-.6,.6),c.y+.1,c.z+rnd(-.6,.6),2,1.6,.4)}
- if((svitT-=dt)<=0){svitT=.12;for(const c of truhly)if(!c.ot){const d=daleko(c.x,c.z);if(d<34&&Math.random()<.3)castice(c.x+rnd(-.45,.45),c.y+rnd(.15,.7),c.z+rnd(-.3,.3),0,rnd(.2,.6),0,rnd(.4,.8),.05,0,0,0,[1,.82,.36],.9,1)}}
+ if((svitT-=dt)<=0){svitT=.12;for(const c of truhly)if(!c.ot){const d=daleko(c.x,c.z);if(d<34&&Math.random()<.3)castice(c.x+rnd(-.45,.45),c.y+rnd(.15,.7),c.z+rnd(-.3,.3),0,rnd(.2,.6),0,rnd(.4,.8),.05,0,0,0,[1,.82,.36],.9,1)}for(const c of bedny)if(!c.ot&&daleko(c.x,c.z)<22&&Math.random()<.16)castice(c.x+rnd(-.25,.25),c.y+rnd(.1,.45),c.z+rnd(-.2,.2),0,rnd(.2,.5),0,rnd(.4,.7),.04,0,0,0,[.72,1,.45],.9,1)}
  for(const v of veci.values()){const d=Math.hypot(v.x-cx,v.z-cz),b=d<48;if(b&&!v.o){v.o=modelVeci(v);scene.add(v.o)}if(!v.o)continue;v.o.visible=b;if(!b)continue;const u=v.od?clamp((time-v.t)/.45,0,1):1;v.o.position.set(v.x,v.y,v.z);if(u<1)v.o.position.set(lerp(v.od.x,v.x,u),lerp(v.od.y,v.y,u)+Math.sin(u*PI)*.7,lerp(v.od.z,v.z,u));v.o.h.rotation.y=time*1.3+v.t*3;v.o.h.position.y=.42+Math.sin(time*2.2+v.t)*.05}}
-function uklidVeci(){for(const v of[...veci.values()])zmiz(v);for(const c of truhly){if(c.o)scene.remove(c.o);if(c.sl){scene.remove(c.sl);c.sl.material.dispose()}}truhly=[];truhlyT=0;nabidka=null;otviram=null;if(truIn)for(const q of truIn)q.count=0}
+function uklidVeci(){for(const v of[...veci.values()])zmiz(v);for(const c of truhly){if(c.o)scene.remove(c.o);if(c.sl){scene.remove(c.sl);c.sl.material.dispose()}}truhly=[];bedny=[];truhlyT=0;nabidka=null;otviram=null;if(truIn)for(const q of[...truIn,...bedIn])q.count=0}

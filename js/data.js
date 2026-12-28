@@ -10,9 +10,11 @@ const uhel=a=>((a+PI*3)%(PI*2)+PI*2)%(PI*2)-PI; // rozdíl úhlů do rozsahu -PI
 
 /* ---------- PRAVIDLA ---------- */
 const MAX_HRACU=75,POCET_TRUHEL=300;
+// bedýnky s náboji mají čísla až za truhlami a zlatými truhlami, aby se ve zprávách mezi hráči nepletly
+const PRVNI_BEDNA=POCET_TRUHEL+6,POCET_BEDEN=210;
 const KRUH_PO=120,KRUH_TRVA=45,KRUH_DMG=5;            // každé 2 minuty se kruh 45 sekund zmenšuje, v bouři ztrácíš 5 za sekundu
 const KRUH_R=[245,160,98,55,27,10,0];                 // poloměr po jednotlivých zmenšeních (metry)
-const MAX_JABLEK=10,MAX_LEKAREN=2,MAX_GRANATU=4,JABLKO_STIT=25,LEKARNA_HP=90,CAS_JABLKO=1.1,CAS_LEKARNA=2.8;
+const MAX_JABLEK=5,MAX_LEKAREN=2,MAX_GRANATU=4,JABLKO_STIT=25,LEKARNA_HP=90,CAS_JABLKO=1.1,CAS_LEKARNA=2.8;
 const XP_STEP=10000,KILL_XP=500,EMPTY_COINS=10;       // level 1 potřebuje 10 000 XP, každý další o 10 000 víc; zabití = 500 × level soupeře
 const ODMENA_HLEDANY=100,VYHRA_XP=8000,VYHRA_PENEZ=1000;
 const MAX_LVL=50;                                     // nejvyšší úroveň hráče i botů
@@ -37,7 +39,7 @@ const W={
 const HAZ={granat:1,oslep:1};
 const WK=Object.keys(W);
 // každý druh zbraně má svoje náboje: max = kolik se vejde do batohu, j = po kolika se počítají ve zprávách mezi hráči
-const NAB={pus:{n:'Náboje do pušek',p:'Do aerka a AK-47.',max:300,j:5,c:'#93b85c'},rev:{n:'Náboje do revolveru',p:'Do revolveru.',max:120,j:2,c:'#7db0dc'},broky:{n:'Broky',p:'Do brokovnice.',max:60,j:1,c:'#e0624a'},sni:{n:'Náboje do snipy',p:'Do snipy.',max:40,j:1,c:'#dcb04e'},rakety:{n:'Rakety',p:'Do raketometu.',max:12,j:1,c:'#b98ad6'}},NK=Object.keys(NAB);
+const NAB={pus:{n:'Střední náboje',p:'Do aerka a AK-47.',max:300,j:5,c:'#93b85c'},rev:{n:'Lehké náboje',p:'Do revolveru.',max:120,j:2,c:'#7db0dc'},broky:{n:'Broky',p:'Do brokovnice.',max:60,j:1,c:'#e0624a'},sni:{n:'Těžké náboje',p:'Do snipy.',max:40,j:1,c:'#dcb04e'},rakety:{n:'Rakety',p:'Do raketometu.',max:12,j:1,c:'#b98ad6'}},NK=Object.keys(NAB);
 // zásah do hlavy přidá 18 poškození, sniperka dá do hlavy rovnou 205 a jinam 100
 const HLAVA_NAVIC=18;
 // každá zbraň je jen v jedné variantě

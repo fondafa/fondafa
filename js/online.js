@@ -3,7 +3,7 @@
    a když odejde, převezme je další. O zásahu rozhoduje střelec, zdraví si odečítá zasažený.
    Mapa, kruh a obsah truhel vyjdou všem ze stejného čísla hry, posílá se jen to, co se změnilo.
    Každý zápas má svou skupinu (sk). Přidat se jde jen na začátku, kdo přijde později, začne vlastní hru od nuly. */
-const PROT=9,SVEZI=45,MOJE_ID=Math.random().toString(36).slice(2,8).padEnd(6,'0');
+const PROT=10,SVEZI=45,MOJE_ID=Math.random().toString(36).slice(2,8).padEnd(6,'0');
 let room=null,roomStav='nic',lide=new Map(),udal=[],udSeq=0,odesT=0,tep=0,spravce=null,spravuji=0,vstup=0,minuly={},sk='';
 const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',C6=n=>B64[clamp(n|0,0,63)],D6=c=>Math.max(0,B64.indexOf(c));
 const C12=n=>{n=clamp(Math.round(n),0,4095);return B64[n>>6]+B64[n&63]},D12=(s,i)=>D6(s[i])*64+D6(s[i+1]);
@@ -38,7 +38,7 @@ function udalosti(c,L){if(!Array.isArray(L))return;const nove=[];for(const u of 
   if(u[1]===0){const k=WK[cis(u[3],0,WK.length-1)|0];if(!kdo||mojeRizeni(kdo)||!Array.isArray(u[4]))continue;_f.set(cis(u[4][0],-100,100)/100,cis(u[4][1],-100,100)/100,cis(u[4][2],-100,100)/100);if(_f.lengthSq()<.1)continue;kdo.cur=k;vystrel(kdo,k,_f.normalize().clone(),0)}
   else if(u[1]===1){const q=podleId(u[3]);if(!q||!mojeRizeni(q)||!kdo||spolu(kdo,q))continue;damage(q,cis(u[4],1,300,1),kdo,WK[cis(u[5],0,WK.length-1)|0])}
   else if(u[1]===2){const q=kdo,k=podleId(u[3]);if(!q||mojeRizeni(q))continue;padne(q,k,{lvl:cis(u[4],1,MAX_LVL,1)|0,coins:cis(u[5],0,500)|0,L:zLootu(u[6]),k:zb(u[7]),c:cis(u[8],0,2e5)|0})}
-  else if(u[1]===3){const t=truhly.find(t=>t.i===(cis(u[3],0,400,-1)|0));if(t)otevri(t,kdo,cis(u[4],0,63)|0)}
+  else if(u[1]===3){const i=cis(u[3],0,PRVNI_BEDNA+POCET_BEDEN,-1)|0,t=(i<PRVNI_BEDNA?truhly:bedny).find(t=>t.i===i);if(t)otevri(t,kdo,cis(u[4],0,63)|0)}
   else if(u[1]===4){const v=veci.get(u[3]),n=cis(u[4],0,300)|0;if(v){if(n&&n<v.n)v.n=n;else zmiz(v)}}
   else if(u[1]===6){const q=podleId(u[3]);if(q&&mojeRizeni(q)&&q.dead&&q.lez&&kdo&&spolu(kdo,q)&&Math.hypot(q.x-kdo.x,q.z-kdo.z)<9)zvedni(q,kdo)}
   else if(u[1]===5&&typeof u[3]==='string'&&/^[a-z0-9_-]{3,24}$/.test(u[3])){const k=VSE[cis(u[4],1,VSE.length-1,1)|0],x=cis(u[6],-H*10,H*10)/10,y=cis(u[7],-200,900)/10,z=cis(u[8],-H*10,H*10)/10;poloz(u[3],{k,n:clamp(cis(u[5],1,300,1)|0,1,LEKY[k]?.max||NAB[k]?.max||(HAZ[k]?MAX_GRANATU:1)),m:W[k]?.zas&&cis(u[9],-1,99,-1)>=0?cis(u[9],0,W[k].zas)|0:undefined},x,y+.2,z,kdo?{x:kdo.x,y:kdo.y+.5,z:kdo.z}:null)}}}
@@ -76,13 +76,13 @@ function dohon(e,dt){if(e.cx===undefined)return;const k=1-Math.exp(-dt*11),x=e.x
 // bot = 13 znaků: x2 z2 y2 yaw pitch zdraví štít level zbraň+stav zabití
 const BZ=13;
 function botiText(){const b=ents.filter(e=>e.bot),m=new Map(b.map(e=>[e.i,e]));let s='';for(let i=0;i<G.hraci;i++){const e=m.get(i);if(!e){s+='-'.repeat(BZ);continue}s+=C12((e.x+H)/(2*H)*4095)+C12((e.z+H)/(2*H)*4095)+C12((e.y+20)/100*4095)+C6(Math.round((uhel(e.yaw)+PI)/(2*PI)*63))+(e.dance>0?'_':C6(clamp(Math.round((e.pitch+1.3)/2.6*62),0,62)))+C6(e.dead?e.lez?1:0:e.hp<=0?0:Math.max(1,Math.round(e.hp/100*63)))+C6(Math.round(e.stit/100*63))+C6(e.lvl)+C6(WK.indexOf(e.cur)|(e.dead?16:0)|(e.strilel>0?32:0))+C6(Math.min(62,e.kills))}return s}
-function truhlyText(){let s='';const o=new Set(truhly.filter(c=>c.ot).map(c=>c.i));for(let i=0;i<POCET_TRUHEL+6;i+=6){let b=0;for(let j=0;j<6;j++)if(o.has(i+j))b|=1<<j;s+=C6(b)}return s}
+function truhlyText(){let s='';const o=new Set([...truhly,...bedny].filter(c=>c.ot).map(c=>c.i));for(let i=0;i<PRVNI_BEDNA+POCET_BEDEN;i+=6){let b=0;for(let j=0;j<6;j++)if(o.has(i+j))b|=1<<j;s+=C6(b)}return s}
 function odSpravce(c){const o=c.o;if(o){const sd=cis(o[4],1,2e9,1)|0;
   if(sd!==G.seed){const sam=cis(o[8],0,1e5)/10;for(const e of ents)if(!e.me&&!e.rem)drop(e);ents=ents.filter(e=>e.me||e.rem);c.bb=null;c.TT=null;hralBota=0;
    noveKolo({hraci:MAX_HRACU,diff:cis(o[2],0,2)|0,mapa:cis(o[3],0,MAPY.length-1)|0,seed:sd,tym:cis(o[5],0,PARTA_MAX)|0});G.t=sam;K0=kruh();zlataF=0;me.kills=0;me.vyhra=0;$('konec').classList.remove('on');divam=null;
    if(sam<SVEZI+15&&!o[6]){mojeMisto();vstupDoHry(1);uvitani()}else{mojeR=-1;me.dead=1;me.deadT=9;me.ceka=1}}
   const t=cis(o[8],0,1e5)/10;if(Math.abs(t-G.t)>1.5)G.t=t;else G.t+=(t-G.t)*.15}
- if(c.T&&c.T!==c.TT){c.TT=c.T;for(const t of truhly)if(!t.ot&&D6(c.T[t.i/6|0]||'0')&1<<t.i%6){t.ot=1;truhlyT=0}}
+ if(c.T&&c.T!==c.TT){c.TT=c.T;for(const t of[...truhly,...bedny])if(!t.ot&&D6(c.T[t.i/6|0]||'0')&1<<t.i%6){t.ot=1;truhlyT=0}}
  if(G.tym>1&&c.D!==null&&c.D!==tymyText())G.T=c.D.split(';').map(t=>t.split('.').filter(i=>/^([a-z0-9]{6}|b\d\d?)$/.test(i)).slice(0,G.tym)).filter(t=>t.length);
  botiOd(c);if(o){if(!!o[6]!==!!G.stav){G.stav=o[6]?1:0;if(G.stav)vyhlas(zive())}G.konecT=cis(o[7],0,60)}}
 function botiOd(c){if(!c.b||c.b===c.bb)return;c.bb=c.b;const n=Math.min(MAX_HRACU,Math.floor(c.b.length/BZ)),ma=new Map(ents.filter(e=>e.bot).map(e=>[e.i,e]));

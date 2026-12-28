@@ -179,6 +179,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 @container hra (max-height:500px){#bNab{--s:46px;bottom:195px;right:112px}.levak #bNab{left:112px}}
 /* oslepení: jedno bílé zesvětlení, které pomalu zmizí; kdo má v zařízení omezené pohyby, vidí šedou */
 #slep{position:absolute;inset:0;background:#fbf7ec;opacity:0;display:none}@media(prefers-reduced-motion:reduce){#slep{background:#8f8b84}}
+.jmR{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.jmR b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jmR b{flex:1;min-width:0}.jmR .btn{flex:none;font-size:15px;min-height:44px;padding:6px 14px}#jmZ{margin-top:8px}
+#sloty .nb{font-weight:600}#sloty .bezn .nb{color:#ff9b86}
 
 /* veřejný web: online jen s kamarády, a to až když si je hráč zapne */
 .web:not(.sit) #volba .seg:has(#vOn){display:none}
