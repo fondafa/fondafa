@@ -16,11 +16,11 @@ const jeClovek=e=>e.me||e.rem;
 function zlatouTruhlu(n){const i=POCET_TRUHEL+n-1;if(truhly.some(c=>c.i===i))return;const k=kruhy[Math.min(n+1,kruhy.length-1)],r=nahoda(G.seed*53+n*17),L=spots.filter(s=>Math.hypot(s[0]-k.x,s[1]-k.z)<Math.max(9,k.r*.75)&&sucho(hAt(s[0],s[1]))&&naMiste(s[0],s[1],hAt(s[0],s[1])));const s=L.length?L[r()*L.length|0]:spots[r()*spots.length|0];
  truhly.push({i,x:s[0],z:s[1],y:floorAt(s[0],s[1],hAt(s[0],s[1])+.2),ry:r()*6.28,ot:0,zem:1,t0:n*KRUH_PO})}
 function noveKolo(o){Object.assign(G,{stav:0,t:0,konecT:0,hledany:null,...o});postavMapu(G.mapa);uklidVeci();spocitejKruhy();rozdejTruhly(G.seed);K0=kruh();zlataF=0;vBouri=0;statT=statD=statB=0;poradi=0;killsM=0;silyZnovu();koloC++;projs.forEach(p=>scene.remove(p.o));projs=[];mapkaK='';znackyPryc();G.T=[];znamTym=new Set();tymPresun=0;tymT=0}
-function hledany(){let b=null;for(const e of ents)if(!e.dead&&e.kills>=3&&(!b||e.kills>b.kills||e.kills===b.kills&&e===G.hledany))b=e;if(b!==G.hledany){G.hledany=b;if(b?.me){toast('Hledají tě! Všichni tě vidí na mapce.','lvl2');SFX.gong()}else if(b)toast('Hledá se: '+b.name+'. Odměna '+ODMENA_HLEDANY+' peněz.')}}
+function hledany(){let b=null;for(const e of ents)if(!e.dead&&e.kills>=3&&(!b||e.kills>b.kills||e.kills===b.kills&&e===G.hledany))b=e;if(b!==G.hledany){G.hledany=b;if(b?.me){toast(jz`Hledají tě! Všichni tě vidí na mapce.`,'lvl2');SFX.gong()}else if(b)toast(jz`Hledá se: `+b.name+jz`. Odměna `+ODMENA_HLEDANY+jz` peněz.`)}}
 let hledT=0;
 function krokKola(dt){if(G.stav===0){G.t+=dt;const b=K0;K0=kruh();const n=K0.n;
-  if(n>zlataF){for(let i=zlataF+1;i<=n;i++)if(i<KRUH_R.length)zlatouTruhlu(i);if(n>0&&G.t-n*KRUH_PO<6){SFX.gong();toast(MAPY[G.mapa].b+' se stahuje!','lvl2');if(n<KRUH_R.length)toast('Na mapě se objevila zlatá truhla.')}zlataF=n}
-  if(b&&!b.zuzuje&&K0.zbyva<30&&b.zbyva>=30&&n<KRUH_R.length)toast('Za 30 sekund se zóna zmenší.')}
+  if(n>zlataF){for(let i=zlataF+1;i<=n;i++)if(i<KRUH_R.length)zlatouTruhlu(i);if(n>0&&G.t-n*KRUH_PO<6){SFX.gong();toast(MAPY[G.mapa].b+jz` se stahuje!`,'lvl2');if(n<KRUH_R.length)toast(jz`Na mapě se objevila zlatá truhla.`)}zlataF=n}
+  if(b&&!b.zuzuje&&K0.zbyva<30&&b.zbyva>=30&&n<KRUH_R.length)toast(jz`Za 30 sekund se zóna zmenší.`)}
  if((hledT-=dt)<=0){hledT=.5;hledany()}
  if((bourT-=dt)<=0){bourT+=1;if(bourT<0)bourT=1;for(const e of[...ents]){if(e.dead||!mojeRizeni(e)||e.inv>1.5||G.stav)continue;if(mimo(e.x,e.z))damage(e,KRUH_DMG[Math.max(0,K0.n-1)]*(maArte(e,'maska')?.5:1),null,'boure')}}
  if(!G.online||spravuji)hlidejKonec(dt)}
@@ -29,8 +29,8 @@ function hlidejKonec(dt){const Z=zive();if(G.stav===0){const lidi=ents.filter(e=
   else if(G.online&&G.t>6&&!lidi.length&&(!me||!me.ceka)){G.konecT=(G.konecT||20)-dt;if(G.konecT<=0){G.stav=1;G.konecT=6;vyhlas(Z)}}else G.konecT=0}
  else if(G.online){G.konecT-=dt;if(G.konecT<=0)dalsiOnline()}}
 let vitez='';
-function vyhlas(Z){tymy();const nas=me&&Z.length>0&&Z.every(e=>e===me||spolu(me,e))&&(!me.dead||jeDvoj());vitez=Z.length===1?(Z[0].me?'Ty':Z[0].name):G.tym===1&&Z.some(jeClovek)?'Tým lidí':jeDvoj()&&Z.length>1&&Z.every(e=>e.tm===Z[0].tm)?vyjmenuj(Z.map(e=>e.name)):'';if(nas)vyhral();else if(vitez&&me)toast('Vítěz: '+vitez,'lvl2')}
-function vyhral(){if(me.vyhra)return;me.vyhra=1;me.lez=0;poradi=1;vyhryM().n++;S.vyher=(S.vyher||0)+1;zapisVyhry();S.nej=Math.max(S.nej||0,me.kills);if(!me.dead){me.dance=999;me.danceId=S.dance;me.yaw=yaw+PI}mirim=0;SFX.vyhra();if(me.dead)toast('Parťák to dokázal, vyhráli jste!','lvl2');dejXP(VYHRA_XP,VYHRA_PENEZ);for(let i=0;i<60;i++)castice(me.x+rnd(-3,3),me.y+rnd(2.5,5),me.z+rnd(-3,3),rnd(-1,1),rnd(0,2),rnd(-1,1),rnd(2,4),.13,0,1.6,1.4,pick([[1,.8,.25],[.35,.85,.78],[.9,.35,.25],[1,1,.95]]),1,0);const kdo=me;setTimeout(()=>{if(me===kdo&&mode==='play')konecKarta()},3600)}
+function vyhlas(Z){tymy();const nas=me&&Z.length>0&&Z.every(e=>e===me||spolu(me,e))&&(!me.dead||jeDvoj());vitez=Z.length===1?(Z[0].me?jz`Ty`:Z[0].name):G.tym===1&&Z.some(jeClovek)?jz`Tým lidí`:jeDvoj()&&Z.length>1&&Z.every(e=>e.tm===Z[0].tm)?vyjmenuj(Z.map(e=>e.name)):'';if(nas)vyhral();else if(vitez&&me)toast(jz`Vítěz: `+vitez,'lvl2')}
+function vyhral(){if(me.vyhra)return;me.vyhra=1;me.lez=0;poradi=1;vyhryM().n++;S.vyher=(S.vyher||0)+1;zapisVyhry();S.nej=Math.max(S.nej||0,me.kills);if(!me.dead){me.dance=999;me.danceId=S.dance;me.yaw=yaw+PI}mirim=0;SFX.vyhra();if(me.dead)toast(jz`Parťák to dokázal, vyhráli jste!`,'lvl2');dejXP(VYHRA_XP,VYHRA_PENEZ);for(let i=0;i<60;i++)castice(me.x+rnd(-3,3),me.y+rnd(2.5,5),me.z+rnd(-3,3),rnd(-1,1),rnd(0,2),rnd(-1,1),rnd(2,4),.13,0,1.6,1.4,pick([[1,.8,.25],[.35,.85,.78],[.9,.35,.25],[1,1,.95]]),1,0);const kdo=me;setTimeout(()=>{if(me===kdo&&mode==='play')konecKarta()},3600)}
 // umístění přinese XP a peníze i bez zabití
 function umisten(){const n=G.hraci,p=poradi=zive().length+1,x=Math.round((n-p)/n*30)*100,c=Math.round((n-p)/n*40);S.nej=Math.max(S.nej||0,me.kills);if(x||c)dejXP(x,c,1);return[x,c]}
 const cas=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};

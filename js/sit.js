@@ -19,7 +19,7 @@ const sitRej=sitLinka('/rejstrik'),sitMist=new Map();
 function sitOtevri(l){const ted=performance.now();if(l.ws||ted<l.dal)return;let w;try{w=new WebSocket(SIT_ADR+l.cesta)}catch(e){l.dal=ted+30000;return}l.ws=w;l.ok=0;l.slysel=ted;
  w.onopen=()=>{if(l.ws!==w)return;l.slysel=performance.now();if(l===sitRej){majJm=S.jm?klicJmena(S.name):'';sitKl=sitSeznam().join();w.send(JSON.stringify({co:'ahoj',k:mujKod(),t:sitS().tok,j:JMK.test(majJm)?majJm:'',s:sitSeznam()}))}};
  w.onmessage=e=>{if(l.ws!==w)return;l.slysel=performance.now();if(e.data==='pong')return;let z;try{z=JSON.parse(e.data)}catch(x){return}if(z&&typeof z==='object')sitPrijem(l,z)};
- w.onclose=e=>{if(l.ws!==w)return;const t=performance.now();l.ws=null;l.ok=0;l.padlo=t;l.dal=t+Math.min(30000,700*2**l.pok++)*(.7+Math.random()*.6);if(e.code===4001){sitJinde=1;sitChyba='Hru máš otevřenou i v jiném okně. Tady se připojím, až se do tohohle okna vrátíš.';kresliKam()}};w.onerror=()=>{}}
+ w.onclose=e=>{if(l.ws!==w)return;const t=performance.now();l.ws=null;l.ok=0;l.padlo=t;l.dal=t+Math.min(30000,700*2**l.pok++)*(.7+Math.random()*.6);if(e.code===4001){sitJinde=1;sitChyba=jz`Hru máš otevřenou i v jiném okně. Tady se připojím, až se do tohohle okna vrátíš.`;kresliKam()}};w.onerror=()=>{}}
 function sitZavri(l){const w=l.ws;l.ws=null;l.ok=0;l.lide.clear();l.min={};if(w)try{w.close(1000)}catch(e){}}
 const sitVen=(l,z)=>{if(l.ok&&l.ws?.readyState===1&&l.ws.bufferedAmount<50000){l.ws.send(JSON.stringify(z));return true}};
 // po připojení pošlu celý svůj stav, pak už jen změny
@@ -38,7 +38,7 @@ function sitPrijem(l,z){const jm=z.co;
 function sitSlej(l,k,z,cely){if(!z||typeof z!=='object')return;let q=l.lide.get(k);if(!q||cely)l.lide.set(k,q={});for(const p of Object.keys(z))if(SIT_POLE.has(p)){if(z[p]===null)delete q[p];else if((JSON.stringify(z[p])||'').length<=4000)q[p]=z[p]}}
 
 /* ---------- VZKAZY ---------- */
-const sitUdaje=h=>({n:upravJmeno(typeof h.n==='string'?h.n:'')||'Hráč',l:cis(h.l,1,MAX_LVL,1)|0,v:cis(h.v,0,99999)|0,y:typeof h.y==='string'&&/^\d{4}-\d\d$/.test(h.y)?h.y:''});
+const sitUdaje=h=>({n:upravJmeno(typeof h.n==='string'?h.n:'')||jz`Hráč`,l:cis(h.l,1,MAX_LVL,1)|0,v:cis(h.v,0,99999)|0,y:typeof h.y==='string'&&/^\d{4}-\d\d$/.test(h.y)?h.y:''});
 const sitJa=()=>({n:S.name,l:S.lvl,v:vyhryM().n|0,y:mesic()});
 // pozdrav říká, jestli toho druhého mám mezi kamarády; o:1 = čekám odpověď
 const sitPozdrav=(k,o,q)=>sitVen(sitRej,{co:'vzkaz',k,d:{...sitJa(),m:mamKam(k)?1:0,o:o?1:0,...(q?{q}:{})}});
@@ -81,8 +81,8 @@ function sitTik(){const ted=performance.now();if(sitOdkaz&&S.jm&&mode==='menu'&&
  kresliKam()}
 function sitZapni(){sitS().on=1;save();sitTrida();if(roomStav==='nejde')roomStav='nic';pripoj()}
 function sitVypni(){rozejdi('');const w=sitS();w.on=0;S.set.rezim='off';for(const l of[sitRej,...sitMist.values()]){sitZavri(l);l.dal=l.pok=0}sitMist.clear();for(const m of[kdyZas,kdyVol,nejde,oni,tady,hledam])m.clear();const r=sitR;sitR=null;sitMam={};majObs=majDal=sitJinde=0;sitChyba='';r?.f?.({peers:[]});r?.chyba?.();roomStav='nejde';save();sitTrida()}
-async function sitSdil(){const url=location.origin+location.pathname+'#k='+mujKod();try{if(navigator.share){await navigator.share({title:'Fondafa',text:`Přidej si mě ve hře Fondafa, jsem ${S.name}.`,url});return}}catch(e){if(e?.name==='AbortError')return}
- try{await navigator.clipboard.writeText(url);kamT='Odkaz je zkopírovaný. Vlož ho kamarádovi do zprávy.'}catch(e){kamT='Odkaz se nepovedlo poslat. Řekni kamarádovi svoje jméno ve hře.'}kamK='';kresliKam()}
+async function sitSdil(){const url=location.origin+location.pathname+'#k='+mujKod();try{if(navigator.share){await navigator.share({title:'Fondafa',text:jz`Přidej si mě ve hře Fondafa, jsem ${S.name}.`,url});return}}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);kamT=jz`Odkaz je zkopírovaný. Vlož ho kamarádovi do zprávy.`}catch(e){kamT=jz`Odkaz se nepovedlo poslat. Řekni kamarádovi svoje jméno ve hře.`}kamK='';kresliKam()}
 // odkaz od kamaráda: kód se z adresy hned schová a přidá se, až to hráč potvrdí
 const kodZ=t=>{const m=String(t).match(/#k=([a-z0-9]{8})(?![a-z0-9])/i),k=m?m[1].toLowerCase():'';return KOD.test(k)?k:''};
 function sitZOdkazu(){if(!/^#k=/.test(location.hash))return;const k=kodZ(location.hash);history.replaceState(null,'',location.pathname+location.search);if(k&&k!==mujKod()&&!mamKam(k))sitOdkaz=k}

@@ -64,35 +64,35 @@ function vystrel(e,k,dir,real){const w=W[k];e.sw=.28;e.strilel=.2;if(!w.melee)e.
 function oslni(p,e){const w=W.oslep;p.y+=.25;zvuk('zablesk',hlasit(p.x,p.z)*1.1+.02);bilyZablesk(p.x,p.y,p.z);let n=0;
  for(const q of ents){if(q.dead||q.ceka||q!==e&&spolu(e,q))continue;const o=eye(q,_a),d=_d.subVectors(p,o).length();if(d>w.rad)continue;_d.divideScalar(d||1);if(d>.6&&rayWorld(o,_d,d)<d-.35)continue;
   if(d>2&&Math.abs(uhel(Math.atan2(_d.x,_d.z)-(q.me?yaw:q.yaw)))>1.2)continue;const t=w.doba;q.oslep=Math.max(q.oslep||0,t);if(q!==e)n++;if(q.uziva)prerus(q);if(q.me){mirim=0;SFX.piskani(1);vibruj(.6,200)}}
- if(e.me&&n)toast(n===1?'Soupeř je oslepený!':'Oslepených soupeřů: '+n)}
+ if(e.me&&n)toast(n===1?jz`Soupeř je oslepený!`:jz`Oslepených soupeřů: `+n)}
 function boom(p,k,e,real){if(k==='oslep')return oslni(p,e);const w=W[k],h=hlasit(p.x,p.z);zvuk('boom',h*1.2+.02);vybuch(p.x,p.y,p.z,w.rad);if(me&&!me.dead)shake=Math.max(shake,clamp(1-vzdal(p.x,p.z)/26,0,1)*.7);if(!real)return;
  for(const q of[...ents]){if(q.dead)continue;const d=Math.hypot(q.x-p.x,q.y+.9-p.y,q.z-p.z);if(d>w.rad)continue;_b.set(q.x,q.y+1,q.z);_d.subVectors(_b,p);const l=_d.length();_d.divideScalar(l||1);_a.copy(p);_a.y+=.2;if(rayWorld(_a,_d,l)<l-.45)continue;let g=w.plno?w.dmg:w.dmg*(1-d/w.rad*.65);if(spolu(e,q))continue;if(q===e)g*=.35;if(mojeRizeni(q)){q.vy=Math.max(q.vy,5*(1-d/w.rad));q.gr=0}zasah(q,g,e,0,k)}}
 // o zásahu rozhoduje ten, kdo střílí; zdraví odečítá ten, kdo zasaženého řídí
 let cisloS=1,cisloN=0; // čísla poškození se střídají vlevo a vpravo od těla, aby se nepřekrývala
 function zasah(q,d,by,head,k){if(q.dead||q.inv>0)return;if(by.bot)d*=q.bot?BOT_BOT:[.42,.62,.85][G.diff];d=Math.max(1,Math.round(d));
  if(by!==q&&maArte(by,'rubin')&&mojeRizeni(by)&&!by.dead&&!(by.obr>0))by.hp=Math.min(100,by.hp+d*.25);
- if(by.me&&q!==by){SFX.hit();statD+=d;{const s=(cisloS=-cisloS)*.32;float(q.x-Math.cos(yaw)*s,q.y+1.15+(cisloN=(cisloN+1)%4)*.22-niz(q),q.z+Math.sin(yaw)*s,(head?'Hlava! ':'')+d,head?'#ffd35a':q.stit>0?'#8ff3e6':'#fff',q)};$('cross').classList.add('hit');clearTimeout(crossT);crossT=setTimeout(()=>$('cross').classList.remove('hit'),110)}
+ if(by.me&&q!==by){SFX.hit();statD+=d;{const s=(cisloS=-cisloS)*.32;float(q.x-Math.cos(yaw)*s,q.y+1.15+(cisloN=(cisloN+1)%4)*.22-niz(q),q.z+Math.sin(yaw)*s,(head?jz`Hlava! `:'')+d,head?'#ffd35a':q.stit>0?'#8ff3e6':'#fff',q)};$('cross').classList.add('hit');clearTimeout(crossT);crossT=setTimeout(()=>$('cross').classList.remove('hit'),110)}
  if(mojeRizeni(q))damage(q,d,by,k);else{q.hurtT=0;hlasZasah(by,q,d,k)}}
 let crossT=0,hurt=0,kick=0,shake=0,BOT_BOT=.45;
 function damage(q,d,by,k){if(q.dead||q.inv>0||G.stav&&G.t>3&&q.vyhra)return;if(by&&by!==q&&maArte(q,'hvezda'))d*=.8;const s=k==='boure'?0:Math.min(q.stit,d);q.stit-=s;d-=s;if(s&&q.stit<=.01){q.stit=0;if(vzdal(q.x,q.z)<45)jiskry(q.x,q.y+1.2-niz(q),q.z,10,3.4,[.4,.95,.9])}q.hp-=d;if(k!=='boure'){q.hurtT=0;q.zle=by}
  if(q.bot&&k!=='boure'){q.dance=0;if(by&&by!==q&&q.ai&&(!q.ai.tg||rnd()<.5)){q.ai.tg=by;q.ai.see=Math.max(q.ai.see,.25);q.ai.t=Math.min(q.ai.t,.3)}}
  if(q.me){if(k==='boure')SFX.boure(.6);else SFX.hurt();hurt=k==='boure'?Math.max(hurt,.45):.8;vibruj(.8,140);if(by&&by!==q)odkud={a:Math.atan2(by.x-q.x,by.z-q.z),t:1}}
- if(q.hp<=0&&maArte(q,'pero')){q.bat.a=null;q.obr=0;q.hp=50;q.stit=25;q.inv=1.6;jiskry(q.x,q.y+1,q.z,40,6,OHEN);if(q.me){SFX.pero();toast('Fénixovo pero tě zachránilo!','lvl2');listaK=''}return}
+ if(q.hp<=0&&maArte(q,'pero')){q.bat.a=null;q.obr=0;q.hp=50;q.stit=25;q.inv=1.6;jiskry(q.x,q.y+1,q.z,40,6,OHEN);if(q.me){SFX.pero();toast(jz`Fénixovo pero tě zachránilo!`,'lvl2');listaK=''}return}
  if(q.hp<=0){q.hp=0;const v=by&&by!==q?by:null,L=vsechno(q),i={lvl:q.lvl,coins:q.bot?q.coins||0:12+q.lvl*4,L,c:(koloC%30)*4096+(vecC++%4096),k:k||v?.cur||'ruce'};padne(q,v,i);if(G.online&&mojeRizeni(q))hlasSmrt(q,v,i)}}
 let odkud=null;
 function padne(q,k,i){const lez=!q.dead?muzeLezet(q):!!q.lez;if(!q.dead){q.dead=1;q.deadT=0;q.lez=lez?1:0;q.nese='';q.hp=q.stit=0;q.pad=rnd()<.7?1:-1;prach(q.x,q.y+.2,q.z,6,1.3,.35);if(vzdal(q.x,q.z)<50)noise(.16,1300,hlasit(q.x,q.z)*.5);vysyp(q,i.L,i.c)}q.bat=novyBat();prerus(q);
  const hl=q===G.hledany;if(k){if(mojeRizeni(k))k.kills++;if(k.me)odmena(q,i,hl)}
- if(spolu(me,q))toast(lez?'Parťák leží! Zvedni ho lékárnou.':q.name+' už je mimo hru.','lvl2');
+ if(spolu(me,q))toast(lez?jz`Parťák leží! Zvedni ho lékárnou.`:q.name+jz` už je mimo hru.`,'lvl2');
  if(q.me||k?.me||q.rem||k?.rem||spolu(me,k)||spolu(me,q)||vzdal(q.x,q.z)<70)feed(k?k.name:q.name,k?i.k:null,k?q.name:null,!!(q.me||k?.me),i.k,!!k?.me&&!q.me);
- if(q.me){mirim=0;otviram=null;zvedam=null;q.leti=q.obr=q.snes=0;q.sraz={k,i};document.body.classList.add('mrtvy');if(vBatohu)zavriBatoh();if(lez){divam=null;toast('Ležíš! Parťák tě může zvednout.','lvl2')}else konecMuj()}else if(divam===q)divam=k&&!k.dead?k:null;rank()}
+ if(q.me){mirim=0;otviram=null;zvedam=null;q.leti=q.obr=q.snes=0;q.sraz={k,i};document.body.classList.add('mrtvy');if(vBatohu)zavriBatoh();if(lez){divam=null;toast(jz`Ležíš! Parťák tě může zvednout.`,'lvl2')}else konecMuj()}else if(divam===q)divam=k&&!k.dead?k:null;rank()}
 const partaciZiji=()=>partaci().filter(p=>!p.dead),partakZije=()=>{const p=partak();return p&&!p.dead?p:null};
 /* Level se ve hře nikde neukazuje, jen v menu. lvlNove = kolik levelů přibylo v posledním zápase. */
 let lvlNove=0;
 function dejXP(x,c,ticho){if(c){S.coins+=c;if(!ticho)SFX.coin()}S.xp+=x;while(S.lvl<MAX_LVL&&S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;lvlNove++;if(me)me.lvl=S.lvl;S.coins+=25}if(S.lvl>=MAX_LVL)S.xp=Math.min(S.xp,need(S.lvl));save();refresh()}
-function odmena(q,i,hl){const m=maArte(me,'zub')?2:1,nic=!i.L.length&&!i.coins,c=((nic?EMPTY_COINS:i.coins)+(hl?ODMENA_HLEDANY:0))*m,x=KILL_XP*i.lvl*m;S.kills++;killsM++;silaZaZabiti();toast((hl?'Hledaný dopaden! ':nic?'Nic neměl: ':'')+`+${c} peněz`);serie();dejXP(x,c)}
-function feed(a,k,b,ja,proc,moje){const d=document.createElement('div');const jm=t=>{const s=document.createElement('span');s.textContent=t;return s};if(ja)d.className='me';if(!moje)d.append(jm(a));if(k){const m=document.createElement('img');m.src=thumbs['w_'+k]||thumbs.w_ruce;m.alt=W[k]?.n||'';d.append(m,jm(moje?'Máš zabití!':b))}else d.append(jm(proc==='boure'?'neutekl před bouří':'vyletěl do vzduchu'));$('feed').append(d);while($('feed').children.length>4)$('feed').firstChild.remove();setTimeout(()=>d.remove(),4500)}
+function odmena(q,i,hl){const m=maArte(me,'zub')?2:1,nic=!i.L.length&&!i.coins,c=((nic?EMPTY_COINS:i.coins)+(hl?ODMENA_HLEDANY:0))*m,x=KILL_XP*i.lvl*m;S.kills++;killsM++;silaZaZabiti();toast((hl?jz`Hledaný dopaden! `:nic?jz`Nic neměl: `:'')+jz`+${c} peněz`);serie();dejXP(x,c)}
+function feed(a,k,b,ja,proc,moje){const d=document.createElement('div');const jm=t=>{const s=document.createElement('span');s.textContent=t;return s};if(ja)d.className='me';if(!moje)d.append(jm(a));if(k){const m=document.createElement('img');m.src=thumbs['w_'+k]||thumbs.w_ruce;m.alt=W[k]?.n||'';d.append(m,jm(moje?jz`Máš zabití!`:b))}else d.append(jm(proc==='boure'?jz`neutekl před bouří`:jz`vyletěl do vzduchu`));$('feed').append(d);while($('feed').children.length>4)$('feed').firstChild.remove();setTimeout(()=>d.remove(),4500)}
 function toast(s,c){const d=document.createElement('div');d.textContent=s;if(c)d.className=c;$('toast').append(d);while($('toast').children.length>4)$('toast').firstChild.remove();setTimeout(()=>d.remove(),c?3200:2400)}
-let rankK='';function rank(){const z=zive().length,h=G.hledany,k=z+'|'+(me?.kills||0)+'|'+(h?h.name+h.kills:'')+'|'+ents.filter(jeClovek).length;if(k===rankK)return;rankK=k;$('zbyva').textContent=z;$('zabito').textContent=me?.kills||0;const L=ents.filter(jeClovek).length;$('hled').textContent=h?'★ '+(h.me?'Ty':h.name)+' ('+h.kills+')':G.online?(L===1?'1 člověk':L<5?L+' lidé':L+' lidí')+' ve hře':'';$('hled').className=h?'z':''}
+let rankK='';function rank(){const z=zive().length,h=G.hledany,k=z+'|'+(me?.kills||0)+'|'+(h?h.name+h.kills:'')+'|'+ents.filter(jeClovek).length;if(k===rankK)return;rankK=k;$('zbyva').textContent=z;$('zabito').textContent=me?.kills||0;const L=ents.filter(jeClovek).length;$('hled').textContent=h?'★ '+(h.me?jz`Ty`:h.name)+' ('+h.kills+')':G.online?(L===1?jz`1 člověk`:L<5?L+jz` lidé`:L+jz` lidí`)+jz` ve hře`:'';$('hled').className=h?'z':''}
 
 /* ---------- BOTI ---------- */
 function cesta(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.ceil(l/1.1);for(let i=2;i<=n;i++)if(!free(lerp(x0,x1,i/n),lerp(z0,z1,i/n),.5))return false;return true}

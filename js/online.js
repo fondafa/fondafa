@@ -8,7 +8,7 @@ let room=null,roomStav='nic',lide=new Map(),udal=[],udSeq=0,odesT=0,tep=0,spravc
 const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',C6=n=>B64[clamp(n|0,0,63)],D6=c=>Math.max(0,B64.indexOf(c));
 const C12=n=>{n=clamp(Math.round(n),0,4095);return B64[n>>6]+B64[n&63]},D12=(s,i)=>D6(s[i])*64+D6(s[i+1]);
 const cis=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
-const cistJmeno=s=>(typeof s==='string'?s:'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,14)||'Host';
+const cistJmeno=s=>(typeof s==='string'?s:'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,14)||jz`Host`;
 
 const pockej=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 async function pripoj(){if(!sitZap()){roomStav='nejde';stavOnline();return}if(room||roomStav==='ceka')return;roomStav='ceka';stavOnline();
@@ -50,16 +50,16 @@ let startOn=0;
 let mojeR=-1,hralBota=0;
 let vstupG=0;const tymyText=()=>G.T.map(t=>t.join('.')).join(';').slice(0,900);
 // kdo ke mně do týmu přibyl; kdo přišel později, objeví se vedle toho, kdo byl ve hře první
-function noviPartaci(){const L=partaci().filter(q=>q.rem),N=L.filter(q=>!znamTym.has(q.id));if(!N.length)return;for(const q of N)znamTym.add(q.id);toast((N.length>1?'Tvoji parťáci: ':'Tvůj parťák: ')+vyjmenuj(N.map(q=>q.name)));SFX.pick();
+function noviPartaci(){const L=partaci().filter(q=>q.rem),N=L.filter(q=>!znamTym.has(q.id));if(!N.length)return;for(const q of N)znamTym.add(q.id);toast((N.length>1?jz`Tvoji parťáci: `:jz`Tvůj parťák: `)+vyjmenuj(N.map(q=>q.name)));SFX.pick();
  const c=L.map(q=>lide.get(q.id)).filter(c=>c?.a).sort(poradiH)[0];if(tymPresun||!c||poradiH({t:vstup,i:MOJE_ID},c)<0||me.dead||me.kills||G.t-vstupG>15||(c.a[7]|0)&1)return;tymPresun=1;kPartakovi(me,cis(c.a[0],-H*100,H*100)/100,cis(c.a[2],-H*100,H*100)/100);me.inv=Math.max(me.inv,2)}
-function srovnej(){najdiHru();for(const c of lide.values()){let e=podleId(c.i);if(vMe(c)){if(!e){e=ent({rem:1,id:c.i,name:c.n,dead:1,deadT:9});tag(e);ents.push(e);e.novy=1;feed2(c.n+' je ve hře')}clovek(e,c)}else if(e)odejde(e)}
+function srovnej(){najdiHru();for(const c of lide.values()){let e=podleId(c.i);if(vMe(c)){if(!e){e=ent({rem:1,id:c.i,name:c.n,dead:1,deadT:9});tag(e);ents.push(e);e.novy=1;feed2(c.n+jz` je ve hře`)}clovek(e,c)}else if(e)odejde(e)}
  for(const e of[...ents])if(e.rem&&!lide.has(e.id))odejde(e);
  const s=kdoSpravuje();if(s!==spravce){spravce=s;if(s===MOJE_ID)prevezmi();else if(spravuji){spravuji=0;for(const e of ents)if(e.bot)e.pup=1}}
  if(!spravuji&&s){const c=lide.get(s);if(c)odSpravce(c)}
  // místo bota, za kterého hraje člověk, je obsazené
  if(!spravuji&&mojeR>=0&&!me.ceka)for(const c of lide.values())if(vMe(c)&&c.r===mojeR&&(c.i===s||c.i<MOJE_ID)){mojeR=volneMisto();break}
  const obs=new Set([mojeR]);for(const c of lide.values())if(vMe(c))obs.add(c.r);for(const e of[...ents])if(e.bot&&obs.has(e.i)&&!(e.dead&&e.deadT<4)){drop(e);ents.splice(ents.indexOf(e),1)}rank()}
-function odejde(e){feed2(e.name+' už není ve hře');drop(e);ents=ents.filter(q=>q!==e)}
+function odejde(e){feed2(e.name+jz` už není ve hře`);drop(e);ents=ents.filter(q=>q!==e)}
 const feed2=s=>{const d=document.createElement('div');d.textContent=s;$('feed').append(d);setTimeout(()=>d.remove(),4500)};
 // každý člověk drží jedno číslo místa; bere se nejvyšší, které nikdo nemá
 function volneMisto(){const M=new Set(lidiVeHre().map(c=>c.r));for(let i=G.hraci-1;i>0;i--)if(!M.has(i))return i;return 0}
@@ -69,7 +69,7 @@ function doplnBoty(){const M=new Set([mojeR,...lidiVeHre().map(c=>c.r)]);for(let
 function prevezmi(){spravuji=Date.now();const byli=ents.some(e=>e.bot);for(const e of ents)if(e.bot&&e.pup){e.pup=0;const k=e.cur;vybava(e);if(!e.dead&&k!=='ruce'){e.bat.z[0]={k,n:HAZ[k]?2:1};e.bat.s=0}if(!e.dead){e.bat.j=rnd(4)|0;e.bat.l=rnd()<.4?1:0}srovnejRuku(e);e.cd=rnd(.5)}if(!byli&&!G.stav){G.t=0;mojeMisto();doplnBoty();if(me.ceka)vstupDoHry(1)}}
 function vstupDoHry(novy){vstupG=G.t;me.ceka=0;me.dead=0;me.deadT=0;me.lez=0;me.nese='';me.nesen=me.sraz=zvedam=null;me.hp=100;me.stit=0;me.inv=3;me.oslep=0;me.vyhra=0;me.konec=null;me.dr=me.drp=0;silyZnovu();me.bat=novyBat();srovnejRuku(me);document.body.classList.remove('mrtvy');$('konec').classList.remove('on');if(novy){place(me,misteStartu());yaw=me.yaw;pitch=-.05}me.ky=me.y;listaK='';rank()}
 // připojení do rozehrané hry: převezme se živý bot tam, kde zrovna je
-function zaBota(){const L=ents.filter(e=>e.bot&&!e.dead&&!mimo(e.x,e.z));if(!L.length||G.stav)return false;const b=pick(L);mojeR=b.i;const x=b.x,y=b.y,z=b.z,w=b.yaw,hp=b.hp;drop(b);ents.splice(ents.indexOf(b),1);vstupDoHry();me.x=x;me.y=y;me.z=z;me.vx=me.vz=me.vy=0;yaw=me.yaw=w;pitch=-.05;me.ky=y;me.hp=Math.max(50,hp);me.kills=0;killsM=0;if(G.t>50){dej(me,{k:'revolver',n:1});dej(me,{k:'rev',n:24});dej(me,{k:'jablko',n:3});me.stit=50}vyber(me,nejSlot(me));toast('Hraješ za bota '+b.name+'.');return true}
+function zaBota(){const L=ents.filter(e=>e.bot&&!e.dead&&!mimo(e.x,e.z));if(!L.length||G.stav)return false;const b=pick(L);mojeR=b.i;const x=b.x,y=b.y,z=b.z,w=b.yaw,hp=b.hp;drop(b);ents.splice(ents.indexOf(b),1);vstupDoHry();me.x=x;me.y=y;me.z=z;me.vx=me.vz=me.vy=0;yaw=me.yaw=w;pitch=-.05;me.ky=y;me.hp=Math.max(50,hp);me.kills=0;killsM=0;if(G.t>50){dej(me,{k:'revolver',n:1});dej(me,{k:'rev',n:24});dej(me,{k:'jablko',n:3});me.stit=50}vyber(me,nejSlot(me));toast(jz`Hraješ za bota `+b.name+'.');return true}
 function clovek(e,c){e.name=c.n;e.lvl=c.l;e.kills=c.z;obleceni(e,skinHrace(c.k));const a=c.a.map(v=>cis(v,-1e6,1e6)),f=a[7]|0,mrtvy=f&1;e.obr=f&2048&&!mrtvy?1:0;e.leti=f&1024&&!mrtvy?1:0;e.hp=clamp(a[5]||0,0,maxHp(e));e.stit=clamp(a[9]||0,0,100);e.bat.a=AK[(a[10]|0)-1]||null;e.uziva=f&16?'jablko':f&32?'lekarna':null;e.cur=WK[clamp(a[6]|0,0,WK.length-1)];e.inv=f&8?.4:Math.min(e.inv,.05);e.zveda=f&256?1:0;e.nabiji=f&512?1:0;e.nese=c.N;if(mrtvy&&!e.dead){e.dead=1;e.deadT=0;e.hp=0}else if(!mrtvy&&e.dead&&e.deadT>.8){e.dead=0;e.novy=1}e.lez=mrtvy&&f&128?1:0;e.danceId=DANCES[clamp(a[8]|0,0,DANCES.length-1)].id;e.dance=f&2?1:0;e.gr=f&4?0:1;e.dr=f&64?1:0;meta(e,a[0]/100,a[1]/100,a[2]/100,a[3]/1000,a[4]/1000)}
 function meta(e,x,y,z,yaw,pitch){x=clamp(x,-H,H);z=clamp(z,-H,H);if(e.novy||Math.hypot(e.x-x,e.z-z)>9){e.x=x;e.y=y;e.z=z;e.yaw=yaw;e.pitch=pitch;e.vx=e.vz=0;e.novy=0}e.cx=x;e.cy=clamp(y,-20,60);e.cz=z;e.cyaw=yaw;e.cpitch=clamp(pitch,-1.3,1.3)}
 function dohon(e,dt){if(e.cx===undefined)return;const k=1-Math.exp(-dt*11),x=e.x,z=e.z;e.x+=(e.cx-e.x)*k;e.z+=(e.cz-e.z)*k;e.y+=(e.cy-e.y)*Math.min(1,k*1.5);e.yaw+=uhel(e.cyaw-e.yaw)*k;e.pitch+=(e.cpitch-e.pitch)*k;const q=Math.min(1,dt*8);e.vx=lerp(e.vx,(e.x-x)/dt,q);e.vz=lerp(e.vz,(e.z-z)/dt,q);
@@ -100,7 +100,7 @@ function hlasZasah(by,q,d,k){const ki=WK.indexOf(k),m=udal[udal.length-1];if(m&&
 function hlasSmrt(q,k,i){const w=WK.indexOf(i.k);udalost(2,q.id,k?k.id:'',i.lvl,i.coins,lootText(i.L),w<0?WK.length:w,i.c)}
 function posli(dt){if(!G.online||!me)return;if(!room){srovnej();return}odesT-=dt;if(odesT>0)return;odesT=.1;srovnej();const ted=performance.now();udal=udal.filter(u=>ted-u.t<1600);while(udal.length>80){const i=udal.findIndex(u=>u.u[1]===0);udal.splice(i<0?0:i,1)}
  const a=[me.x*100,me.y*100,me.z*100,uhel(me.yaw)*1000,me.pitch*1000,me.hp,WK.indexOf(me.cur),(me.dead?1:0)|(me.dance>0?2:0)|(me.gr?0:4)|(me.inv>0?8:0)|(me.uziva==='jablko'?16:me.uziva?32:0)|(me.dr?64:0)|(me.lez?128:0)|(zvedam?256:0)|(me.nabT>0?512:0)|(me.leti>0?1024:0)|(me.obr>0?2048:0),DANCES.findIndex(d=>d.id===me.danceId),me.stit,AK.indexOf(me.bat.a)+1].map(v=>Math.round(v));
- const p={v:PROT,sk,t:vstup,i:MOJE_ID,n:S.name||'Hráč',l:me.lvl,k:Math.max(0,SKINS.indexOf(me.ch.sk)),z:me.kills,H:spravuji,o:spravuji?[G.hraci,0,G.diff,G.mapa,G.seed,G.tym,G.stav,Math.ceil(G.konecT||0),Math.round(G.t*10)]:null,b:spravuji?botiText():null,T:spravuji?truhlyText():null,r:mojeR,a,e:udal.map(u=>u.u),w:0,D:spravuji&&G.tym>1?tymyText():null,m:0,p:PA.v,g:paG().join(),y:S.set.tym|0,x:PA.odm,f:PA.ved?1:0,N:me.nese||'',c:++tep%1e6};
+ const p={v:PROT,sk,t:vstup,i:MOJE_ID,n:S.name||jz`Hráč`,l:me.lvl,k:Math.max(0,SKINS.indexOf(me.ch.sk)),z:me.kills,H:spravuji,o:spravuji?[G.hraci,0,G.diff,G.mapa,G.seed,G.tym,G.stav,Math.ceil(G.konecT||0),Math.round(G.t*10)]:null,b:spravuji?botiText():null,T:spravuji?truhlyText():null,r:mojeR,a,e:udal.map(u=>u.u),w:0,D:spravuji&&G.tym>1?tymyText():null,m:0,p:PA.v,g:paG().join(),y:S.set.tym|0,x:PA.odm,f:PA.ved?1:0,N:me.nese||'',c:++tep%1e6};
  let del=JSON.stringify(p).length;while(del>3850&&p.e.length){const j=p.e.findIndex(u=>u[1]===0);p.e.splice(j<0?0:j,1);del=JSON.stringify(p).length}posledniDelka=del;for(const u of udal)u.sent=1;
 vysli(p)}
 // posílá se jen to, co se od minula změnilo; null údaj smaže

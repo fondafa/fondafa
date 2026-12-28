@@ -11,10 +11,10 @@ function zrusZnacku(){if(!znacka)return;znacka=null;if(G.online&&!me.ceka)udalos
 // označí místo, na které mířím; když mířím na svou značku, zruší ji
 function oznac(){if(time-znT<.25)return;znT=time;const c=cam.position,f=fwd(yaw,pitch),sk=Math.max(0,(me.x-c.x)*f.x+(me.y+OCI-niz(me)-c.y)*f.y+(me.z-c.z)*f.z)+.3,o=c.clone().addScaledVector(f,sk);
  if(znacka){_zn.set(znacka.x-o.x,znacka.y+.6-o.y,znacka.z-o.z);const d=_zn.length();if(d<1||_zn.divideScalar(d).dot(f)>Math.cos(Math.max(.03,.7/d))){zrusZnacku();SFX.klik();return}}
- const w=rayWorld(o,f,600),h=rayEnt(o,f,w,me,.2),t=h?h.t:w;if(t>=600){toast('Namiř na místo, které chceš označit.');return}
+ const w=rayWorld(o,f,600),h=rayEnt(o,f,w,me,.2),t=h?h.t:w;if(t>=600){toast(jz`Namiř na místo, které chceš označit.`);return}
  if(h)dejZnacku(h.e.x,h.e.y,h.e.z);else{const x=o.x+f.x*(t-.15),y=o.y+f.y*(t-.15),z=o.z+f.z*(t-.15);dejZnacku(x,y,z)}SFX.pick()}
 // parťák něco označil nebo svou značku zrušil
-function znackaOd(q,m){if(!spolu(me,q))return;if(!Array.isArray(m)){znParty.delete(q.id);return}const nova=!znParty.has(q.id);znParty.set(q.id,{x:cis(m[0],-H*10,H*10)/10,y:cis(m[1],-200,900)/10,z:cis(m[2],-H*10,H*10)/10,od:time});SFX.pick();if(nova)feed2(q.name+' ukazuje místo')}
+function znackaOd(q,m){if(!spolu(me,q))return;if(!Array.isArray(m)){znParty.delete(q.id);return}const nova=!znParty.has(q.id);znParty.set(q.id,{x:cis(m[0],-H*10,H*10)/10,y:cis(m[1],-200,900)/10,z:cis(m[2],-H*10,H*10)/10,od:time});SFX.pick();if(nova)feed2(q.name+jz` ukazuje místo`)}
 const znackyPryc=()=>{znacka=null;znParty.clear()};
 // všechny značky, které mám vidět: [místo, barva, jméno]
 function znacky(){const L=[];if(znacka)L.push([znacka,0,'']);if(znParty.size&&me){const P=partaci();for(const[id,z]of znParty){const i=P.findIndex(q=>q.id===id);if(i<0||time-z.od>ZN_CAS){znParty.delete(id);continue}L.push([z,1+i%3,P[i].name])}}return L}

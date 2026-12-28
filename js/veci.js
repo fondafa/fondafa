@@ -28,7 +28,7 @@ const vejde=(e,v)=>{const b=e.bat;return v.k==='jablko'?b.j<MAX_JABLEK:v.k==='le
 
 /* ---------- NABÍJENÍ ---------- */
 let dosloT=-9;
-function dosly(k){if(time-dosloT<2.4)return;dosloT=time;toast('Došly ti '+NAB[k].n.toLowerCase()+'. Hledej je v bedýnkách a truhlách.');zvuk('prazdno',.6)}
+function dosly(k){if(time-dosloT<2.4)return;dosloT=time;toast(jz`Došly ti `+NAB[k].n.toLowerCase()+jz`. Hledej je v bedýnkách a truhlách.`);zvuk('prazdno',.6)}
 function nabij(e){const z=zbran(e),w=z&&W[z.k];if(!w?.zas||e.nabT>0||e.dead||e.nese)return;const m=z.m??=w.zas;if(m>=w.zas)return;if(e.me&&!e.bat.n[w.nab]){if(!m)dosly(w.nab);return}
  e.nabT=e.nabC=w.preb*(e.bot?1.2:1);prerus(e);if(e.dance&&!e.vyhra)e.dance=0;if(e.me&&w.zoom)mirim=0;zvuk('nabij',e.me?.7:hlasit(e.x,e.z)*.35)}
 function krokNabijeni(e,dt){if(!(e.nabT>0)||(e.nabT-=dt)>0)return;e.nabT=0;const z=zbran(e),w=z&&W[z.k];if(!w?.zas)return;const n=e.bot?w.zas-z.m:Math.min(w.zas-z.m,e.bat.n[w.nab]);z.m+=n;if(e.me){e.bat.n[w.nab]-=n;SFX.nabito(.7)}}
@@ -36,10 +36,10 @@ function krokNabijeni(e,dt){if(!(e.nabT>0)||(e.nabT-=dt)>0)return;e.nabT=0;const
 /* ---------- LÉČENÍ ---------- */
 const prerus=e=>{e.uziva=null;e.uzT=0};
 const plny=(e,k)=>k==='jablko'?e.stit>=100:e.hp>=100;
-function pouzij(e,k){if(e.dead||e.uziva===k)return;if(e.obr>0){if(e.me)toast('Dokud máš 3000 životů, uzdravovat se nejde.');return}const m=k==='jablko'?e.bat.j:e.bat.l;if(!m||plny(e,k)){if(e.me)toast(!m?(k==='jablko'?'Nemáš žádné jablko.':'Nemáš žádnou lékárničku.'):k==='jablko'?'Štít už máš plný.':'Životy už máš plné.');return}e.uziva=k;e.uzT=0;e.nabT=0;e.dance=0;if(e.me)mirim=0;zvuk(k==='jablko'?'jablko':'krok',e.me?.6:hlasit(e.x,e.z)*.4)}
+function pouzij(e,k){if(e.dead||e.uziva===k)return;if(e.obr>0){if(e.me)toast(jz`Dokud máš 3000 životů, uzdravovat se nejde.`);return}const m=k==='jablko'?e.bat.j:e.bat.l;if(!m||plny(e,k)){if(e.me)toast(!m?(k==='jablko'?jz`Nemáš žádné jablko.`:jz`Nemáš žádnou lékárničku.`):k==='jablko'?jz`Štít už máš plný.`:jz`Životy už máš plné.`);return}e.uziva=k;e.uzT=0;e.nabT=0;e.dance=0;if(e.me)mirim=0;zvuk(k==='jablko'?'jablko':'krok',e.me?.6:hlasit(e.x,e.z)*.4)}
 function krokLeceni(e,dt){if(!e.uziva)return;const k=e.uziva,z=e.uzT;e.uzT+=dt;if(k==='jablko'&&(z/.36|0)!==(e.uzT/.36|0))zvuk('jablko',e.me?.6:hlasit(e.x,e.z)*.4);if(e.uzT<LEKY[k].cas)return;
- if(k==='jablko'){e.bat.j--;e.stit=Math.min(100,e.stit+JABLKO_STIT);if(e.me){SFX.stit(.7);float(e.x,e.y+2,e.z,'+'+JABLKO_STIT+' štít','#7ff0e2',e)}}
- else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+' životů','#ff9b86',e)}}prerus(e);if(e.me)listaK=''}
+ if(k==='jablko'){e.bat.j--;e.stit=Math.min(100,e.stit+JABLKO_STIT);if(e.me){SFX.stit(.7);float(e.x,e.y+2,e.z,'+'+JABLKO_STIT+jz` štít`,'#7ff0e2',e)}}
+ else{e.bat.l--;e.hp=Math.min(100,e.hp+LEKARNA_HP);if(e.me){SFX.lek(.8);float(e.x,e.y+2,e.z,'+'+LEKARNA_HP+jz` životů`,'#ff9b86',e)}}prerus(e);if(e.me)listaK=''}
 
 /* ---------- TRUHLY ---------- */
 let truhly=[],bedny=[];
@@ -91,7 +91,7 @@ function vymen(e,v){const b=e.bat;if(ARTE[v.k]){const s={k:b.a,n:1};b.a=null;con
 let nabidka=null,otviram=null;
 function hledejNabidku(){nabidka=null;if(!me||me.dead)return;const f=[Math.sin(yaw),Math.cos(yaw)];let bd=1e9;const P=blizkoParta();if(P){const dx=P.x-me.x,dz=P.z-me.z;bd=Math.hypot(dx,dz)-(dx*f[0]+dz*f[1])*.4-1.3;nabidka={p:P}}else if(me.nese)nabidka={p:podleId(me.nese),nes:1};for(const T0 of[truhly,bedny])for(const c of T0){if(c.ot||Math.abs(c.y-me.y)>1.6)continue;const dx=c.x-me.x,dz=c.z-me.z,d=Math.hypot(dx,dz);if(d<2.3&&d-(dx*f[0]+dz*f[1])*.4<bd){bd=d-(dx*f[0]+dz*f[1])*.4;nabidka={c}}}if(nabidka&&!nabidka.nes)return;
  for(const v of veci.values()){const dx=v.x-me.x,dz=v.z-me.z,d=Math.hypot(dx,dz);if(d>2.1||Math.abs(v.y-me.y)>1.6||vejde(me,v)&&!v.blok)continue;if(LEKY[v.k]||NAB[v.k]||nechci(v))continue;const s=d-(dx*f[0]+dz*f[1])*.5;if(s<bd){bd=s;nabidka={v}}}}
-function akce(){if(!me||me.dead||!nabidka)return;if(nabidka.p){if(nabidka.nes)polozPartu();else if(me.bat.l)zacniZvedat(nabidka.p);else{vezmiNaZada(nabidka.p);toast('Na zvednutí potřebuješ lékárnu.')}}else if(nabidka.c){if(!otviram){otviram={c:nabidka.c,t:0};me.dance=0;prerus(me);zvuk('krok',.5)}}else{const v=nabidka.v;v.blok=0;if(vejde(me,v))seber(me,v);else vymen(me,v);hledejNabidku()}}
+function akce(){if(!me||me.dead||!nabidka)return;if(nabidka.p){if(nabidka.nes)polozPartu();else if(me.bat.l)zacniZvedat(nabidka.p);else{vezmiNaZada(nabidka.p);toast(jz`Na zvednutí potřebuješ lékárnu.`)}}else if(nabidka.c){if(!otviram){otviram={c:nabidka.c,t:0};me.dance=0;prerus(me);zvuk('krok',.5)}}else{const v=nabidka.v;v.blok=0;if(vejde(me,v))seber(me,v);else vymen(me,v);hledejNabidku()}}
 function krokOtvirani(dt){if(!otviram)return;const c=otviram.c;if(c.ot||me.dead||Math.hypot(c.x-me.x,c.z-me.z)>2.7){otviram=null;return}otviram.t+=dt;if(otviram.t<otvCas(c))return;otviram=null;otevri(c,me);if(!c.nb){statT++;S.truhel=(S.truhel||0)+1}if(G.online)udalost(3,me.id,c.i,0);hledejNabidku()}
 function sberPesky(){for(const v of veci.values()){if(time-v.t<.45)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(v.blok){if(d>2.6)v.blok=0;continue}if(d<1.35&&Math.abs(v.y-me.y)<1.5&&vejde(me,v)&&!nechci(v))seber(me,v)}}
 
