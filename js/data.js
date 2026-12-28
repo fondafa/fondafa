@@ -15,7 +15,7 @@ const KRUH_R=[220,160,110,72,44,24,10,0];             // 8 čtvercových zón: p
 const KRUH_DMG=[1,1,2,3,5,8,10,12];                   // kolik životů za sekundu bere bouře v každé zóně (štít nechává být)
 // bedýnky s náboji mají čísla až za truhlami a zlatými truhlami, aby se ve zprávách mezi hráči nepletly
 const PRVNI_BEDNA=POCET_TRUHEL+KRUH_R.length-1,POCET_BEDEN=210;
-const MAX_JABLEK=5,MAX_LEKAREN=2,MAX_GRANATU=4,JABLKO_STIT=25,LEKARNA_HP=90,CAS_JABLKO=1.1,CAS_LEKARNA=2.8;
+const MAX_JABLEK=5,MAX_LEKAREN=2,MAX_GRANATU=4,JABLKO_STIT=25,LEKARNA_HP=100,CAS_JABLKO=1.1,CAS_LEKARNA=2.8;
 const XP_STEP=10000,KILL_XP=500,EMPTY_COINS=10;       // level 1 potřebuje 10 000 XP, každý další o 10 000 víc; zabití = 500 × level soupeře
 const ODMENA_HLEDANY=100,VYHRA_XP=8000,VYHRA_PENEZ=1000;
 const MAX_LVL=50;                                     // nejvyšší úroveň hráče i botů
