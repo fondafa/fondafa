@@ -24,6 +24,7 @@ const NSP=26;let stinyP=null;
 function udelejStinyP(){const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);g.fillStyle='#fff';g.filter='blur(2.6px)';
  // silueta: dole nohy, nahoře hlava
  g.fillRect(20,72,11,50);g.fillRect(34,72,11,50);g.fillRect(19,36,27,40);g.fillRect(12,40,8,34);g.fillRect(45,40,8,34);g.beginPath();g.arc(32,23,11,0,7);g.fill();
+ if(!('filter'in g)){const d=document.createElement('canvas');d.width=16;d.height=32;d.getContext('2d').drawImage(c,0,0,16,32);g.imageSmoothingEnabled=true;g.drawImage(d,0,0,64,128)}
  const p=new T.PlaneGeometry(1,1);p.rotateX(-PI/2);p.translate(0,0,-.5);const m=new T.MeshBasicMaterial({color:0x0a0a18,alphaMap:new T.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});stinyP=new T.InstancedMesh(p,m,NSP);stinyP.instanceMatrix.setUsage(T.DynamicDrawUsage);stinyP.frustumCulled=false;stinyP.renderOrder=1;stinyP.count=0;scene.add(stinyP)}
 udelejStinyP();const _sM=new T.Matrix4(),_sX=new T.Vector3(),_sY=new T.Vector3(),_sZ=new T.Vector3();
 function kresliStiny(){STU.t.value=time%1e4;STU.k.value=(MP.id==='dzungle'?300:Math.min(420,MP.svetlo.mlha[2]+40))*dohled;const zive=sun.castShadow,c=cam.position;if(zive){const s=sun.target.position;STU.o.value.set(s.x,s.z,30,42)}else STU.o.value.set(0,0,-2,-1);stinyP.visible=!zive;if(zive)return;let n=0;const l=Math.hypot(SMER.x,SMER.z),dx=-SMER.x/l,dz=-SMER.z/l,L=Math.min(1.75,l/SMER.y);

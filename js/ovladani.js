@@ -51,6 +51,8 @@ document.addEventListener('touchstart',e=>{if(otoc&&e.target.matches?.('input[ty
 document.addEventListener('pointerdown',e=>{if(otoc&&e.target.matches?.('input[type=range]')){posuv=e.target;posunPrstem(e)}},{capture:true});addEventListener('pointermove',e=>{if(posuv)posunPrstem(e)});for(const u of['pointerup','pointercancel'])addEventListener(u,()=>posuv=null);
 $('vyb').addEventListener('click',e=>{if(e.target===$('vyb'))$('vyb').classList.remove('on')});
 addEventListener('contextmenu',e=>e.preventDefault());
+// iPhone po zavření klávesnice nechá stránku posunutou a pak by se klepalo vedle
+document.addEventListener('focusout',e=>{if(e.target.matches?.('#jmI,#kamI'))for(const t of[60,400])setTimeout(()=>{if(document.activeElement?.tagName!=='INPUT'){scrollTo(0,0);size()}},t)});
 
 /* ---------- DOTYK A TLAČÍTKA MYŠI NA PLOŠE ---------- */
 const naChuzi=x=>S.set.dStr?x>W0*.55:x<W0*.45;
