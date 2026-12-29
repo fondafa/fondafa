@@ -16,7 +16,7 @@ function assist(dt){if(me.oslep>.4)return;let b=null,ba=.15;const f=fwd(yaw,pitc
 
 /* ---------- KAMERA A KRESLENÍ ---------- */
 let menuCh=null,kvalita=1,mer={dl:0,n:0,s:0,j:0,k:0,zbyt:0,dolu:0,p:0,stop:0,nahoru:0},bezStinu=0;
-function size(){const w=innerWidth,h=innerHeight,b=document.body,o=touch&&h>w&&!document.querySelector('#jmeno.on,#kamN.on')?1:0;if(o&&!otoc&&mode==='play')ukazOtoceni();otoc=o;W0=o?h:w;H0=o?w:h;b.classList.toggle('otoc',!!o);b.style.width=W0+'px';b.style.height=H0+'px';b.style.transform=o?`translateX(${w}px) rotate(90deg)`:'';R.setPixelRatio(Math.min(devicePixelRatio||1,S.set.gfx?2:1)*kvalita);R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();sun.castShadow=!!uroven()[1]&&!bezStinu;rozmisti()}
+function size(){const w=innerWidth,h=innerHeight,b=document.body,o=touch&&h>w&&!document.querySelector('#jmeno.on,#kamN.on,#prenos.on')?1:0;if(o&&!otoc&&mode==='play')ukazOtoceni();otoc=o;W0=o?h:w;H0=o?w:h;b.classList.toggle('otoc',!!o);b.style.width=W0+'px';b.style.height=H0+'px';b.style.transform=o?`translateX(${w}px) rotate(90deg)`:'';R.setPixelRatio(Math.min(devicePixelRatio||1,S.set.gfx?2:1)*kvalita);R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();sun.castShadow=!!uroven()[1]&&!bezStinu;rozmisti()}
 addEventListener('resize',size);
 let otocT=0;function ukazOtoceni(){const e=$('otocit');e.classList.add('on');clearTimeout(otocT);otocT=setTimeout(()=>e.classList.remove('on'),3500)}
 addEventListener('pointerdown',()=>$('otocit').classList.remove('on'),{capture:true});

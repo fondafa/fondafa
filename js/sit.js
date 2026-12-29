@@ -61,7 +61,9 @@ const sitSeznam=()=>kamary().map(f=>f.k).filter(k=>KOD.test(k)&&!sitNe(k));
 function sitKdo(){const L=sitSeznam(),k=L.join();if(k!==sitKl&&sitVen(sitRej,{co:'kam',s:L}))sitKl=k}
 
 /* ---------- MÍSTNOST ---------- */
-async function sitSpust(){if(!sitZap())return null;const w=sitS();if(!KOD.test(w.kod)||!w.tok){w.kod=sitNahoda(8);w.tok=sitNahoda(20);save()}if(!sitJinde)sitOtevri(sitRej);return sitMistnost}
+// kód a tajný klíč hráče, vzniknou napoprvé
+function sitUcet(){const w=sitS();if(!KOD.test(w.kod)||!w.tok){w.kod=sitNahoda(8);w.tok=sitNahoda(20);save()}return w}
+async function sitSpust(){if(!sitZap())return null;sitUcet();if(!sitJinde)sitOtevri(sitRej);return sitMistnost}
 const sitMistnost={presence(z){for(const k in z)if(z[k]===null||z[k]===undefined)delete sitMam[k];else sitMam[k]=z[k];sitKde();sitRozesli();return Promise.resolve()},peers:sitLide,
  onPeers(f,chyba){sitR={...sitR,f,chyba}},onConnection(spoj){sitR={...sitR,spoj};if(sitRej.ok)setTimeout(()=>spoj(true),0)}};
 // místnost hry a místnost party: verze hry je v názvu, aby se nepotkaly dvě různé

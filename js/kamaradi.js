@@ -26,7 +26,7 @@ const kamPoT=n=>n?jz`Tady přijmeš pozvánku od člověka, kterého znáš.`:jz
 const kamDal=()=>{if(!kamKolik())kamPo=0};
 /* ---------- OKNO ---------- */
 function kamRadek(n,t,tl,tr){const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');if(tr)li.className=tr;b.textContent=n;m.textContent=t;s.append(b,m);li.append(s);for(const[x,f,c,a]of tl){const q=document.createElement('button');q.className='btn '+(c||'');q.textContent=x;if(a)q.setAttribute('aria-label',a);q.onclick=()=>{SFX.klik();f();kamK='';kresliKam()};li.append(q)}return li}
-const KAM_UVOD=jz`Přidej si kamaráda podle jména a hrajte spolu, i když každý sedí jinde. Hry propojí naše služba na Cloudflare. Uloží si jen tvoje jméno ve hře a náhodný kód. Žádost ti přes ni může poslat kdokoli, potvrzuj jen lidi, které opravdu znáš.`;
+const KAM_UVOD=jz`Přidej si kamaráda podle jména a hrajte spolu, i když každý sedí jinde. Hry propojí naše služba na Cloudflare. Uloží si tvoje jméno ve hře, náhodný kód a postup. Žádost ti přes ni může poslat kdokoli, potvrzuj jen lidi, které opravdu znáš.`;
 function kresliKam(){const zap=sitZap(),O=kamOni(),Z=kamZadosti(O);let zm=0;for(const f of[...kamary()])if(!f.o&&O.has(f.k)){f.o=1;Object.assign(f,oni.get(f.k));kamNahrad(f);zm=1;kamT=jz`${f.n} a ty jste teď kamarádi.`;SFX.pick()}if(zm)save();
  for(const[k]of Z)if(!kamVi.has(k)){kamVi.add(k);if(mode==='menu')SFX.pick()}
  // pozvaný, který hru teprve otevře nebo dohraje, dostane pozvánku, jakmile bude v menu
@@ -57,6 +57,6 @@ $('kamI').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('kamO').click()
 function kamSleduj(){}
 
 /* ---------- ŽEBŘÍČEK ---------- */
-function zebricek(){const m=mesic(),kdy=jz`v `+VMESICI[+m.slice(5)-1],R=[{n:S.name,l:S.lvl,v:vyhryM().n|0,ja:1},...kamary().filter(f=>f.o).map(f=>({n:kamJm(f),l:f.l,v:f.y===m?f.v|0:0}))].sort((a,b)=>b.v-a.v||(b.ja|0)-(a.ja|0));let por=0;$('zeb').classList.add('on');
+let zebV=1;function zebricek(){$('zeb').classList.add('on');const vse=zalUmi&&zebV;for(const b of $('zebS').children)b.setAttribute('aria-pressed',+b.dataset.v===(vse?1:0));if(vse)return zebVsichni();zebC++;const m=mesic(),kdy=jz`v `+VMESICI[+m.slice(5)-1],R=[{n:S.name,l:S.lvl,v:vyhryM().n|0,ja:1},...kamary().filter(f=>f.o).map(f=>({n:kamJm(f),l:f.l,v:f.y===m?f.v|0:0}))].sort((a,b)=>b.v-a.v||(b.ja|0)-(a.ja|0));let por=0;$('zeb').classList.add('on');
  $('zebL').replaceChildren(...R.map((d,i)=>{if(!i||d.v!==R[i-1].v)por=i+1;return zebRadek(por+'.',d.n,d.l,d.v,d.ja)}));$('zebP').textContent=R.length>1?jz`Výhry tvoje a tvých kamarádů ${kdy}. Prvního se začíná znovu.`:jz`Tady porovnáš výhry s kamarády. Přidej si je ikonkou vedle Nastavení.`}
-$('goZeb').onclick=zebricek;
+$('goZeb').onclick=zebricek;$('zebS').onclick=e=>{const b=e.target.closest('button');if(b){SFX.klik();zebV=+b.dataset.v;zebricek()}};

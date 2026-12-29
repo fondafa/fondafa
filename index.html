@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/hra.css?v=6ddcf49d">
+<link rel="stylesheet" href="css/hra.css?v=d5029e49">
 </head><body class="web"><noscript><p>Fondafa je česká 3D střílečka zdarma přímo v prohlížeči. 75 hráčů, tři velké mapy, truhly se zbraněmi a zóna, která se zmenšuje. Hraje se na mobilu i na počítači, sám, ve dvou, ve třech nebo ve čtyřech s kamarády. Aby hra běžela, zapni v prohlížeči JavaScript.</p></noscript>
 <canvas id="c" aria-label="Herní plocha"></canvas>
 <div id="top"><div class="lv"><b class="big" id="lvN">1</b><div><small id="lvT"></small><span class="bar"><i id="lvB"></i></span></div></div><div class="cash big"><span class="coin"></span><span id="cash">0</span></div></div>
@@ -58,7 +58,7 @@
 <label class="row">Hlasitost<input type="range" id="sVol" min="0" max="100" step="5"></label>
 <label class="row">Grafika<select id="sGfx"><option value="1">Pěkná</option><option value="0">Rychlá</option></select></label>
 <label class="row">Pomoc s mířením<select id="sPom"><option value="1">Zapnutá (dotyk a ovladač)</option><option value="0">Vypnutá</option></select></label>
-<label class="row">Skrčení<select id="sDrz"><option value="0">Klepnout: skrčit, vstát</option><option value="1">Držet tlačítko</option></select></label><p class="hlp" id="hlp"></p><button class="btn dark" id="odU">Ukázat první kroky</button><button class="btn dark" id="odZ">Začít od začátku</button></div>
+<label class="row">Skrčení<select id="sDrz"><option value="0">Klepnout: skrčit, vstát</option><option value="1">Držet tlačítko</option></select></label><p class="hlp" id="hlp"></p><button class="btn dark" id="odU">Ukázat první kroky</button><button class="btn dark zalB" id="odP">Hrát i na jiném zařízení</button><button class="btn dark" id="odZ">Začít od začátku</button></div>
 <div class="pan" id="n-cit"><label class="row">Čím hraješ<select id="citD"><option value="dotyk">Prstem</option><option value="mys">Myší</option><option value="pad">Ovladačem</option></select></label>
 <label class="row cit">Do stran<input type="range" id="cX" min="10" max="300" step="5"><b></b></label>
 <label class="row cit">Nahoru a dolů<input type="range" id="cY" min="10" max="300" step="5"><b></b></label>
@@ -84,11 +84,12 @@
 
 <section class="scr mid" id="pozv" role="alertdialog" aria-labelledby="pozT"><div class="box"><h2 class="big" id="pozT"></h2><p>Budete v menu stát vedle sebe a do boje půjdete spolu. Když dáš Později, pozvánka počká u kamarádů pod obálkou.</p><button class="btn red" id="pozA">Přidat se</button><button class="btn dark" id="pozP">Později</button><button class="btn" id="pozN">Teď ne</button></div></section>
 
-<section class="scr mid" id="jmeno" role="dialog" aria-labelledby="jmH"><div class="box"><h2 class="big" id="jmH">Jak se jmenuješ?</h2><p id="jmN2" hidden>Staré jméno se uvolní pro ostatní. Výhry i kamarádi ti zůstanou.</p><p id="jmN1">Tak se budeš jmenovat ve hře. Změnit to můžeš v Nastavení. Příjmení sem nepiš.</p><input id="jmI" autocorrect="off" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Tvoje jméno" placeholder="Tvoje jméno"><p id="jmS" aria-live="polite"></p><button class="btn red" id="jmOk" disabled>Připojuji se…</button><button class="btn dark" id="jmZ" hidden>Zpět</button></div></section>
+<section class="scr mid" id="jmeno" role="dialog" aria-labelledby="jmH"><div class="box"><h2 class="big" id="jmH">Jak se jmenuješ?</h2><p id="jmN2" hidden>Staré jméno se uvolní pro ostatní. Výhry i kamarádi ti zůstanou.</p><p id="jmN1">Tak se budeš jmenovat ve hře. Změnit to můžeš v Nastavení. Příjmení sem nepiš, jméno uvidí ostatní hráči.</p><input id="jmI" autocorrect="off" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Tvoje jméno" placeholder="Tvoje jméno"><p id="jmS" aria-live="polite"></p><button class="btn red" id="jmOk" disabled>Připojuji se…</button><button class="btn dark" id="jmZ" hidden>Zpět</button><button class="btn dark zalB" id="jmP">Už mám hru jinde</button></div></section>
+<section class="scr mid" id="prenos" role="dialog" aria-labelledby="prH"><div class="box"><h2 class="big" id="prH">Hra na jiném zařízení</h2><p id="prP" aria-live="polite"></p><b class="big" id="prK"></b><button class="btn" id="prU">Ukázat kód</button><input id="prI" autocorrect="off" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Kód z druhého zařízení" placeholder="Kód z druhého zařízení"><button class="btn red" id="prN">Načíst hru sem</button><button class="btn dark" id="prZ">Zpět</button></div></section>
 
 <div id="otocit" aria-hidden="true"><i></i>Otoč telefon na ležato</div>
 
-<section class="scr mid" id="zeb" role="dialog" aria-labelledby="zebH"><div class="box"><h2 class="big" id="zebH">Žebříček</h2><p id="zebP" aria-live="polite"></p><ol id="zebL"></ol><button class="btn red x" id="zebX">Zpět</button></div></section>
+<section class="scr mid" id="zeb" role="dialog" aria-labelledby="zebH"><div class="box"><h2 class="big" id="zebH">Žebříček</h2><p id="zebP" aria-live="polite"></p><div class="seg zalB" id="zebS"><button class="btn" data-v="1" aria-pressed="true">Všichni</button><button class="btn" data-v="0" aria-pressed="false">Kamarádi</button></div><ol id="zebL"></ol><button class="btn red x" id="zebX">Zpět</button></div></section>
 
 <section class="scr mid" id="odm" role="dialog" aria-labelledby="odmH"><div class="box"><div class="tabs"><h2 class="big" id="odmH">Odměny za zabití</h2><button class="btn red x" id="odmX">Zpět</button></div><ul id="odmL"></ul><p id="odmP"></p></div></section>
 
@@ -100,7 +101,7 @@
 
 <section class="scr mid on" id="load"><div class="box"><h2 class="big">Fondafa</h2><p id="loadT">Načítám hru…</p></div></section>
 
-<script src="js/en.js?v=6390a1c3"></script>
+<script src="js/en.js?v=c8f94bec"></script>
 <script src="js/jazyk.js?v=dcf14162"></script>
 <script src="js/three.min.js?v=170c6789"></script>
 <script src="js/data.js?v=2f181a5a"></script>
@@ -125,10 +126,10 @@
 <script src="js/plavani.js?v=c987e0e9"></script>
 <script src="js/pohyb.js?v=02e50876"></script>
 <script src="js/sily.js?v=d5ea90e2"></script>
-<script src="js/kamaradi.js?v=7a94ae31"></script><script src="js/sit.js?v=f562fc9c"></script>
-<script src="js/ovladani.js?v=539e600c"></script>
+<script src="js/kamaradi.js?v=18c58ac7"></script><script src="js/sit.js?v=7a75ae1a"></script><script src="js/zaloha.js?v=fbe4cf00"></script>
+<script src="js/ovladani.js?v=0c224848"></script>
 <script src="js/oznac.js?v=f90b17f0"></script>
 <script src="js/vykon.js?v=2426f811"></script>
 <script src="js/obchod.js?v=1f2f93d5"></script>
-<script src="js/hra.js?v=eddfe864"></script>
+<script src="js/hra.js?v=36e95ac2"></script>
 </body></html>
