@@ -15,7 +15,7 @@ function drawTag(e){const h=e===G.hledany,k='|'+h+e.name;if(e.tag.k===k)return;e
 function drop(e){if(e.ch)uklid(e.ch);if(e.tag){scene.remove(e.tag.s);e.tag.t.dispose();e.tag.s.material.dispose()}if(divam===e)divam=null;for(const q of ents)if(q.ai?.tg===e)q.ai.tg=null}
 function ent(o){return{x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,hp:100,stit:0,bat:novyBat(),cd:0,sw:0,gr:1,dance:0,danceId:'vlna',ph:rnd(6),inv:0,hurtT:9,kills:0,dead:0,deadT:0,dr:0,drp:0,lvl:1,cur:'ruce',uziva:null,uzT:0,posl:-9,...o}}
 function obleceni(e,sk){if(e.ch?.sk===sk)return;if(e.ch)uklid(e.ch);e.ch=person(sk);scene.add(e.ch.root)}
-function postav(e,x,z){e.spl=null;e.kl=0;e.x=x;e.z=z;e.y=floorAt(x,z,hAt(x,z)+.1);e.vx=e.vy=e.vz=0;e.gr=1;const m=MISTA.reduce((p,q)=>Math.hypot(q.x-e.x,q.z-e.z)<Math.hypot(p.x-e.x,p.z-e.z)?q:p);e.yaw=Math.atan2(m.x-e.x,m.z-e.z);e.pitch=0}
+function postav(e,x,z){e.sk2=0;e.saT=undefined;e.spl=null;e.kl=0;e.x=x;e.z=z;e.y=floorAt(x,z,hAt(x,z)+.1);e.vx=e.vy=e.vz=0;e.gr=1;const m=MISTA.reduce((p,q)=>Math.hypot(q.x-e.x,q.z-e.z)<Math.hypot(p.x-e.x,p.z-e.z)?q:p);e.yaw=Math.atan2(m.x-e.x,m.z-e.z);e.pitch=0}
 function place(e,u){let b=null,bs=1e9;for(let i=0;i<(u?spots.length:18);i++){const s=u?spots[i]:pick(spots);let o=60;const du=u?Math.hypot(u[0]-s[0],u[1]-s[1]):0;if(u&&du>=bs)continue;for(const q of ents)if(q!==e&&!q.dead)o=Math.min(o,Math.hypot(q.x-s[0],q.z-s[1]));const c=u?(o<9?999:0)+du:-o;if(c<bs){bs=c;b=s;if(!u&&o>=38)break}}b??=pick(spots);postav(e,b[0],b[1])}
 // v každé hře je míchanina úrovní 1 až 50; s úrovní bot líp míří, rychleji běhá a dá víc peněz a XP
 const botLevel=()=>1+(Math.pow(rnd(),1.2)*MAX_LVL|0),sila=e=>Math.min(e.lvl/6,8);

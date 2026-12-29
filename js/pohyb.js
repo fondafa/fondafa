@@ -1,7 +1,7 @@
 'use strict';
 /* Pohyb postav: rozběh a dobíhání, skok, klouzání a vylézání na překážky.
    K tomu náklon těla, otáčení na místě, dopad a chodidla na schodech. Nejvyšší rychlost zůstává stejná jako dřív. */
-const KLUZ_CAS=.85,KLUZ_PAUZA=.8,LEZ_VYS=1.05,LEZ_MIN=.46;
+const KLUZ_CAS=.85,KLUZ_PAUZA=.8,LEZ_VYS=1.05,LEZ_MIN=.46,SALTO=.46;
 
 /* ---------- ROZBĚH, DOBÍHÁNÍ A SKOK ---------- */
 // rychlost se blíží k cílové, ale zrychlení má strop: rozběh je plynulý, zastavení má krátký doběh a ve skoku se nedá prudce zatočit
@@ -9,7 +9,11 @@ function zrychli(e,dt,tx,tz,l){const dx=tx-e.vx,dz=tz-e.vz,d=Math.hypot(dx,dz);i
  const v=Math.min(d*(1-Math.exp(-k*dt)),m*dt);e.vx+=dx/d*v;e.vz+=dz/d*v}
 function odraz(e){e.vy=maArte(e,'podkovy')?8.9:7.6;e.gr=0;e.dance=0;e.skoc=1;e.zemT=-9;e.skP=-9;e.kl=0}
 // skočit jde ještě chvilku po seběhnutí z hrany a stisk těsně před dopadem se počítá
-function skocit(e){if(e.spl)return;if(e.gr||!e.skoc&&e.vy<=0&&time-(e.zemT??-9)<.12){if(vstan())odraz(e)}else e.skP=time}
+function skocit(e){if(e.spl)return;if(e.gr||!e.skoc&&e.vy<=0&&time-(e.zemT??-9)<.12){if(vstan())odraz(e)}else if(!druhySkok(e))e.skP=time}
+// druhý stisk ve vzduchu: ještě jeden odraz a salto, do dopadu jen jednou
+SFX.skok2=g=>{noise(.16,1500,g);noise(.12,3600,g*.4,.03)};
+function druhySkok(e){const v=maArte(e,'podkovy')?8.2:7.2;if(e.sk2||e.gr||e.plave||e.delf||e.leti>0||e.vy>v-.4||!vstan())return false;e.vy=v;e.sk2=1;e.skoc=1;e.skP=-9;e.kl=0;e.saT=0;obrSkok(e);return true}
+function obrSkok(e){if(daleko(e.x,e.z)>45)return;for(let i=0;i<12;i++){const u=i/12*PI*2;castice(e.x+Math.sin(u)*.25,e.y+.08,e.z+Math.cos(u)*.25,Math.sin(u)*2.2,-.5,Math.cos(u)*2.2,.34,.16,.5,.4,2.4,[1,1,1],.55,0)}zvuk('skok2',e.me?.32:.18);if(e.me)vibruj(.3,70)}
 
 /* ---------- KLOUZÁNÍ: skrčení ve sprintu ---------- */
 SFX.kluz=g=>{noise(.55,1300,g*.8);noise(.3,3200,g*.25,.05)};SFX.hrana=g=>{noise(.1,900,g*.8);noise(.22,2600,g*.3,.08)};
@@ -37,6 +41,9 @@ function stavTela(e,dt){if(!(dt>0))return;e.splT=e.splF&&!e.spl?(e.splT||0)+dt:0
  // dopad: čím větší pád, tím hlubší přidřepnutí
  if(e.gr){if((e.padR||0)<-3.6&&!klid){e.dopS=clamp((-e.padR-2.4)/9,.18,1);e.dopT=0}e.padR=0}else e.padR=Math.min(e.padR||0,e.me?e.vy:e.vyO||0);
  if(e.dopT!==undefined){const T=.3+.22*e.dopS,q=(e.dopT+=dt)/T;if(q>=1||!e.gr&&q>.2){e.dopT=undefined;e.dopK=0}else e.dopK=e.dopS*(q<.24?hladce(0,.24,q):1-hladce(.24,1,q))}
+ // salto po druhém skoku; u hráčů odjinud ho spustí značka ze sítě
+ if(!e.me){if(e.sk2F&&!e.sk2P){e.saT=0;obrSkok(e)}e.sk2P=e.sk2F}
+ if(e.saT!==undefined&&((e.saT+=dt)>=SALTO||e.gr||klid))e.saT=undefined;
  // otáčení na místě: chodidla zůstanou stát a pak přešlápnou za tělem
  const du=uhel(e.yaw-(e.pyaw??e.yaw));e.pyaw=e.yaw;if(sp<=.4&&e.gr&&!klid){e.hy=clamp((e.hy||0)-du,-1.15,1.15);e.stT=Math.abs(du)>.004?0:(e.stT||0)+dt;const h=Math.abs(e.hy);if(!e.krT&&(h>.85||h>.1&&e.stT>.35)){e.krT=.001;e.krS=e.hy>0?1:-1}if(e.krT){e.krT+=dt/.36;e.hy*=Math.exp(-dt*10);if(e.krT>=1)e.krT=0}}else e.krT=0;
  // klouzání se pozná podle rychlosti ve skrčení
@@ -52,6 +59,7 @@ function stoj(r,e){const d=e.dopK||0,k=e.krT||0,a=k>0&&k<.55?Math.sin(k/.55*PI):
 function dolad(e,r,t){const d=e.dopK||0,k=hladce(0,1,e.klA||0),m=(o,x,y,z,c)=>o.set(lerp(o.x,x,c),lerp(o.y,y,c),lerp(o.z,z,c));
  if(d>0){const zb=MEL[e.cur]||HAZ[e.cur]?1:.3;r.tor.rotation.x+=.34*d*zb;r.head.rotation.x-=.22*d*zb;if(MEL[e.cur]||HAZ[e.cur]){r.armL.rotation.z+=.45*d;r.armR.rotation.z-=.45*d}}
  if(k>.01){r.hip.position.y=lerp(r.hip.position.y,.27,k);r.hip.rotation.x=lerp(r.hip.rotation.x,-.62,k);r.tor.rotation.x=lerp(r.tor.rotation.x,.42,k);m(r.legL.rotation,-1.02,0,.08,k);m(r.knL.rotation,.16,0,0,k);m(r.legR.rotation,-1.28,0,-.3,k);m(r.knR.rotation,2.05,0,0,k);r.head.rotation.x+=.2*k;if(MEL[e.cur]||HAZ[e.cur]){m(r.armL.rotation,.75,0,.5,k);m(r.elbL.rotation,-.5,0,0,k)}}
+ if(e.saT!==undefined&&!(e.me&&(mirim||fire))&&!e.nese&&!leze(e)){const q=clamp(e.saT/SALTO,0,1),z=Math.sin(q*PI);r.hip.rotation.x+=hladce(0,1,q)*PI*2;m(r.legL.rotation,-1.9,0,.1,z);m(r.knL.rotation,2,0,0,z);m(r.legR.rotation,-1.8,0,-.1,z);m(r.knR.rotation,1.95,0,0,z);r.tor.rotation.x+=.35*z;r.hip.position.y+=.12*z}
  if(leze(e)){const s=e.spl,q=s?s.t/s.T:clamp((e.splT||0)/.34,0,1),i=q<.5?0:1,f=hladce(0,1,q*2-i),a=lerp(_splR[i][0],_splR[i+1][0],f),b=lerp(_splR[i][1],_splR[i+1][1],f);r.hold(null);r.armL.rotation.set(a,0,.12);r.armR.rotation.set(a,0,-.12);r.elbL.rotation.set(b,0,0);r.elbR.rotation.set(b,0,0);const z=Math.sin(q*PI);r.legL.rotation.set(-.2-1.15*z,0,.08);r.knL.rotation.set(.35+1.35*z,0,0);r.legR.rotation.set(.25*z,0,-.06);r.knR.rotation.set(.3+.5*z,0,0);r.tor.rotation.set(.12+.3*z,0,0);r.head.rotation.set(-.35*(1-q),0,0)}}
 function naklon(e,r){const o=r.root.rotation;if(o.order!=='YXZ')o.order='YXZ';const n=e.dead||e.nesen?0:1;o.x=(e.nkF||0)*n;o.z=(e.nkS||0)*n}
 
